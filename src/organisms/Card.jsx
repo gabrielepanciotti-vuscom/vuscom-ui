@@ -39,7 +39,7 @@ export function CollapseToggle({ compatta, toggle, orientamento = "vertical", id
       aria-expanded={!compatta}
       aria-labelledby={`${idVerbo} ${idTitolo}`}
       data-card-toggle=""
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span id={idVerbo} className="sr-only">
         {compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse}
@@ -123,13 +123,13 @@ export const Card = forwardRef(function Card(
         {...props}
         data-collapsed={ctx ? String(compatta) : undefined}
         className={cn(
-          "rounded-xl border bg-card text-card-foreground shadow-sm",
+          "rounded-xl border bg-card text-card-foreground shadow-xs",
           interactive &&
             "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
           className,
           // Important: a folded strip wins over a caller's width, responsive
           // ones (`lg:w-64`) included, which twMerge cannot drop.
-          compatta && orientamento === "horizontal" && "!w-12 !flex-none",
+          compatta && orientamento === "horizontal" && "w-12! flex-none!",
         )}
       >
         {ctx ? piega(children, compatta) : children}
