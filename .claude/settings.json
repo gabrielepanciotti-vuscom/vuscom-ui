@@ -121,7 +121,7 @@
     ]
   },
   "enabledPlugins": {
-    "21st@21st": false,
+    "21st@21st": true,
     "budget-contesto@vuscom": true,
     "claude-md-management@claude-plugins-official": false,
     "claude-security@claude-plugins-official": false,
