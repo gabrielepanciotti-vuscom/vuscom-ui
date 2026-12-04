@@ -15,6 +15,7 @@ import {
   KpiCard,
   Pagination,
   Section,
+  SidePanel,
   Skeleton,
   SkeletonCard,
   SkeletonText,
@@ -134,6 +135,17 @@ export default function Dati() {
           </Card>
           <SkeletonCard />
           <Skeleton className="h-10 w-48" />
+        </div>
+      </Section>
+      <Section id="sidepanel" title="SidePanel">
+        <div className="flex flex-col gap-4 lg:flex-row">
+          <SidePanel id="filtri-demo" title="Filtri" className="lg:w-64">
+            <SkeletonText lines={4} />
+          </SidePanel>
+          <Card id="risultati-demo" className="min-w-0 flex-1">
+            <CardHeader title="Risultati" />
+            <CardContent>Contenuto accanto al pannello.</CardContent>
+          </Card>
         </div>
       </Section>
     </>

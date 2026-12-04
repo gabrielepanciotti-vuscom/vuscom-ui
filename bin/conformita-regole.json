@@ -1,5 +1,5 @@
 {
-  "versione": "2026-11-23.1",
+  "versione": "2026-12-04.1",
   "repo": "https://github.com/gabrielepanciotti-vuscom/vuscom-ui",
   "versione_minima": "1.7.0",
   "token_tema": [
@@ -129,6 +129,11 @@
       "codice": "pagina-centrata",
       "gravita": "avvisa",
       "descrizione": "nessuna pagina in una colonna centrata (mx-auto + max-w-4xl o più largo): i portali usano tutta la larghezza, senza margini a destra e a sinistra"
+    },
+    {
+      "codice": "card-compattabili",
+      "gravita": "blocca",
+      "descrizione": "ogni card e ogni pannello laterale si compatta: Card con CardHeader, SidePanel o Section di @vuscom/ui, mai un <aside> o un aspetto da card fatti a mano; per non compattare serve notCollapsible=\"<motivo>\""
     }
   ],
   "distanza_minima_colori": 60,

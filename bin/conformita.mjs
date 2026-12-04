@@ -227,6 +227,25 @@ const centrate = sorgenti.filter(
 );
 if (centrate.length)
   segnala("pagina-centrata", `${centrate.length} file mettono la pagina in una colonna centrata (mx-auto + max-w-…): togliere il limite, la pagina usa tutta la larghezza`, centrate.slice(0, 5).map(({ p }) => rel(p)).join(", "));
+// Every card and every side panel folds (Gabriele, 04/12/2026): only the kit's
+// Card/SidePanel/Section carry the toggle, so a hand-made card look or <aside>
+// is a block that cannot fold, and the opt-out needs a written reason.
+const LOOK_CARD = /<[a-z][\w-]*\b[^>]*?className=["'`]([^"'`]*)["'`]/g;
+const eCard = (cls) =>
+  /\bborder\b/.test(cls) &&
+  /\brounded-(?:lg|xl|2xl)\b/.test(cls) &&
+  /\b(?:bg-card|shadow(?:-sm)?)\b/.test(cls) &&
+  !/\b(?:fixed|absolute)\b/.test(cls); // toasts, popovers, menus: overlays, not cards
+const nonCompattabili = sorgenti.filter(({ p, testo }) => {
+  if (/__tests__|\.test\./.test(p) || p.endsWith(".css")) return false;
+  if (/<aside\b/.test(testo)) return true;
+  if ([...testo.matchAll(LOOK_CARD)].some((m) => eCard(m[1]))) return true;
+  // Opt-out without a reason, or pinned open: the fold is disabled silently.
+  if (/\bnotCollapsible(?:\s*=\s*(?:""|''|\{\s*(?:""|''|``|true)\s*\}))?(?=[\s/>])/.test(testo)) return true;
+  return /<(?:Card|Section|SidePanel)\b[^>]*\bcollapsed=\{\s*false\s*\}/.test(testo);
+});
+if (nonCompattabili.length)
+  segnala("card-compattabili", `${nonCompattabili.length} file hanno card o pannelli laterali che non si compattano (<aside> o aspetto da card fatti a mano, notCollapsible senza motivo, collapsed={false}): usare Card con CardHeader, SidePanel o Section di @vuscom/ui; per non compattare, notCollapsible="<motivo>"`, nonCompattabili.slice(0, 5).map(({ p }) => rel(p)).join(", "));
 const icona = tutto(/\bappIcon\s*[:=]/);
 if (icona.length)
   segnala("logo-proprio", "la sidebar riceve un appIcon proprio: il logo VUS COM lo mette AppShell", icona.map(({ p }) => rel(p)).join(", "));

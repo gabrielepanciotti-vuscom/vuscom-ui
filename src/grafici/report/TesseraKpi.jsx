@@ -2,7 +2,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "../../lib/cn.js";
 import { TESTO } from "../../atoms/tones.js";
 import InfoTip from "../../molecules/InfoTip.jsx";
-import { Card } from "../../organisms/Card.jsx";
+import { Card, CardHeader, CardTitle } from "../../organisms/Card.jsx";
 import { Skeleton } from "../../organisms/Skeleton.jsx";
 import Sparkline from "../Sparkline.jsx";
 
@@ -23,6 +23,8 @@ export default function TesseraKpi({
   andamento,
   tono,
   loading = false,
+  collapseId,
+  notCollapsible,
   className,
 }) {
   const su = delta > 0;
@@ -30,13 +32,22 @@ export default function TesseraKpi({
   const buono = meglio && (su || giu) ? (meglio === "su") === su : null;
   const Freccia = giu ? ArrowDownRight : ArrowUpRight;
   return (
-    <Card className={cn("flex min-h-[8.5rem] flex-col p-4", className)}>
-      <div className="flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        <span className="truncate" title={label}>
-          {label}
-        </span>
-        {aiuto && <InfoTip>{aiuto}</InfoTip>}
-      </div>
+    <Card
+      className={cn("flex min-h-[8.5rem] flex-col p-4 data-[collapsed=true]:min-h-0", className)}
+      collapseId={collapseId}
+      notCollapsible={notCollapsible}
+    >
+      <CardHeader className="items-center gap-2 p-0">
+        <div className="flex items-center gap-1">
+          <CardTitle
+            className="truncate text-xs font-medium uppercase leading-normal tracking-wide text-muted-foreground"
+            title={label}
+          >
+            {label}
+          </CardTitle>
+          {aiuto && <InfoTip>{aiuto}</InfoTip>}
+        </div>
+      </CardHeader>
       {loading ? (
         <Skeleton className="mt-2 h-7 w-24" />
       ) : (

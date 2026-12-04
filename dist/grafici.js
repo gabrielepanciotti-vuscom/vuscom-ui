@@ -1,5 +1,5 @@
 // src/grafici/GraficoBarre.jsx
-import { useEffect as useEffect2, useRef } from "react";
+import { useEffect as useEffect3, useRef } from "react";
 import {
   BarController,
   BarElement,
@@ -11,7 +11,7 @@ import {
 } from "chart.js";
 import { BarChart3 } from "lucide-react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -26,7 +26,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2521,20 +2521,240 @@ function formatData(v) {
 }
 
 // src/organisms/Card.jsx
+import {
+  Children,
+  cloneElement,
+  createContext,
+  forwardRef,
+  Fragment,
+  isValidElement,
+  useContext,
+  useId
+} from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+
+// src/lib/compatta.js
+import { useCallback, useEffect, useState } from "react";
+var PREFISSO = "vuscom.compatta:";
+var localCollapseStore = {
+  get(key) {
+    try {
+      const v = localStorage.getItem(PREFISSO + key);
+      return v === null ? void 0 : v === "1";
+    } catch {
+      return void 0;
+    }
+  },
+  set(key, open) {
+    try {
+      localStorage.setItem(PREFISSO + key, open ? "1" : "0");
+    } catch {
+    }
+  }
+};
+var CARD_COLLAPSE_LABELS = { collapse: "Comprimi", expand: "Espandi" };
+var STRETTO = "(max-width: 1023px)";
+function useStretto() {
+  const mq = () => typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(STRETTO) : null;
+  const [stretto, setStretto] = useState(() => mq()?.matches ?? false);
+  useEffect(() => {
+    const m = mq();
+    if (!m) return void 0;
+    const on = () => setStretto(m.matches);
+    m.addEventListener?.("change", on);
+    return () => m.removeEventListener?.("change", on);
+  }, []);
+  return stretto;
+}
+var percorso = () => typeof window === "undefined" ? "" : window.location.pathname;
+function useCompatta({
+  tipo,
+  id,
+  attiva,
+  defaultCollapsed = false,
+  collapsed: controllato,
+  onCollapsedChange,
+  store = localCollapseStore,
+  forzaChiusa = false
+}) {
+  const chiave = id ? `${tipo}:${percorso()}#${id}` : null;
+  const [interno, setInterno] = useState(defaultCollapsed || forzaChiusa);
+  useEffect(() => {
+    if (forzaChiusa) {
+      setInterno(true);
+      return;
+    }
+    if (controllato !== void 0 || !store || !chiave) return;
+    const salvato = store.get(chiave);
+    if (salvato !== void 0) setInterno(!salvato);
+  }, [chiave, store, controllato, forzaChiusa]);
+  const compatta = attiva && (controllato ?? interno);
+  const toggle = useCallback(() => {
+    const next = !compatta;
+    if (controllato === void 0) setInterno(next);
+    if (store && chiave) store.set(chiave, !next);
+    onCollapsedChange?.(next);
+  }, [compatta, controllato, store, chiave, onCollapsedChange]);
+  return { compatta, toggle };
+}
+
+// src/organisms/Card.jsx
 import { jsx, jsxs } from "react/jsx-runtime";
-function Card({ className, interactive = false, children, ...props }) {
-  return /* @__PURE__ */ jsx(
+var CompattaContext = createContext(null);
+function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
+  const idVerbo = useId();
+  const Icona = orientamento === "vertical" ? ChevronDown : compatta ? ChevronRight : ChevronLeft;
+  return /* @__PURE__ */ jsxs(
+    "button",
+    {
+      type: "button",
+      onClick: toggle,
+      "aria-expanded": !compatta,
+      "aria-labelledby": `${idVerbo} ${idTitolo}`,
+      "data-card-toggle": "",
+      className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      children: [
+        /* @__PURE__ */ jsx("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
+        /* @__PURE__ */ jsx(
+          Icona,
+          {
+            "aria-hidden": true,
+            className: cn(
+              "h-4 w-4 transition-transform duration-150",
+              orientamento === "vertical" && compatta && "-rotate-90"
+            )
+          }
+        )
+      ]
+    }
+  );
+}
+function contieneHeader(children) {
+  return Children.toArray(children).some((c) => {
+    if (!isValidElement(c)) return false;
+    if (c.type === CardHeader) return true;
+    return c.type === Fragment && contieneHeader(c.props.children);
+  });
+}
+function piega(children, compatta) {
+  return Children.map(children, (c) => {
+    if (isValidElement(c) && c.type === CardHeader) return c;
+    if (isValidElement(c) && c.type === Fragment)
+      return cloneElement(c, void 0, piega(c.props.children, compatta));
+    return compatta ? null : c;
+  });
+}
+var Card = forwardRef(function Card2({
+  className,
+  interactive = false,
+  collapse = "vertical",
+  notCollapsible,
+  collapseId,
+  defaultCollapsed = false,
+  collapsed,
+  onCollapsedChange,
+  store = localCollapseStore,
+  children,
+  ...props
+}, ref) {
+  const stretto = useStretto();
+  const laterale = collapse === "horizontal";
+  const orientamento = laterale && stretto ? "vertical" : collapse;
+  const attiva = !notCollapsible && contieneHeader(children);
+  const { compatta, toggle } = useCompatta({
+    tipo: "card",
+    id: collapseId ?? props.id,
+    attiva,
+    defaultCollapsed,
+    collapsed,
+    onCollapsedChange,
+    store,
+    forzaChiusa: laterale && stretto
+  });
+  const idTitolo = useId();
+  const ctx = attiva ? { compatta, toggle, orientamento, idTitolo } : null;
+  return /* @__PURE__ */ jsx(CompattaContext.Provider, { value: ctx, children: /* @__PURE__ */ jsx(
     "div",
     {
+      ref,
       ...props,
+      "data-collapsed": ctx ? String(compatta) : void 0,
       className: cn(
         "rounded-xl border bg-card text-card-foreground shadow-sm",
         interactive && "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
-        className
+        className,
+        // Important: a folded strip wins over a caller's width, responsive
+        // ones (`lg:w-64`) included, which twMerge cannot drop.
+        compatta && orientamento === "horizontal" && "!w-12 !flex-none"
       ),
+      children: ctx ? piega(children, compatta) : children
+    }
+  ) });
+});
+function CardHeader({
+  title,
+  description,
+  actions,
+  className,
+  children
+}) {
+  const c = useContext(CompattaContext);
+  const striscia = c?.compatta && c.orientamento === "horizontal";
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cn(
+        "flex items-start justify-between gap-4 p-5 pb-0",
+        c?.compatta && "pb-5",
+        className,
+        striscia && "flex-col-reverse items-center gap-2 px-1 py-3"
+      ),
+      children: [
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: cn(
+              "min-w-0 space-y-1",
+              c && "flex-1",
+              striscia && "[writing-mode:vertical-rl]"
+            ),
+            children: [
+              title && /* @__PURE__ */ jsx(CardTitle, { children: title }),
+              description && /* @__PURE__ */ jsx(CardDescription, { className: cn(striscia && "hidden"), children: description }),
+              children
+            ]
+          }
+        ),
+        (actions || c) && /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
+          actions && /* @__PURE__ */ jsx("div", { className: cn("flex items-center gap-2", striscia && "hidden"), children: actions }),
+          c && /* @__PURE__ */ jsx(
+            CollapseToggle,
+            {
+              compatta: c.compatta,
+              toggle: c.toggle,
+              orientamento: c.orientamento,
+              idTitolo: c.idTitolo
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
+function CardTitle({ className, children, id, ...props }) {
+  const c = useContext(CompattaContext);
+  return /* @__PURE__ */ jsx(
+    "h3",
+    {
+      ...props,
+      id: id ?? c?.idTitolo,
+      className: cn("text-base font-semibold leading-tight", className),
       children
     }
   );
+}
+function CardDescription({ className, children, ...props }) {
+  return /* @__PURE__ */ jsx("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
 }
 
 // src/organisms/EmptyState.jsx
@@ -2567,11 +2787,11 @@ function EmptyState({
 }
 
 // src/theme/useTheme.js
-import { useCallback, useEffect, useState } from "react";
+import { useCallback as useCallback2, useEffect as useEffect2, useState as useState2 } from "react";
 var leggi = () => typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light";
 function useTheme() {
-  const [theme, setThemeState] = useState(leggi);
-  useEffect(() => {
+  const [theme, setThemeState] = useState2(leggi);
+  useEffect2(() => {
     const obs = new MutationObserver(() => setThemeState(leggi()));
     obs.observe(document.documentElement, {
       attributes: true,
@@ -2579,7 +2799,7 @@ function useTheme() {
     });
     return () => obs.disconnect();
   }, []);
-  const setTheme = useCallback((t) => {
+  const setTheme = useCallback2((t) => {
     document.documentElement.classList.toggle("dark", t === "dark");
     try {
       localStorage.setItem("theme", t);
@@ -2587,7 +2807,7 @@ function useTheme() {
     }
     setThemeState(t);
   }, []);
-  const toggleTheme = useCallback(
+  const toggleTheme = useCallback2(
     () => setTheme(leggi() === "dark" ? "light" : "dark"),
     [setTheme]
   );
@@ -2846,7 +3066,7 @@ function GraficoBarre({
   const grafico = useRef(null);
   const { theme } = useTheme();
   const vuoto2 = periodi.length === 0 || serie.length === 0;
-  useEffect2(() => {
+  useEffect3(() => {
     if (vuoto2 || !tela.current) return void 0;
     const config = configGraficoBarre({
       periodi,
@@ -2865,13 +3085,13 @@ function GraficoBarre({
     }
     return void 0;
   }, [vuoto2, periodi, serie, impilate, formatValore, onPeriodoClick, theme]);
-  useEffect2(() => {
+  useEffect3(() => {
     if (!vuoto2) return void 0;
     grafico.current?.destroy();
     grafico.current = null;
     return void 0;
   }, [vuoto2]);
-  useEffect2(
+  useEffect3(
     () => () => {
       grafico.current?.destroy();
       grafico.current = null;
@@ -2959,17 +3179,17 @@ function Sparkline({
 }
 
 // src/grafici/PaginaReportCampagna.jsx
-import { useMemo as useMemo2, useState as useState9 } from "react";
+import { useMemo as useMemo2, useState as useState10 } from "react";
 import { BarChart3 as BarChart32 } from "lucide-react";
 
 // src/organisms/Alert.jsx
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
 
 // src/atoms/IconButton.jsx
-import { forwardRef as forwardRef2, useEffect as useEffect3 } from "react";
+import { forwardRef as forwardRef3, useEffect as useEffect4 } from "react";
 
 // src/atoms/Button.jsx
-import { forwardRef } from "react";
+import { forwardRef as forwardRef2 } from "react";
 import { Loader2 } from "lucide-react";
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 var VARIANTI = {
@@ -2992,7 +3212,7 @@ var buttonClasses = (variant = "primary", size = "md") => cn(
   VARIANTI[variant],
   TAGLIE[size]
 );
-var Button = forwardRef(function Button2({
+var Button = forwardRef2(function Button2({
   variant = "primary",
   size = "md",
   loading = false,
@@ -3037,7 +3257,7 @@ var QUADRATI = {
 };
 var haAvvisatoSenzaEtichetta = false;
 var ambienteNode = typeof process !== "undefined" ? process.env : void 0;
-var IconButton = forwardRef2(function IconButton2({
+var IconButton = forwardRef3(function IconButton2({
   icon: Icon,
   label,
   "aria-label": ariaLabel,
@@ -3047,7 +3267,7 @@ var IconButton = forwardRef2(function IconButton2({
   type = "button",
   ...props
 }, ref) {
-  useEffect3(() => {
+  useEffect4(() => {
     if (!label && !ariaLabel && !haAvvisatoSenzaEtichetta && ambienteNode && ambienteNode.NODE_ENV !== "production") {
       console.warn("IconButton richiede label o aria-label per essere accessibile.");
       haAvvisatoSenzaEtichetta = true;
@@ -3136,24 +3356,61 @@ function Alert({
 }
 
 // src/templates/Section.jsx
+import { useId as useId2 } from "react";
 import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
 function Section({
+  id,
   title,
   description,
   actions,
+  notCollapsible,
+  collapseId,
+  defaultCollapsed = false,
+  collapsed,
+  onCollapsedChange,
+  store = localCollapseStore,
   className,
   children
 }) {
-  return /* @__PURE__ */ jsxs7("section", { className: cn("space-y-3", className), children: [
-    (title || description || actions) && /* @__PURE__ */ jsxs7("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
-      /* @__PURE__ */ jsxs7("div", { className: "min-w-0", children: [
-        title && /* @__PURE__ */ jsx8("h2", { className: "text-lg font-semibold", children: title }),
-        description && /* @__PURE__ */ jsx8("p", { className: "text-sm text-muted-foreground", children: description })
-      ] }),
-      actions && /* @__PURE__ */ jsx8("div", { className: "flex flex-wrap items-center gap-2", children: actions })
-    ] }),
-    children
-  ] });
+  const attiva = Boolean(title) && !notCollapsible;
+  const { compatta, toggle } = useCompatta({
+    tipo: "section",
+    id: collapseId ?? id,
+    attiva,
+    defaultCollapsed,
+    collapsed,
+    onCollapsedChange,
+    store
+  });
+  const idTitolo = useId2();
+  return /* @__PURE__ */ jsxs7(
+    "section",
+    {
+      id,
+      "data-collapsed": attiva ? String(compatta) : void 0,
+      className: cn("space-y-3", className),
+      children: [
+        (title || description || actions) && /* @__PURE__ */ jsxs7("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
+          /* @__PURE__ */ jsxs7("div", { className: "min-w-0", children: [
+            title && /* @__PURE__ */ jsx8("h2", { id: idTitolo, className: "text-lg font-semibold", children: title }),
+            description && /* @__PURE__ */ jsx8("p", { className: "text-sm text-muted-foreground", children: description })
+          ] }),
+          (actions || attiva) && /* @__PURE__ */ jsxs7("div", { className: "flex flex-wrap items-center gap-2", children: [
+            actions,
+            attiva && /* @__PURE__ */ jsx8(
+              CollapseToggle,
+              {
+                compatta,
+                toggle,
+                idTitolo
+              }
+            )
+          ] })
+        ] }),
+        !compatta && children
+      ]
+    }
+  );
 }
 
 // src/grafici/report/AndamentoCampagna.jsx
@@ -3198,7 +3455,7 @@ function AndamentoCampagna({
 import { RotateCcw as RotateCcw2 } from "lucide-react";
 
 // src/molecules/CampoData.jsx
-import { forwardRef as forwardRef4, useEffect as useEffect5, useId, useRef as useRef3, useState as useState3 } from "react";
+import { forwardRef as forwardRef5, useEffect as useEffect6, useId as useId3, useRef as useRef3, useState as useState4 } from "react";
 import { CalendarDays } from "lucide-react";
 
 // src/lib/dataIt.js
@@ -3222,7 +3479,7 @@ function formatDataIt(iso) {
 var isoGiorno = (d) => `${d.getUTCFullYear()}-${due2(d.getUTCMonth() + 1)}-${due2(d.getUTCDate())}`;
 
 // src/atoms/Input.jsx
-import { forwardRef as forwardRef3 } from "react";
+import { forwardRef as forwardRef4 } from "react";
 import { jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
 var campoClasses = (invalid) => cn(
@@ -3231,7 +3488,7 @@ var campoClasses = (invalid) => cn(
   "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
   invalid ? "border-destructive focus-visible:ring-destructive/40" : "border-input hover:border-ring/60 focus-visible:border-ring focus-visible:ring-ring"
 );
-var Input = forwardRef3(function Input2({ invalid, icon: Icon, className, ...props }, ref) {
+var Input = forwardRef4(function Input2({ invalid, icon: Icon, className, ...props }, ref) {
   const input = /* @__PURE__ */ jsx10(
     "input",
     {
@@ -3260,8 +3517,8 @@ var Input = forwardRef3(function Input2({ invalid, icon: Icon, className, ...pro
 });
 
 // src/molecules/CalendarioMese.jsx
-import { useEffect as useEffect4, useRef as useRef2, useState as useState2 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect as useEffect5, useRef as useRef2, useState as useState3 } from "react";
+import { ChevronLeft as ChevronLeft2, ChevronRight as ChevronRight2 } from "lucide-react";
 import { jsx as jsx11, jsxs as jsxs10 } from "react/jsx-runtime";
 var GIORNO2 = 864e5;
 var SETTIMANA = ["lu", "ma", "me", "gi", "ve", "sa", "do"];
@@ -3290,11 +3547,11 @@ function CalendarioMese({
   autoFocus = false,
   className
 }) {
-  const [fuoco, setFuoco] = useState2(value || oggi);
-  const [mese2, setMese] = useState2(() => primoDelMese(daIso(value || oggi)));
+  const [fuoco, setFuoco] = useState3(value || oggi);
+  const [mese2, setMese] = useState3(() => primoDelMese(daIso(value || oggi)));
   const griglia$ = useRef2(null);
   const daFocalizzare = useRef2(autoFocus);
-  useEffect4(() => {
+  useEffect5(() => {
     if (!daFocalizzare.current) return;
     daFocalizzare.current = false;
     griglia$.current?.querySelector(`[data-giorno="${fuoco}"]`)?.focus();
@@ -3325,9 +3582,9 @@ function CalendarioMese({
   const tabbabile = giorni.some((d) => isoGiorno(d) === fuoco) ? fuoco : isoGiorno(mese2);
   return /* @__PURE__ */ jsxs10("div", { className: cn("w-72 select-none p-3", className), children: [
     /* @__PURE__ */ jsxs10("div", { className: "mb-2 flex items-center justify-between", children: [
-      /* @__PURE__ */ jsx11(IconButton_default, { icon: ChevronLeft, label: "Mese precedente", size: "sm", onClick: () => setMese(spostaMese(mese2, -1)) }),
+      /* @__PURE__ */ jsx11(IconButton_default, { icon: ChevronLeft2, label: "Mese precedente", size: "sm", onClick: () => setMese(spostaMese(mese2, -1)) }),
       /* @__PURE__ */ jsx11("span", { className: "text-sm font-semibold capitalize", "aria-live": "polite", children: TITOLO.format(mese2) }),
-      /* @__PURE__ */ jsx11(IconButton_default, { icon: ChevronRight, label: "Mese successivo", size: "sm", onClick: () => setMese(spostaMese(mese2, 1)) })
+      /* @__PURE__ */ jsx11(IconButton_default, { icon: ChevronRight2, label: "Mese successivo", size: "sm", onClick: () => setMese(spostaMese(mese2, 1)) })
     ] }),
     /* @__PURE__ */ jsxs10("div", { role: "grid", "aria-label": TITOLO.format(mese2), ref: griglia$, onKeyDown: tasto, children: [
       /* @__PURE__ */ jsx11("div", { role: "row", className: "grid grid-cols-7 text-center text-xs text-muted-foreground", children: SETTIMANA.map((g) => /* @__PURE__ */ jsx11("span", { role: "columnheader", className: "py-1", children: g }, g)) }),
@@ -3368,7 +3625,7 @@ function CalendarioMese({
 
 // src/molecules/CampoData.jsx
 import { jsx as jsx12, jsxs as jsxs11 } from "react/jsx-runtime";
-var CampoData = forwardRef4(function CampoData2({
+var CampoData = forwardRef5(function CampoData2({
   value,
   onChange,
   min,
@@ -3385,20 +3642,20 @@ var CampoData = forwardRef4(function CampoData2({
   onKeyDown: onKeyDownProp,
   ...rest
 }, ref) {
-  const [testo, setTesto] = useState3(formatDataIt(value));
-  const [errore, setErrore] = useState3(null);
-  const [aperto, setAperto] = useState3(false);
+  const [testo, setTesto] = useState4(formatDataIt(value));
+  const [errore, setErrore] = useState4(null);
+  const [aperto, setAperto] = useState4(false);
   const radice = useRef3(null);
-  const pannello = useId();
-  const erroreId = useId();
+  const pannello = useId3();
+  const erroreId = useId3();
   const errato = errore !== null;
   const nonValido = invalid || errato || ariaInvalid === true || ariaInvalid === "true";
   const descritto = [ariaDescribedBy, errore === "formato" ? erroreId : null].filter(Boolean).join(" ") || void 0;
-  useEffect5(() => {
+  useEffect6(() => {
     setTesto(formatDataIt(value));
     setErrore(null);
   }, [value]);
-  useEffect5(() => {
+  useEffect6(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!radice.current?.contains(e.target)) setAperto(false);
@@ -3572,7 +3829,7 @@ function SegmentedControl({
 }
 
 // src/organisms/BarraFiltriPeriodo.jsx
-import { useId as useId2 } from "react";
+import { useId as useId4 } from "react";
 import { RotateCcw } from "lucide-react";
 import { jsx as jsx14, jsxs as jsxs13 } from "react/jsx-runtime";
 var GRANULARITA_REPORT = [
@@ -3659,7 +3916,7 @@ function FiltriReport({
 }
 
 // src/molecules/Tabs.jsx
-import { useId as useId3, useLayoutEffect, useRef as useRef5, useState as useState4 } from "react";
+import { useId as useId5, useLayoutEffect, useRef as useRef5, useState as useState5 } from "react";
 import { jsx as jsx16, jsxs as jsxs15 } from "react/jsx-runtime";
 var tabId = (prefix, id) => prefix ? `${prefix}-tab-${id}` : `tab-${id}`;
 var panelId = (prefix, id) => prefix ? `${prefix}-panel-${id}` : `panel-${id}`;
@@ -3675,7 +3932,7 @@ function Tabs({
   const refs = useRef5([]);
   const listRef = useRef5(null);
   const idAttivo = panelId(idPrefix, value);
-  const [pannelloPresente, setPannelloPresente] = useState4(false);
+  const [pannelloPresente, setPannelloPresente] = useState5(false);
   useLayoutEffect(() => {
     if (controllaPannello !== void 0) return;
     const doc = listRef.current?.ownerDocument;
@@ -3924,7 +4181,7 @@ function PulsanteEsportaCsv({
 }
 
 // src/molecules/Toggle.jsx
-import { useId as useId4 } from "react";
+import { useId as useId6 } from "react";
 import { jsx as jsx20, jsxs as jsxs18 } from "react/jsx-runtime";
 function Toggle({
   checked,
@@ -3937,7 +4194,7 @@ function Toggle({
   "aria-describedby": describedBy,
   ...rest
 }) {
-  const uid = useId4();
+  const uid = useId6();
   const cambia = () => {
     if (!disabled) onChange?.(!checked);
   };
@@ -4001,12 +4258,12 @@ function Toggle({
 }
 
 // src/organisms/DataTable.jsx
-import { useEffect as useEffect7, useState as useState7 } from "react";
-import { ChevronDown, ChevronUp, ChevronsUpDown, Inbox } from "lucide-react";
+import { useEffect as useEffect8, useState as useState8 } from "react";
+import { ChevronDown as ChevronDown2, ChevronUp, ChevronsUpDown, Inbox } from "lucide-react";
 
 // src/molecules/TopScrollX.jsx
-import { useEffect as useEffect6, useRef as useRef6, useState as useState5 } from "react";
-import { Fragment, jsx as jsx21, jsxs as jsxs19 } from "react/jsx-runtime";
+import { useEffect as useEffect7, useRef as useRef6, useState as useState6 } from "react";
+import { Fragment as Fragment2, jsx as jsx21, jsxs as jsxs19 } from "react/jsx-runtime";
 function TopScrollX({
   children,
   className,
@@ -4015,9 +4272,9 @@ function TopScrollX({
   const topRef = useRef6(null);
   const bodyRef = useRef6(null);
   const syncing = useRef6(false);
-  const [scrollWidth, setScrollWidth] = useState5(0);
-  const [overflow, setOverflow] = useState5(false);
-  useEffect6(() => {
+  const [scrollWidth, setScrollWidth] = useState6(0);
+  const [overflow, setOverflow] = useState6(false);
+  useEffect7(() => {
     const body = bodyRef.current;
     if (!body) return void 0;
     const measure = () => {
@@ -4041,7 +4298,7 @@ function TopScrollX({
       to.current.scrollLeft = from.current.scrollLeft;
     }
   };
-  return /* @__PURE__ */ jsxs19(Fragment, { children: [
+  return /* @__PURE__ */ jsxs19(Fragment2, { children: [
     overflow && /* @__PURE__ */ jsx21(
       "div",
       {
@@ -4092,7 +4349,7 @@ function SkeletonTable({ rows = 5, cols = 4 }) {
 }
 
 // src/organisms/Pagination.jsx
-import { ChevronLeft as ChevronLeft2, ChevronRight as ChevronRight2 } from "lucide-react";
+import { ChevronLeft as ChevronLeft3, ChevronRight as ChevronRight3 } from "lucide-react";
 import { jsx as jsx23, jsxs as jsxs21 } from "react/jsx-runtime";
 function Pagination({
   page,
@@ -4127,7 +4384,7 @@ function Pagination({
             {
               variant: "outline",
               size: "sm",
-              icon: ChevronLeft2,
+              icon: ChevronLeft3,
               disabled: page <= 1,
               onClick: () => onPageChange(Math.min(page - 1, pagine)),
               "aria-label": "Pagina precedente",
@@ -4140,7 +4397,7 @@ function Pagination({
             {
               variant: "outline",
               size: "sm",
-              iconRight: ChevronRight2,
+              iconRight: ChevronRight3,
               disabled: p >= pagine,
               onClick: () => onPageChange(p + 1),
               "aria-label": "Pagina successiva",
@@ -4155,7 +4412,7 @@ function Pagination({
 }
 
 // src/organisms/useSort.js
-import { useCallback as useCallback2, useMemo, useState as useState6 } from "react";
+import { useCallback as useCallback3, useMemo, useState as useState7 } from "react";
 function normalizza(v) {
   const x = v instanceof Date ? v.valueOf() : v;
   return typeof x === "number" && Number.isNaN(x) ? null : x;
@@ -4169,8 +4426,8 @@ function compare(a, b) {
   });
 }
 function useSort(rows, { initial = null, accessors = {} } = {}) {
-  const [sort, setSort] = useState6(initial);
-  const toggle = useCallback2((key) => {
+  const [sort, setSort] = useState7(initial);
+  const toggle = useCallback3((key) => {
     setSort(
       (prev) => prev && prev.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }
     );
@@ -4269,7 +4526,7 @@ function DataTableCards({
 }
 
 // src/organisms/DataTable.jsx
-import { Fragment as Fragment2, jsx as jsx26, jsxs as jsxs24 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx26, jsxs as jsxs24 } from "react/jsx-runtime";
 var INTERATTIVI2 = "a,button,input,textarea,select,[role=listbox],[role=option],[role=switch],[role=checkbox],[data-no-row-click]";
 var ALIGN = { left: "text-left", right: "text-right", center: "text-center" };
 var JUSTIFY = {
@@ -4280,7 +4537,7 @@ var JUSTIFY = {
 var haAvvisatoSenzaCaption = false;
 var ambienteNode2 = typeof process !== "undefined" ? process.env : void 0;
 function SortIcon({ dir }) {
-  const Icon = dir === "asc" ? ChevronUp : dir === "desc" ? ChevronDown : ChevronsUpDown;
+  const Icon = dir === "asc" ? ChevronUp : dir === "desc" ? ChevronDown2 : ChevronsUpDown;
   return /* @__PURE__ */ jsx26(Icon, { className: cn("h-3.5 w-3.5", !dir && "opacity-40"), "aria-hidden": true });
 }
 function DataTable({
@@ -4300,7 +4557,7 @@ function DataTable({
   className,
   mobileCards = false
 }) {
-  useEffect7(() => {
+  useEffect8(() => {
     if (!caption && !haAvvisatoSenzaCaption && ambienteNode2 && ambienteNode2.NODE_ENV !== "production") {
       console.warn("DataTable richiede caption per essere accessibile.");
       haAvvisatoSenzaCaption = true;
@@ -4314,8 +4571,8 @@ function DataTable({
     initial: initialSort,
     accessors
   });
-  const [pagina, setPagina] = useState7(1);
-  useEffect7(() => setPagina(1), [sort, rows.length]);
+  const [pagina, setPagina] = useState8(1);
+  useEffect8(() => setPagina(1), [sort, rows.length]);
   const visibili = pageSize ? sorted.slice((pagina - 1) * pageSize, pagina * pageSize) : sorted;
   const pad = dense ? "px-3 py-1.5" : "px-3 py-2.5";
   const massimi = massimiBarre(columns, rows);
@@ -4331,7 +4588,7 @@ function DataTable({
     body = empty === void 0 ? /* @__PURE__ */ jsx26(EmptyState, { icon: Inbox, title: "Nessun dato" }) : typeof empty === "string" ? /* @__PURE__ */ jsx26("p", { className: "px-6 py-12 text-center text-sm text-muted-foreground", children: empty }) : empty;
   }
   return /* @__PURE__ */ jsxs24(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
-    body ? body : /* @__PURE__ */ jsxs24(Fragment2, { children: [
+    body ? body : /* @__PURE__ */ jsxs24(Fragment3, { children: [
       /* @__PURE__ */ jsx26(
         TopScrollX,
         {
@@ -4626,7 +4883,7 @@ function prossimaFotoMensile(data) {
 var situazioneAl = (riga) => riga ? `Situazione al ${formatData(`${riga.data_riferimento}T12:00:00Z`)}` : "Situazione";
 
 // src/grafici/report/StoricoCampagna.jsx
-import { Fragment as Fragment3, jsx as jsx27, jsxs as jsxs25 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx27, jsxs as jsxs25 } from "react/jsx-runtime";
 function colonneStorico(elenco) {
   return [
     {
@@ -4674,7 +4931,7 @@ function StoricoCampagna({
     {
       title: "Storico delle foto",
       description: "Una riga per foto: lo stato della campagna in quel giorno. Clicca un'intestazione per ordinare.",
-      actions: /* @__PURE__ */ jsxs25(Fragment3, { children: [
+      actions: /* @__PURE__ */ jsxs25(Fragment4, { children: [
         /* @__PURE__ */ jsx27(Toggle, { checked: soloMensili, onChange: onSoloMensili, label: "Solo foto mensili" }),
         /* @__PURE__ */ jsx27(PulsanteEsportaCsv, { nomeFile, rows: righe, columns: colonne2 })
       ] }),
@@ -4703,13 +4960,13 @@ import { HelpCircle } from "lucide-react";
 
 // src/molecules/Tooltip.jsx
 import {
-  Children,
-  cloneElement,
-  useCallback as useCallback3,
-  useEffect as useEffect8,
-  useId as useId5,
+  Children as Children2,
+  cloneElement as cloneElement2,
+  useCallback as useCallback4,
+  useEffect as useEffect9,
+  useId as useId7,
   useRef as useRef7,
-  useState as useState8
+  useState as useState9
 } from "react";
 import { jsx as jsx28, jsxs as jsxs26 } from "react/jsx-runtime";
 var DELAY_MS = 150;
@@ -4725,25 +4982,25 @@ function Tooltip2({
   wide = false,
   children
 }) {
-  const id = useId5();
-  const [open, setOpen] = useState8(false);
+  const id = useId7();
+  const [open, setOpen] = useState9(false);
   const timer = useRef7(null);
-  const child = Children.only(children);
-  const show = useCallback3(() => {
+  const child = Children2.only(children);
+  const show = useCallback4(() => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(true), DELAY_MS);
   }, []);
-  const hide = useCallback3(() => {
+  const hide = useCallback4(() => {
     clearTimeout(timer.current);
     setOpen(false);
   }, []);
-  useEffect8(() => () => clearTimeout(timer.current), []);
+  useEffect9(() => () => clearTimeout(timer.current), []);
   const chain = (name, fn) => (e) => {
     child.props[name]?.(e);
     fn(e);
   };
   const proprio = child.props["aria-describedby"];
-  const trigger = cloneElement(child, {
+  const trigger = cloneElement2(child, {
     "aria-describedby": open ? [proprio, id].filter(Boolean).join(" ") : proprio,
     onMouseEnter: chain("onMouseEnter", show),
     onMouseLeave: chain("onMouseLeave", hide),
@@ -4807,60 +5064,77 @@ function TesseraKpi({
   andamento,
   tono,
   loading = false,
+  collapseId,
+  notCollapsible,
   className
 }) {
   const su = delta > 0;
   const giu = delta < 0;
   const buono = meglio && (su || giu) ? meglio === "su" === su : null;
   const Freccia = giu ? ArrowDownRight : ArrowUpRight;
-  return /* @__PURE__ */ jsxs27(Card, { className: cn("flex min-h-[8.5rem] flex-col p-4", className), children: [
-    /* @__PURE__ */ jsxs27("div", { className: "flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground", children: [
-      /* @__PURE__ */ jsx30("span", { className: "truncate", title: label, children: label }),
-      aiuto && /* @__PURE__ */ jsx30(InfoTip, { children: aiuto })
-    ] }),
-    loading ? /* @__PURE__ */ jsx30(Skeleton, { className: "mt-2 h-7 w-24" }) : /* @__PURE__ */ jsx30(
-      "p",
-      {
-        className: cn(
-          "mt-1 truncate text-2xl font-semibold tabular-nums tracking-tight",
-          tono && TESTO[tono]
-        ),
-        children: valore2
-      }
-    ),
-    /* @__PURE__ */ jsxs27("div", { className: "mt-auto flex items-end justify-between gap-2 pt-2", children: [
-      /* @__PURE__ */ jsxs27("div", { className: "min-w-0 text-xs", children: [
-        !loading && deltaTesto ? /* @__PURE__ */ jsxs27(
-          "span",
+  return /* @__PURE__ */ jsxs27(
+    Card,
+    {
+      className: cn("flex min-h-[8.5rem] flex-col p-4 data-[collapsed=true]:min-h-0", className),
+      collapseId,
+      notCollapsible,
+      children: [
+        /* @__PURE__ */ jsx30(CardHeader, { className: "items-center gap-2 p-0", children: /* @__PURE__ */ jsxs27("div", { className: "flex items-center gap-1", children: [
+          /* @__PURE__ */ jsx30(
+            CardTitle,
+            {
+              className: "truncate text-xs font-medium uppercase leading-normal tracking-wide text-muted-foreground",
+              title: label,
+              children: label
+            }
+          ),
+          aiuto && /* @__PURE__ */ jsx30(InfoTip, { children: aiuto })
+        ] }) }),
+        loading ? /* @__PURE__ */ jsx30(Skeleton, { className: "mt-2 h-7 w-24" }) : /* @__PURE__ */ jsx30(
+          "p",
           {
             className: cn(
-              "inline-flex items-center gap-0.5 font-medium tabular-nums",
-              buono === true && TESTO.success,
-              buono === false && TESTO.danger,
-              buono === null && "text-muted-foreground"
+              "mt-1 truncate text-2xl font-semibold tabular-nums tracking-tight",
+              tono && TESTO[tono]
             ),
-            children: [
-              (su || giu) && /* @__PURE__ */ jsx30(Freccia, { className: "h-3.5 w-3.5", "aria-hidden": true }),
-              deltaTesto
-            ]
+            children: valore2
           }
-        ) : null,
-        !loading && deltaNota && /* @__PURE__ */ jsx30("span", { className: "block truncate text-muted-foreground", children: deltaNota })
-      ] }),
-      /* @__PURE__ */ jsx30(
-        Sparkline,
-        {
-          valori: andamento,
-          titolo: andamento?.length > 1 ? `Andamento di ${label}` : void 0
-        }
-      )
-    ] })
-  ] });
+        ),
+        /* @__PURE__ */ jsxs27("div", { className: "mt-auto flex items-end justify-between gap-2 pt-2", children: [
+          /* @__PURE__ */ jsxs27("div", { className: "min-w-0 text-xs", children: [
+            !loading && deltaTesto ? /* @__PURE__ */ jsxs27(
+              "span",
+              {
+                className: cn(
+                  "inline-flex items-center gap-0.5 font-medium tabular-nums",
+                  buono === true && TESTO.success,
+                  buono === false && TESTO.danger,
+                  buono === null && "text-muted-foreground"
+                ),
+                children: [
+                  (su || giu) && /* @__PURE__ */ jsx30(Freccia, { className: "h-3.5 w-3.5", "aria-hidden": true }),
+                  deltaTesto
+                ]
+              }
+            ) : null,
+            !loading && deltaNota && /* @__PURE__ */ jsx30("span", { className: "block truncate text-muted-foreground", children: deltaNota })
+          ] }),
+          /* @__PURE__ */ jsx30(
+            Sparkline,
+            {
+              valori: andamento,
+              titolo: andamento?.length > 1 ? `Andamento di ${label}` : void 0
+            }
+          )
+        ] })
+      ]
+    }
+  );
 }
 
 // src/organisms/MatriceCalore.jsx
 import { Inbox as Inbox2 } from "lucide-react";
-import { Fragment as Fragment4, jsx as jsx31, jsxs as jsxs28 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx31, jsxs as jsxs28 } from "react/jsx-runtime";
 var num2 = (v) => Number.isFinite(Number(v)) ? Number(v) : 0;
 var somma = (xs) => xs.reduce((a, b) => a + b, 0);
 var percento = (v) => formatNumero(v, { style: "percent", maximumFractionDigits: 1 });
@@ -4944,7 +5218,7 @@ function MatriceCalore({
             title: c.parziale ? "Periodo parziale" : void 0,
             children: [
               c.label,
-              c.parziale && /* @__PURE__ */ jsxs28(Fragment4, { children: [
+              c.parziale && /* @__PURE__ */ jsxs28(Fragment5, { children: [
                 /* @__PURE__ */ jsx31("span", { "aria-hidden": true, children: "*" }),
                 /* @__PURE__ */ jsx31("span", { className: "sr-only", children: " (parziale)" })
               ] })
@@ -5064,12 +5338,12 @@ function PaginaReportCampagna({
   oggi
 }) {
   const elenco = useMemo2(() => normalizzaCampagne(campagne), [campagne]);
-  const [sceltaInterna, setSceltaInterna] = useState9(null);
+  const [sceltaInterna, setSceltaInterna] = useState10(null);
   const campagna = campagnaControllata ?? sceltaInterna ?? elenco[0]?.id ?? null;
   const scegli = (id) => onCampagnaChange ? onCampagnaChange(id) : setSceltaInterna(id);
   const nome = elenco.find((c) => c.id === campagna)?.label ?? "Report campagna";
-  const [filtri, setFiltri] = useState9({ ...FILTRI_VUOTI, ...filtriIniziali });
-  const [soloMensili, setSoloMensili] = useState9(null);
+  const [filtri, setFiltri] = useState10({ ...FILTRI_VUOTI, ...filtriIniziali });
+  const [soloMensili, setSoloMensili] = useState10(null);
   const giorni = useMemo2(
     () => unisciPerGiorno(
       righe.filter(

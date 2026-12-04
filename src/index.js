@@ -31,6 +31,11 @@ export {
   CardContent,
   CardFooter,
 } from "./organisms/Card.jsx";
+export { default as SidePanel } from "./organisms/SidePanel.jsx";
+export {
+  localCollapseStore,
+  CARD_COLLAPSE_LABELS,
+} from "./lib/compatta.js";
 export { default as KpiCard } from "./organisms/KpiCard.jsx";
 export {
   Skeleton,
