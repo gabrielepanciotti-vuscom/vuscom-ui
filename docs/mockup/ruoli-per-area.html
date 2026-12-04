@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utenti · ruoli per area</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script><!-- security: ok Tailwind play CDN is generated per request, SRI not possible; mockup only -->
+<script>
+// Same as @vuscom/ui/preset (colors used here).
+const c = (n) => `hsl(var(--${n}))`;
+tailwind.config = { darkMode: "class", theme: { extend: { colors: {
+  border: c("border"), background: c("background"), foreground: c("foreground"), app: c("app-bg"),
+  muted: { DEFAULT: c("muted"), foreground: c("muted-foreground") }, card: { DEFAULT: c("card"), foreground: c("card-foreground") },
+  brand: Object.fromEntries([50,100,200,300,400,500,600,700,800,900,950].map((n) => [n, `hsl(var(--brand-${n}) / <alpha-value>)`])),
+  accento: "hsl(var(--accento) / <alpha-value>)" },
+  backgroundImage: { "brand-gradient": "linear-gradient(135deg,hsl(var(--brand-from)),hsl(var(--brand-via)) 55%,hsl(var(--brand-to)))" } } } };
+</script>
+<style>
+/* VOICE: the portal's own Utenti page, sober. IDEA: org chart in, effective role per portal out.
+   PICTURE: the real AppShell frame with the edit panel open. COLOUR and TYPE: @vuscom/ui theme.css, system font.
+   LAYOUT: frame first, notes under it, «Da decidere» at the bottom. */
+:root{--brand-50:214 100% 97%;--brand-100:214 95% 93%;--brand-200:213 97% 87%;--brand-300:212 96% 78%;--brand-400:213 94% 68%;--brand-500:217 91% 60%;--brand-600:221 83% 53%;--brand-700:224 76% 48%;--brand-800:226 71% 40%;--brand-900:224 64% 33%;--brand-950:226 57% 21%;--brand-from:288 45% 35%;--brand-via:315 67% 38%;--brand-to:7 58% 56%;--accento:45 97% 58%;
+--background:0 0% 100%;--foreground:222.2 84% 4.9%;--card:0 0% 100%;--card-foreground:222.2 84% 4.9%;--muted:210 40% 96.1%;--muted-foreground:215.4 16.3% 44%;--border:214.3 31.8% 91.4%;--input:214.3 31.8% 58%;--ring:221.2 83.2% 53.3%;--app-bg:210 20% 98%}
+.dark{--background:222.2 84% 4.9%;--foreground:210 40% 98%;--card:222.2 47.4% 8%;--card-foreground:210 40% 98%;--muted:217.2 32.6% 17.5%;--muted-foreground:215 20.2% 65.1%;--border:217.2 32.6% 17.5%;--input:217.2 32.6% 45%;--ring:217 91% 60%;--app-bg:229 84% 5%}
+body{background:hsl(var(--app-bg));color:hsl(var(--foreground));font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;margin:0}
+*:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
+*{min-width:0}
+.pill{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:9999px;padding:2px 8px;font-size:11px;font-weight:500;box-shadow:inset 0 0 0 1px var(--rg)}
+/* «Da decidere» (kit v9), on the portal tokens */
+.dq{padding-block:22px 6px;display:flex;flex-direction:column;gap:12px}
+.dq-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.dq-h .dq-n{font-weight:700;color:hsl(var(--brand-600))}
+.dq-h h2{font-size:16px;font-weight:600;margin:0}.dq-h p{margin:0;color:hsl(var(--muted-foreground));font-size:13.5px;flex:0 0 100%;max-width:80ch}
+.dq-state{font-size:12px;color:hsl(var(--muted-foreground))}
+.dq-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dq-opt{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.dq-opt.on{border-color:hsl(var(--brand-600));box-shadow:inset 0 0 0 1px hsl(var(--brand-600))}.dq-opt>:first-child{flex:1}
+.dq-pick{font:inherit;text-align:left;cursor:pointer;background:hsl(var(--muted));color:inherit;border:0;border-top:1px solid hsl(var(--border));padding:12px 14px;display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px}
+.dq-pick .bx{width:16px;height:16px;border-radius:4px;border:1.5px solid hsl(var(--input));flex:none;margin-top:2px;display:grid;place-items:center}
+.dq-pick[aria-checked="true"]{background:hsl(var(--brand-600)/.12)}.dq-pick[aria-checked="true"] .bx{border-color:hsl(var(--brand-600));background:hsl(var(--brand-600))}
+.dq-pick[aria-checked="true"] .bx::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.dq-pick b{display:block;font-size:13.5px}.dq-pick .d{font-size:12px;color:hsl(var(--muted-foreground))}.dq-pick .rec{font-size:11px;font-weight:600;color:hsl(var(--brand-600));margin-left:6px}
+.dq-cmt{display:flex;flex-direction:column;gap:6px;max-width:80ch}.dq-cmt label{font-weight:600;font-size:13px}
+.dq-cmt textarea{font:inherit;font-size:16px;color:inherit;background:hsl(var(--background));border:1px solid hsl(var(--input));border-radius:8px;padding:9px 11px;width:100%;resize:vertical;min-height:56px}
+.dq-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:hsl(var(--card));border:1px solid hsl(var(--input));padding:8px 14px;border-radius:8px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}.dq-toast.on{opacity:1}
+.prev{padding:14px;font-size:12.5px}
+#frame.phone{max-width:390px;margin-inline:auto}#frame.phone #side{display:none}#frame.phone #panel{position:static;width:auto;border-left:0;border-top:1px solid hsl(var(--border))}
+</style>
+</head>
+<body>
+<div class="mx-auto max-w-[1240px] px-4 py-6 sm:px-6">
+  <header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-[26px] font-semibold leading-tight">Utenti — ruoli per area</h1>
+      <p class="mt-1 max-w-[75ch] text-[14px] text-muted-foreground">Mockup della sezione nuova nella pagina «Utenti» comune ai portali: ruolo generale e ruoli per area della persona, e per ogni portale il ruolo che ne risulta e da dove viene. Persone e regole sono d'esempio; le regole d'area sono quelle del primo caso di prova (Offerte e Campagne).</p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-[12.5px]">
+      <div role="radiogroup" aria-label="Variante" class="inline-flex gap-0.5 rounded-lg bg-muted p-0.5" id="variante"></div>
+      <div role="radiogroup" aria-label="Larghezza" class="inline-flex gap-0.5 rounded-lg bg-muted p-0.5" id="larghezza"></div>
+    </div>
+  </header>
+
+  <!-- App frame: AppShell of @vuscom/ui -->
+  <div id="frame" class="overflow-hidden rounded-xl border border-border bg-app shadow-sm">
+    <div class="flex min-h-[640px]">
+      <aside id="side" class="hidden w-60 shrink-0 flex-col border-r border-border bg-card p-3 md:flex">
+        <div class="mb-4 flex items-center gap-2 px-2"><span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-gradient text-[13px] font-bold text-white">C</span><span class="text-[14px] font-semibold">Cruscotto</span></div>
+        <nav class="space-y-0.5 text-[13px]">
+          <a class="block rounded-md px-2 py-1.5 text-muted-foreground">Panoramica</a>
+          <a class="block rounded-md px-2 py-1.5 text-muted-foreground">Report</a>
+          <a class="relative block rounded-md bg-brand-50 px-2 py-1.5 font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300"><span class="absolute left-0 top-1.5 h-4 w-0.5 rounded bg-accento"></span>Utenti</a>
+        </nav>
+      </aside>
+      <div class="relative flex flex-1 flex-col">
+        <div class="flex h-14 items-center justify-between border-b border-border bg-card px-4"><span class="text-[14px] font-semibold">Utenti</span><span class="text-[12px] text-muted-foreground">Gabriele Panciotti · admin</span></div>
+        <div class="flex flex-1 flex-col lg:flex-row">
+          <main class="flex-1 p-4">
+            <div class="overflow-x-auto rounded-xl border border-border bg-card">
+              <table class="min-w-full text-left text-[13px]">
+                <thead class="border-b border-border bg-muted/50 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <tr><th class="px-3 py-2.5">Nome</th><th class="px-3 py-2.5">Ruolo qui</th><th class="px-3 py-2.5">Aree</th><th class="px-3 py-2.5">Stato</th><th class="px-3 py-2.5"><span class="sr-only">Azioni</span></th></tr>
+                </thead>
+                <tbody id="righe" class="divide-y divide-border"></tbody>
+              </table>
+            </div>
+          </main>
+          <section id="panel" aria-label="Modifica utente" class="w-full border-t border-border bg-card lg:w-[480px] lg:border-l lg:border-t-0"></section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-3 text-[13px] md:grid-cols-2">
+    <div class="rounded-lg border border-border bg-card p-4">
+      <h2 class="mb-2 text-[14px] font-semibold">Oggi</h2>
+      <ul class="space-y-1 text-muted-foreground">
+        <li>✕ Un solo ruolo per portale, assegnato portale per portale: l'area in cui la persona lavora non esiste.</li>
+        <li>✕ «Altri portali» mostra il ruolo, mai il perché.</li>
+        <li>✕ Dalla 2.3.0 di vuscom-auth un portale disattivato non è un «no»: se l'area dà accesso, la persona rientra.</li>
+      </ul>
+    </div>
+    <div class="rounded-lg border border-border bg-card p-4">
+      <h2 class="mb-2 text-[14px] font-semibold">Perché è fatta così</h2>
+      <ul class="space-y-1 text-muted-foreground">
+        <li>→ L'organigramma (generale + aree) si scrive una volta e vale su tutti i portali; il portale lo traduce con le sue regole.</li>
+        <li>→ Ogni riga dice la fonte: <b>a mano</b> (vince sempre), <b>tradotto</b> (con la regola che l'ha prodotto), <b>nessun accesso</b>.</li>
+        <li>→ Cambia un ruolo d'area nel pannello: i ruoli effettivi si ricalcolano subito, come farà il backend.</li>
+        <li>→ Le regole di traduzione restano dati del portale (passo G): qui si leggono, non si scrivono. Scala esterna (client, agent) fuori da questo mockup.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="mt-8 text-[18px] font-semibold">Da decidere</h2>
+
+  <section class="dq" data-q="no-esplicito" aria-labelledby="dq1">
+    <div class="dq-h"><span class="dq-n">1</span><h2 id="dq1">Togliere un portale a chi lo riceve dall'area</h2><span class="dq-state"></span>
+      <p>Oggi (vuscom-auth 2.3.0) un portale disattivato non conta come scelta a mano: se l'area dà accesso, la persona entra lo stesso, e per toglierlo bisogna cambiarle l'area o cambiare la regola del portale per tutti. Le due varianti si provano nel riquadro con il selettore «Variante» in alto, sulla riga «Campagne». Proposta: il «no» esplicito, perché l'admin di un portale deve poter escludere una persona senza toccare l'organigramma.</p></div>
+    <div class="dq-opts" role="group" aria-labelledby="dq1">
+      <div class="dq-opt"><div class="prev"><div class="flex items-center justify-between rounded-md border border-border px-2 py-1.5"><span>Campagne</span><span class="pill" style="--rg:hsl(var(--border))">Nessun accesso · a mano</span></div><p class="mt-2 text-muted-foreground">«Nessun accesso qui» è una scelta a mano come un ruolo: vince sull'area finché qualcuno non la toglie.</p></div>
+        <button type="button" class="dq-pick" role="checkbox" aria-checked="false" data-o="no-a-mano"><span class="bx"></span><span><b>«No» esplicito a mano<span class="rec">consigliata</span></b><span class="d">serve una modifica in vuscom-auth: riga disattivata = nessun accesso</span></span></button></div>
+      <div class="dq-opt"><div class="prev"><div class="flex items-center justify-between rounded-md border border-border px-2 py-1.5"><span>Campagne</span><span class="pill" style="--rg:hsl(var(--border))">Admin · da Vendite</span></div><p class="mt-2 text-muted-foreground">Il portale non offre «togli accesso» per gli accessi d'area: rimanda all'area o alla regola.</p></div>
+        <button type="button" class="dq-pick" role="checkbox" aria-checked="false" data-o="come-oggi"><span class="bx"></span><span><b>Come oggi</b><span class="d">nessun cambio al backend; il pannello spiega dove agire</span></span></button></div>
+    </div>
+    <div class="dq-cmt"><label for="dq1c">Commento</label><textarea id="dq1c" rows="2" placeholder="Es. «no esplicito, ma solo admin del portale»"></textarea></div>
+  </section>
+
+  <section class="dq" data-q="chi-modifica" aria-labelledby="dq2">
+    <div class="dq-h"><span class="dq-n">2</span><h2 id="dq2">Chi cambia l'organigramma da un portale</h2><span class="dq-state"></span>
+      <p>Ruolo generale e ruoli d'area valgono su tutti i portali: chi li cambia dalla pagina Utenti di Cruscotto cambia anche cosa la persona vede in Offerte. Gli accessi a mano restano dell'admin del singolo portale come oggi. Proposta: admin e superadmin, con l'avviso dei portali toccati prima di salvare.</p></div>
+    <div class="dq-opts" role="group" aria-labelledby="dq2">
+      <div class="dq-opt"><div class="prev text-muted-foreground">Admin di qualunque portale e superadmin. Prima di salvare: «Cambia anche Hub Offerte (operator → nessuno) e Campagne».</div>
+        <button type="button" class="dq-pick" role="checkbox" aria-checked="false" data-o="admin"><span class="bx"></span><span><b>Admin e superadmin<span class="rec">consigliata</span></b><span class="d">con conferma dei portali toccati</span></span></button></div>
+      <div class="dq-opt"><div class="prev text-muted-foreground">Solo superadmin; gli admin vedono l'organigramma in sola lettura.</div>
+        <button type="button" class="dq-pick" role="checkbox" aria-checked="false" data-o="superadmin"><span class="bx"></span><span><b>Solo superadmin</b><span class="d">più stretto; oggi superadmin è solo l'account di sviluppo e degli agenti</span></span></button></div>
+    </div>
+    <div class="dq-cmt"><label for="dq2c">Commento</label><textarea id="dq2c" rows="2"></textarea></div>
+  </section>
+
+  <section class="dq" data-q="fonte-in-tabella" aria-labelledby="dq3">
+    <div class="dq-h"><span class="dq-n">3</span><h2 id="dq3">La fonte del ruolo nell'elenco utenti</h2><span class="dq-state"></span>
+      <p>Nel riquadro la colonna «Ruolo qui» porta sotto il ruolo la fonte in piccolo («da Vendite», «a mano»). Si può lasciarla solo nel pannello di modifica per tenere l'elenco più corto.</p></div>
+    <div class="dq-opts" role="group" aria-labelledby="dq3">
+      <div class="dq-opt"><div class="prev"><span class="pill" style="--rg:hsl(var(--border))">Manager</span><div class="mt-1 text-[11px] text-muted-foreground">da ruolo generale</div></div>
+        <button type="button" class="dq-pick" role="checkbox" aria-checked="false" data-o="in-elenco"><span class="bx"></span><span><b>Anche nell'elenco<span class="rec">consigliata</span></b><span class="d">si vede chi ha accessi d'area senza aprire</span></span></button></div>
+      <div class="dq-opt"><div class="prev"><span class="pill" style="--rg:hsl(var(--border))">Manager</span></div>
+        <button type="button" class="dq-pick" role="checkbox" aria-checked="false" data-o="solo-pannello"><span class="bx"></span><span><b>Solo nel pannello</b><span class="d">elenco come oggi</span></span></button></div>
+    </div>
+    <div class="dq-cmt"><label for="dq3c">Commento</label><textarea id="dq3c" rows="2"></textarea></div>
+  </section>
+  <p class="mt-6 text-[12px] text-muted-foreground">Le scelte e i commenti si salvano con la pagina mentre li scrivi.</p>
+</div>
+
+<script>
+{
+const html = document.documentElement;
+const tema = () => html.classList.toggle("dark", html.dataset.theme === "dark" || (!html.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches));
+tema(); new MutationObserver(tema).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+
+const SCALA = ["viewer", "operator", "manager", "admin", "superadmin"];
+const RANGO = Object.fromEntries(SCALA.map((r, i) => [r, i + 1]));
+const AREE = ["Vendite", "Fatturazione", "Back office", "Customer care"];
+const PORTALI = [["cruscotto", "Cruscotto"], ["offerte", "Hub Offerte"], ["outbound", "Campagne"], ["configuratore", "Configuratore"], ["segnalazioni", "Portale Segnalazioni"]];
+// Translation rules of each portal: [portal, role, area|null = any area or general, effective role]
+const REGOLE = [
+  ["cruscotto", "viewer", null, "viewer"], ["cruscotto", "manager", null, "manager"], ["cruscotto", "admin", null, "admin"],
+  ["offerte", "manager", "Vendite", "operator"], ["offerte", "admin", null, "admin"],
+  ["outbound", "manager", "Vendite", "admin"], ["outbound", "operator", "Vendite", "operator"],
+  ["configuratore", "operator", "Back office", "operator"], ["configuratore", "manager", "Back office", "manager"],
+  ["segnalazioni", "viewer", null, "viewer"], ["segnalazioni", "operator", "Customer care", "operator"],
+];
+const COLORE = { superadmin: "#9333ea", admin: "hsl(var(--brand-600))", manager: "#059669", operator: "#0891b2", viewer: "hsl(var(--muted-foreground))" };
+const persone = [
+  { id: 1, nome: "Laura Bianchi", generale: "viewer", aree: { Vendite: "manager" }, mano: { segnalazioni: "admin" }, stato: "Registrato" },
+  { id: 2, nome: "Paolo Ferri", generale: null, aree: { Fatturazione: "operator" }, mano: { cruscotto: "viewer" }, stato: "Registrato" },
+  { id: 3, nome: "Giulia Russo", generale: "manager", aree: { "Customer care": "operator" }, mano: {}, stato: "Invito inviato" },
+];
+let sel = 1, variante = "no", aperto = null;
+
+function effettivo(p, portale) {
+  const m = p.mano[portale];
+  if (m === "none" && variante === "no") return { ruolo: null, fonte: "mano" };
+  if (m && m !== "none") return { ruolo: m, fonte: "mano" };
+  const grants = [[p.generale, null], ...Object.entries(p.aree).map(([a, r]) => [r, a])].filter((g) => g[0]);
+  let best = null;
+  for (const [ruolo, area] of grants) {
+    const regole = REGOLE.filter((r) => r[0] === portale && r[1] === ruolo && (r[2] === area || r[2] === null));
+    const r = regole.find((x) => x[2] === area) || regole.find((x) => x[2] === null); // exact area beats any area
+    if (r && (!best || RANGO[r[3]] > RANGO[best.ruolo])) best = { ruolo: r[3], fonte: "tradotto", da: ruolo, area, regolaArea: r[2] };
+  }
+  return best || { ruolo: null, fonte: "nessuna", disattivato: m === "none" };
+}
+const pill = (r) => r ? `<span class="pill capitalize" style="--rg:${COLORE[r]};color:${COLORE[r]}">${r}</span>` : `<span class="text-muted-foreground">—</span>`;
+const origine = (e) => e.fonte === "mano" ? (e.ruolo ? "a mano" : "nessun accesso, a mano") : e.fonte === "tradotto" ? (e.area ? `da ${e.da} in ${e.area}` : `da ruolo generale ${e.da}`) : "nessuna regola";
+const seg = (nome, valori, scelto, extra = "") => `<div role="radiogroup" aria-label="${nome}" class="inline-flex flex-wrap gap-0.5 rounded-lg bg-muted p-0.5 ${extra}">${valori.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === scelto}" data-v="${v}" class="min-h-[32px] rounded-md px-2.5 py-1 text-[12px] font-medium ${v === scelto ? "bg-card text-brand-700 shadow-sm dark:text-brand-300" : "text-muted-foreground hover:text-foreground"}">${t}</button>`).join("")}</div>`;
+const RUOLI_SEG = SCALA.map((r) => [r, r[0].toUpperCase() + r.slice(1)]);
+const btn = "inline-flex min-h-[32px] items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium";
+
+function righe() {
+  document.getElementById("righe").innerHTML = persone.map((p) => { // security: ok static sample constants, no external data
+    const e = effettivo(p, "cruscotto");
+    const aree = Object.entries(p.aree).map(([a, r]) => `<span class="pill" style="--rg:hsl(var(--border))">${a} · ${r}</span>`).join(" ");
+    return `<tr class="${p.id === sel ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}">
+      <td class="px-3 py-2.5 font-medium">${p.nome}</td>
+      <td class="px-3 py-2.5">${pill(e.ruolo)}<div class="mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground">${origine(e)}</div></td>
+      <td class="px-3 py-2.5"><div class="flex flex-wrap gap-1">${p.generale ? `<span class="pill" style="--rg:hsl(var(--border))">Generale · ${p.generale}</span>` : ""}${aree}</div></td>
+      <td class="px-3 py-2.5 whitespace-nowrap text-[12px]">${p.stato}</td>
+      <td class="px-3 py-2.5 text-right"><button type="button" data-apri="${p.id}" aria-label="Modifica ${p.nome}" class="${btn} text-muted-foreground hover:bg-muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></td></tr>`;
+  }).join("");
+}
+
+function pannello() {
+  const p = persone.find((x) => x.id === sel);
+  const libere = AREE.filter((a) => !p.aree[a]);
+  const portali = PORTALI.map(([k, n]) => {
+    const e = effettivo(p, k), m = p.mano[k];
+    let azioni;
+    if (aperto === k) {
+      const val = [...RUOLI_SEG, ...(variante === "no" ? [["none", "Nessun accesso"]] : [])];
+      azioni = `<div class="mt-2 flex flex-wrap items-center gap-2" data-mano="${k}">${seg("Ruolo a mano su " + n, val, m)}<button type="button" data-chiudi class="${btn} text-muted-foreground hover:bg-muted">Fatto</button></div>`;
+    } else {
+      azioni = `<div class="mt-1.5 flex flex-wrap gap-1">
+        <button type="button" data-imposta="${k}" class="${btn} text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10">${m ? "Cambia a mano" : "Imposta a mano"}</button>
+        ${m ? `<button type="button" data-calcolo="${k}" class="${btn} text-muted-foreground hover:bg-muted">Torna al calcolo</button>` : ""}</div>`;
+      if (variante === "oggi" && e.fonte === "tradotto")
+        azioni += `<p class="mt-1 text-[11.5px] text-amber-700 dark:text-amber-400">Per togliere questo accesso cambia l'area di ${p.nome.split(" ")[0]} o la regola di ${n}: disattivare il portale non basta.</p>`;
+    }
+    const regola = e.fonte === "tradotto" ? `<div class="text-[11px] text-muted-foreground">regola di ${n}: ${e.da} · ${e.regolaArea || "qualunque area"} → ${e.ruolo}</div>` : "";
+    return `<li class="py-2.5"><div class="flex items-start justify-between gap-2"><div><div class="text-[13px] font-medium">${n}</div>${regola}</div>
+      <div class="text-right">${pill(e.ruolo)}<div class="mt-0.5 text-[11px] ${e.fonte === "mano" ? "font-medium text-brand-700 dark:text-brand-300" : "text-muted-foreground"}">${origine(e)}</div></div></div>${azioni}</li>`;
+  }).join("");
+  document.getElementById("panel").innerHTML = `
+  <div class="flex h-12 items-center justify-between border-b border-border px-4"><h2 class="text-[14px] font-semibold">Modifica ${p.nome}</h2></div>
+  <div class="space-y-5 p-4">
+    <div><h3 class="mb-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Organigramma · vale su tutti i portali</h3>
+      <div class="mt-2"><span class="mb-1 block text-[12px] font-medium">Ruolo generale</span><div data-generale>${seg("Ruolo generale", [["", "Nessuno"], ...RUOLI_SEG], p.generale || "")}</div></div>
+      <div class="mt-3"><span class="mb-1 block text-[12px] font-medium">Ruoli per area</span>
+        <ul class="space-y-2">${Object.entries(p.aree).map(([a, r]) => `<li class="rounded-lg border border-border p-2"><div class="mb-1.5 flex items-center justify-between"><span class="text-[13px] font-medium">${a}</span><button type="button" data-togli="${a}" aria-label="Togli l'area ${a}" class="${btn} text-muted-foreground hover:bg-muted">Togli</button></div><div data-area="${a}">${seg("Ruolo in " + a, RUOLI_SEG, r)}</div></li>`).join("") || `<li class="text-[12px] text-muted-foreground">Nessuna area.</li>`}</ul>
+        ${libere.length ? `<div class="mt-2 flex flex-wrap items-center gap-1"><span class="text-[12px] text-muted-foreground">Aggiungi:</span>${libere.map((a) => `<button type="button" data-aggiungi="${a}" class="${btn} border border-border hover:bg-muted">+ ${a}</button>`).join("")}</div>` : ""}
+      </div></div>
+    <div><h3 class="mb-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Ruolo effettivo per portale</h3>
+      <ul class="divide-y divide-border">${portali}</ul>
+      <p class="mt-2 text-[11.5px] text-muted-foreground">A mano vince sempre; altrimenti la regola del portale sul ruolo generale o d'area, la più alta; altrimenti nessun accesso.</p></div>
+  </div>`;
+}
+function tutto() { righe(); pannello(); scelte(); }
+function scelte() {
+  document.getElementById("variante").innerHTML = [["no", "Variante: «no» a mano"], ["oggi", "Variante: come oggi"]].map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === variante}" data-variante="${v}" class="min-h-[32px] rounded-md px-2.5 py-1 font-medium ${v === variante ? "bg-card text-brand-700 shadow-sm dark:text-brand-300" : "text-muted-foreground"}">${t}</button>`).join("");
+  const ph = document.getElementById("frame").classList.contains("phone");
+  document.getElementById("larghezza").innerHTML = [["d", "Desktop", !ph], ["p", "Telefono", ph]].map(([v, t, on]) => `<button type="button" role="radio" aria-checked="${on}" data-larg="${v}" class="min-h-[32px] rounded-md px-2.5 py-1 font-medium ${on ? "bg-card text-brand-700 shadow-sm dark:text-brand-300" : "text-muted-foreground"}">${t}</button>`).join("");
+}
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("button"); if (!t || t.classList.contains("dq-pick")) return;
+  const p = persone.find((x) => x.id === sel), d = t.dataset, box = (s) => t.closest(s);
+  if (d.apri) { sel = +d.apri; aperto = null; }
+  else if (d.variante) { variante = d.variante; aperto = null; }
+  else if (d.larg) document.getElementById("frame").classList.toggle("phone", d.larg === "p");
+  else if (d.imposta) aperto = d.imposta;
+  else if ("chiudi" in d) aperto = null;
+  else if (d.calcolo) delete p.mano[d.calcolo];
+  else if (d.togli) delete p.aree[d.togli];
+  else if (d.aggiungi) p.aree[d.aggiungi] = "viewer";
+  else if (d.v !== undefined) {
+    if (box("[data-generale]")) p.generale = d.v || null;
+    else if (box("[data-area]")) p.aree[box("[data-area]").dataset.area] = d.v;
+    else if (box("[data-mano]")) p.mano[box("[data-mano]").dataset.mano] = d.v;
+  } else return;
+  tutto();
+});
+tutto();
+}
+</script>
+<script>
+// «Da decidere» (ui-mockup-review kit v9): several options + a comment per question, saved to db «scelte».
+window.dq=(function(){
+ var db=null,S={},timers={},toastT;
+ function toast(t){var el=document.querySelector(".dq-toast");if(!el){el=document.createElement("div");el.className="dq-toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
+  el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("on")},2200)}
+ function norm(x){x=x||{};var v=Array.isArray(x.values)?x.values.slice():(x.value?[x.value]:[]);return {values:v,comment:x.comment||"",at:x.at||""}}
+ function name(sec,v){var b=sec.querySelector('.dq-pick[data-o="'+v+'"] b');return b?b.firstChild.textContent.trim():v}
+ function label(sec,s){if(!s.values.length&&!s.comment)return "Non ancora scelto.";
+  return (s.values.length?"Scelto: "+s.values.map(function(v){return name(sec,v)}).join(" + "):"Solo commento")+(s.comment?" · con commento":"")+(s.at?" · "+s.at.slice(0,16).replace("T"," "):"")}
+ function paint(){document.querySelectorAll(".dq").forEach(function(sec){var s=norm(S[sec.dataset.q]);
+  sec.querySelectorAll(".dq-pick").forEach(function(b){var on=s.values.indexOf(b.dataset.o)>=0;b.setAttribute("aria-checked",on?"true":"false");var o=b.closest(".dq-opt");if(o)o.classList.toggle("on",on)});
+  var t=sec.querySelector(".dq-cmt textarea");if(t&&document.activeElement!==t)t.value=s.comment;
+  var st=sec.querySelector(".dq-state");if(st)st.textContent=label(sec,s)})}
+ function save(id){var s=S[id]=norm(S[id]);s.at=new Date().toISOString();paint();
+  if(!db){toast("Non salvato: la pagina non raggiunge il salvataggio");return}
+  db.collection("scelte").doc(id).set(s).then(function(){toast("Salvato")},function(){toast("Non salvato: riprova fra poco")})}
+ document.addEventListener("click",function(e){var b=e.target.closest(".dq-pick");if(!b)return;var id=b.closest(".dq").dataset.q,s=S[id]=norm(S[id]),i=s.values.indexOf(b.dataset.o);
+  if(i>=0)s.values.splice(i,1);else s.values.push(b.dataset.o);save(id)});
+ document.addEventListener("input",function(e){var t=e.target.closest(".dq-cmt textarea");if(!t)return;var id=t.closest(".dq").dataset.q;
+  S[id]=norm(S[id]);S[id].comment=t.value;clearTimeout(timers[id]);timers[id]=setTimeout(function(){timers[id]=null;save(id)},900)});
+ document.addEventListener("focusout",function(e){var t=e.target.closest&&e.target.closest(".dq-cmt textarea");if(!t)return;var id=t.closest(".dq").dataset.q;
+  if(timers[id]){clearTimeout(timers[id]);timers[id]=null;save(id)}});
+ (async function(){try{if(!window.claude||!claude.use)return;db=await claude.use("db");if(!db)return;
+  db.collection("scelte").onSnapshot(function(q){q.docs.forEach(function(d){var t=document.activeElement;if(t&&t.closest&&t.closest('.dq[data-q="'+d.id+'"] .dq-cmt'))return;S[d.id]=norm(d.data())});paint()},function(){})}catch(e){db=null}})();
+ paint();
+ return {paint:paint};
+})();
+</script>
+</body>
+</html>
