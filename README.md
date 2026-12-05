@@ -364,6 +364,14 @@ backend manda un link) e nessuna password passa più dalla UI. In cima, se prese
 parte locale dell'email) e «Rifiuta» (`POST {basePath}/richieste/{id}/rifiuta`). La pagina non fa gating per
 ruolo: «solo admin» lo decide il portale (rotta/menu), come prima.
 
+Dalla 1.37.0 (backend vuscom-auth ≥ 2.4.0, DB con `upr_denied_20261205`) **ruoli per area**: la colonna Ruolo
+mostra il ruolo effettivo con la fonte sotto («a mano», «da <area>», «da ruolo generale», «nessun accesso, a
+mano»), la colonna Aree l'organigramma (generale + aree). L'azione «Ruoli e accessi» apre un pannello laterale
+compattabile (`?utente=<id>` nell'URL): organigramma modificabile solo da admin/superadmin, con anteprima dei
+portali toccati prima di salvare (`PUT {basePath}/{id}/organigramma`), e ruolo effettivo per portale con la regola
+che lo produce. Sul portale corrente: «Imposta a mano», «Nessun accesso qui» (un «no» a mano che vince sull'area)
+e «Torna al calcolo» (`DELETE {basePath}/{id}/a-mano`). `operator` entra nella scala (viewer < operator < manager).
+
 Le regole di permesso le applica il backend; la pagina nasconde solo ciò che
 l'attore non potrebbe mai fare (Disattiva/Riattiva/Elimina sotto admin, le
 azioni distruttive sulla propria riga). Niente `<select>`, checkbox o radio
