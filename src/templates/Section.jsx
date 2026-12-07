@@ -2,6 +2,7 @@ import { useId } from "react";
 import { cn } from "../lib/cn.js";
 import { localCollapseStore, useCompatta } from "../lib/compatta.js";
 import { CollapseToggle } from "../organisms/Card.jsx";
+import ChipRiassunto from "../molecules/ChipRiassunto.jsx";
 
 /**
  * Titled block of a page; the heading row is omitted when there is nothing to
@@ -9,12 +10,14 @@ import { CollapseToggle } from "../organisms/Card.jsx";
  * per page under `collapseId` or `id`; `notCollapsible` = the reason it must
  * never fold (the only opt-out). Also `defaultCollapsed`, controlled
  * `collapsed` + `onCollapsedChange`, `store` {get,set} (null = not remembered).
+ * `riassunto` = [{ label, attenzione? }]: chips on the heading row, only folded.
  */
 export default function Section({
   id,
   title,
   description,
   actions,
+  riassunto,
   notCollapsible,
   collapseId,
   defaultCollapsed = false,
@@ -56,6 +59,9 @@ export default function Section({
           {(actions || attiva) && (
             <div className="flex flex-wrap items-center gap-2">
               {actions}
+              {compatta && (
+                <ChipRiassunto voci={riassunto} className="max-sm:hidden" />
+              )}
               {attiva && (
                 <CollapseToggle
                   compatta={compatta}

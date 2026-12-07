@@ -38,6 +38,10 @@ function Delta({ delta }) {
 /**
  * A KPI tile. Folds like every Card (the label stays); `collapseId` remembers
  * it per page, `notCollapsible` = the reason it must never fold.
+ * Dashboard tile (life-private#522 #2, pattern 21st.dev 47840): `grafico` = a
+ * small chart beside the value (MiniCiambella, MiniBarre, Sparkline), the icon
+ * then moves to the header corner; `attenzione` = the one tile that needs a
+ * look (alert border, value and icon in the alert colour).
  */
 export default function KpiCard({
   label,
@@ -46,6 +50,8 @@ export default function KpiCard({
   delta,
   tone = "neutral",
   icon: Icon,
+  grafico,
+  attenzione = false,
   loading = false,
   help,
   segnala,
@@ -60,12 +66,25 @@ export default function KpiCard({
       : value;
   return (
     <Card
-      className={className}
+      className={cn(attenzione && "border-destructive/40", className)}
       collapseId={collapseId}
       notCollapsible={notCollapsible}
       {...segnalaAttr(segnala)}
     >
-      <CardHeader className="items-center gap-2">
+      <CardHeader
+        className="items-center gap-2"
+        actions={
+          grafico && Icon ? (
+            <Icon
+              aria-hidden
+              className={cn(
+                "h-4 w-4 shrink-0",
+                attenzione ? TESTO.danger : "text-muted-foreground",
+              )}
+            />
+          ) : undefined
+        }
+      >
         <div className="flex items-center gap-1">
           <CardTitle className="truncate text-sm font-normal leading-normal text-muted-foreground">
             {label}
@@ -74,15 +93,26 @@ export default function KpiCard({
         </div>
       </CardHeader>
       <CardContent className="pt-1">
-        <div className="flex items-start justify-between gap-3">
+        <div
+          className={cn(
+            "flex justify-between gap-3",
+            grafico ? "items-center" : "items-start",
+          )}
+        >
           {loading ? (
             <Skeleton className="mt-1 h-8 w-24" />
           ) : (
-            <p className="text-3xl font-bold tabular-nums tracking-tight">
+            <p
+              className={cn(
+                "text-3xl font-bold tabular-nums tracking-tight",
+                attenzione && TESTO.danger,
+              )}
+            >
               {mostrato}
             </p>
           )}
-          {Icon && (
+          {grafico && !loading && grafico}
+          {!grafico && Icon && (
             <span
               className={cn(
                 "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",

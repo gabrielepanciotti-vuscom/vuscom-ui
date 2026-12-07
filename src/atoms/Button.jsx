@@ -27,6 +27,40 @@ export const buttonClasses = (variant = "primary", size = "md") =>
     TAGLIE[size],
   );
 
+// Text roll, pattern from 21st.dev 10416 (Text Roll) and Life's Button `result`:
+// the label slides up and what pressing it gets you slides in, on hover and on
+// keyboard focus; with reduced motion the swap happens without movement.
+const ROTOLO =
+  "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none";
+
+function Rotolo({ risultato, children }) {
+  return (
+    <span className="relative inline-grid overflow-hidden">
+      <span
+        className={cn(
+          ROTOLO,
+          "group-hover/risultato:-translate-y-full group-hover/risultato:opacity-0 group-focus-visible/risultato:-translate-y-full group-focus-visible/risultato:opacity-0",
+        )}
+      >
+        {children}
+      </span>
+      <span
+        data-risultato=""
+        className={cn(
+          ROTOLO,
+          "translate-y-full opacity-0 group-hover/risultato:translate-y-0 group-hover/risultato:opacity-100 group-focus-visible/risultato:translate-y-0 group-focus-visible/risultato:opacity-100",
+        )}
+      >
+        {risultato}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * `risultato`: what pressing it gets you; the label rolls to it on hover and
+ * keyboard focus (both texts stay in the DOM, so the name carries both).
+ */
 const Button = forwardRef(function Button(
   {
     variant = "primary",
@@ -39,10 +73,12 @@ const Button = forwardRef(function Button(
     children,
     type = "button",
     disabled,
+    risultato,
     ...props
   },
   ref,
 ) {
+  const rotola = risultato !== undefined && risultato !== null;
   return (
     <button
       ref={ref}
@@ -54,6 +90,7 @@ const Button = forwardRef(function Button(
       className={cn(
         buttonClasses(variant, size),
         fullWidth && "w-full",
+        rotola && "group/risultato",
         className,
       )}
     >
@@ -62,7 +99,7 @@ const Button = forwardRef(function Button(
       ) : (
         Icon && <Icon className="h-4 w-4" aria-hidden />
       )}
-      {children}
+      {rotola ? <Rotolo risultato={risultato}>{children}</Rotolo> : children}
       {!loading && IconRight && <IconRight className="h-4 w-4" aria-hidden />}
     </button>
   );

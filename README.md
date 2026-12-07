@@ -462,6 +462,35 @@ delle serie visibili, asterisco sui periodi parziali. I colori vengono dai token
 fissarne uno con `tono: 1…8`) e seguono il tema chiaro/scuro dal vivo. `configGraficoBarre` è la
 configurazione Chart.js pura, `coloriTema()` legge i token.
 
+### Kit dashboard (life-private#522)
+
+Regola: grigio per tutto, rosso (`destructive`) solo su ciò che chiede attenzione, `primary` per «oggi».
+Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Cruscotto).
+
+| Componente | Entry | Cosa fa |
+|---|---|---|
+| `MetricaPrincipale` | principale | numero in testa, chip `variazione` col paragone obbligatorio (`confronto`), `resta`, tre `misure`, `grafico` a lato, ⓘ `provenienza` |
+| `KpiCard` `grafico=` `attenzione` | principale | riquadro con grafico piccolo accanto al valore, icona in alto a destra |
+| `RigaProblema` | principale | frase + azione pronta (`azione.risultato` rotola al passaggio) + «Traccia la causa» |
+| `Provenienza` | principale | ⓘ → fonte, ora, dati inclusi, interrogazione; Esc chiude |
+| `VisteGrafico` | principale | selettore a parole fra viste dello stesso dato, `chiaveHash` → `#chiave=vista` |
+| `CardHeader`/`Section` `riassunto=` | principale | chip a destra solo da chiusi, al posto delle azioni |
+| `Button` `risultato=` | principale | l'etichetta rotola a ciò che si ottiene (hover e focus; movimento ridotto: niente spostamento) |
+| `TabellaGrafico`, `TabellaDati` | principale | «Mostra la tabella» sotto ogni grafico |
+| `GraficoPeriodo` | grafici | chart.js: pieni i periodi chiusi, tratteggiata la stima, linea «oggi», riferimento tratteggiato, anomalia; ← → sulle barre |
+| `RighePerVoce`, `Imbuto` | grafici | righe per voce (SVG), imbuto (HTML) |
+| `MiniCiambella`, `MiniBarre`, `Sparkline adatta` | grafici | grafici piccoli per i riquadri e la metrica principale |
+
+```jsx
+<VisteGrafico titolo="Uscite per mese" chiaveHash="uscite"
+  viste={[{ value: "colonne", label: "Colonne", render: () => (
+    <GraficoPeriodo periodi={[{ label: "nov", valore: 452 }, { label: "dic", valore: 470, stima: true }]}
+      riferimento={{ valore: 375, label: "media 12 mesi" }} oggi={{ dopo: "nov", label: "oggi" }}
+      anomalia={{ da: "nov", testo: "sopra la media" }} titolo="Uscite per mese" />) }]}
+  sotto={<RigaProblema messaggio="…" azione={{ label: "Apri le uscite", risultato: "310 forniture" }} onTraccia={() => {}} />}
+/>
+```
+
 ### `PaginaReportCampagna` (dalla 1.15.0)
 
 La pagina Report delle campagne, identica su ogni portale (modello: il report Euris). Non fa fetch:

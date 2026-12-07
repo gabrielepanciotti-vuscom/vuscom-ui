@@ -37,6 +37,13 @@ export {
   CARD_COLLAPSE_LABELS,
 } from "./lib/compatta.js";
 export { default as KpiCard } from "./organisms/KpiCard.jsx";
+// Dashboard kit (life-private#522).
+export { default as MetricaPrincipale } from "./organisms/MetricaPrincipale.jsx";
+export { default as RigaProblema } from "./organisms/RigaProblema.jsx";
+export { default as VisteGrafico } from "./organisms/VisteGrafico.jsx";
+export { default as Provenienza, ETICHETTE_PROVENIENZA } from "./molecules/Provenienza.jsx";
+export { default as ChipRiassunto } from "./molecules/ChipRiassunto.jsx";
+export { default as TabellaGrafico, TabellaDati } from "./molecules/TabellaGrafico.jsx";
 export {
   Skeleton,
   SkeletonText,
