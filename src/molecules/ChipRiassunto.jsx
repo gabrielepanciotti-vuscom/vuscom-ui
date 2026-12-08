@@ -1,9 +1,11 @@
 import { cn } from "../lib/cn.js";
 import { TESTO } from "../atoms/tones.js";
+import Campione from "../atoms/Campione.jsx";
 
 /**
  * What a folded Card or Section holds, as chips on the right of its header
- * (life-private#522 #8). `voci` = [{ label, attenzione? }]: the accent only on
+ * (life-private#522 #8). `voci` = [{ label, attenzione?, tono? }] (tono
+ * "gas"|"luce": the commodity square before the label): the accent only on
  * the chip that needs a look. Nothing to show → nothing rendered.
  */
 export default function ChipRiassunto({ voci = [], className }) {
@@ -26,6 +28,7 @@ export default function ChipRiassunto({ voci = [], className }) {
               : "bg-secondary text-secondary-foreground",
           )}
         >
+          <Campione tono={v.tono} />
           {v.label}
         </span>
       ))}

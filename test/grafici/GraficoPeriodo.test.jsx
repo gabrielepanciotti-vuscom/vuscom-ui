@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 
 // jsdom has no canvas: a fake Chart records the config and the active bar.
@@ -56,4 +56,28 @@ test("plot is a tab stop, arrows move the active period, table carries the numbe
   expect(screen.getByText("ott · 410 reale · media 12 mesi 375")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Mostra la tabella" }));
   expect(screen.getByRole("rowheader", { name: "dic (stima)" })).toBeInTheDocument();
+});
+
+test("chart.js hands its tooltip to the kit's shared one: title, value, extra rows, gap from the average", () => {
+  const dettaglio = (p) => [["di cui luce", Math.round(p.valore * 0.7)]];
+  render(
+    <GraficoPeriodo
+      periodi={periodi}
+      riferimento={riferimento}
+      parole={{ reale: "reale", stima: "stima", valore: "Uscite", scarto: "Rispetto alla media" }}
+      dettaglio={dettaglio}
+      titolo="Uscite"
+    />,
+  );
+  const { tooltip } = istanze.at(-1).config.options.plugins;
+  expect(tooltip.enabled).toBe(false);
+  const chart = { canvas: { getBoundingClientRect: () => ({ left: 0, top: 0 }) } };
+  act(() => tooltip.external({ chart, tooltip: { opacity: 1, dataPoints: [{ dataIndex: 2 }], caretX: 10, caretY: 10 } }));
+  const tip = screen.getByRole("tooltip");
+  expect(tip).toHaveTextContent("nov");
+  expect(tip).toHaveTextContent("Uscite452");
+  expect(tip).toHaveTextContent("di cui luce316");
+  expect(tip).toHaveTextContent("Rispetto alla media+77");
+  act(() => tooltip.external({ chart, tooltip: { opacity: 0 } }));
+  expect(screen.queryByRole("tooltip")).toBeNull();
 });

@@ -1,39 +1,81 @@
-import { ArrowLeftRight, Plug, TriangleAlert } from "lucide-react";
 import {
+  Campione,
   Card,
   CardContent,
   CardHeader,
+  EntrateUscite,
   KpiCard,
   MetricaPrincipale,
   RigaProblema,
   Section,
   TabellaDati,
   VisteGrafico,
+  formatNumero,
   useToast,
 } from "../../src/index.js";
 import {
+  BandeAndamento,
   GraficoPeriodo,
   Imbuto,
   MiniBarre,
-  MiniCiambella,
+  MiniLinea,
   RighePerVoce,
-  Sparkline,
+  TortaQuote,
 } from "../../src/grafici/index.js";
 
 // Kit dashboard (life-private#522) with the invented numbers of the Cruscotto
-// «Panoramica» mockup: nothing here is real data.
+// «Panoramica» mockup v9: nothing here is real data.
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 const USCITE = [370, 350, 365, 368, 360, 355, 372, 368, 371, 410, 452, 470];
 const MEDIA = { valore: 375, label: "media 12 mesi" };
 const PERIODI = MESI.map((label, i) => ({ label, valore: USCITE[i], stima: i > 10 }));
 const OGGI = { dopo: "nov", label: "oggi" };
 const ANOMALIA = { da: "ott", testo: "da ottobre sopra la media" };
+const PAROLE = { reale: "reale", stima: "stima", valore: "Uscite", scarto: "Rispetto alla media" };
+const DI_CUI_LUCE = (p, i) => [["di cui luce", formatNumero(Math.round(p.valore * (i > 8 ? 0.686 : 0.3)))]];
 const PER_TIPO = [
   { label: "Domestico", valori: [250, 240, 248, 255, 245, 240, 250, 248, 262, 270, 280, 285] },
   { label: "Business", valori: [80, 75, 80, 85, 78, 77, 80, 82, 88, 100, 128, 140], attenzione: true },
   { label: "Condomini e PA", valori: [40, 35, 37, 40, 37, 38, 42, 38, 40, 40, 44, 45] },
 ];
-const CLIENTI = [22900, 23010, 23080, 23150, 23260, 23390, 23480, 23600, 23720, 23860, 23990, 24180];
+const TOTALE = [29020, 29110, 29180, 29260, 29350, 29440, 29530, 29640, 29750, 29860, 29960, 30140];
+const GAS = [22700, 22760, 22810, 22870, 22930, 23000, 23060, 23140, 23220, 23300, 23380, 23510];
+const BANDE = [
+  { nome: "Totale", valori: TOTALE, tono: "primario" },
+  { nome: "Gas", valori: GAS, tono: "gas" },
+  { nome: "Luce", valori: TOTALE.map((n, k) => n - GAS[k]), tono: "luce" },
+];
+const DODICI_MESI = ["dic 2025", "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov"];
+const SEI_MESI = ["giu", "lug", "ago", "set", "ott", "nov"];
+const BASE = [29440, 29530, 29640, 29750, 29860, 30140];
+const pct = (n, d = 1) => `${n.toFixed(d).replace(".", ",")}%`;
+const it = (n) => formatNumero(Math.round(n));
+
+// Monthly rate (entries or exits over active supplies) with the tooltip split
+// by commodity and by process, as in the mockup.
+function tasso(nome, totali, luce, processi) {
+  const valori = totali.map((n, i) => (n / BASE[i]) * 100);
+  const righe = (v, i) => [
+    `${nome}, ${SEI_MESI[i]}: ${pct(v)}`,
+    ["Totale", it(totali[i])],
+    ["Luce", it(luce[i])],
+    ["Gas", it(totali[i] - luce[i])],
+    "Per processo",
+    ...processi.map(([k, q]) => [k, `${it(totali[i] * q)} · ${Math.round(q * 100)}%`]),
+  ];
+  return { valori, righe };
+}
+const ENTRATE = tasso("Entrate", [560, 590, 575, 600, 610, 642], [150, 160, 155, 165, 170, 180], [
+  ["Cambio fornitore", 0.67],
+  ["Nuova attivazione", 0.2],
+  ["Voltura", 0.13],
+]);
+const ABBANDONO = tasso("Abbandono", [355, 372, 368, 371, 410, 452], [107, 112, 110, 111, 281, 310], [
+  ["Cambio fornitore", 0.66],
+  ["Disdetta", 0.17],
+  ["Disattivazione su richiesta", 0.1],
+  ["Risoluzione contrattuale", 0.07],
+]);
 
 export default function Cruscotto() {
   const { toast } = useToast();
@@ -41,49 +83,133 @@ export default function Cruscotto() {
     <Section title="Kit dashboard (Cruscotto, numeri inventati)" collapseId="catalogo-kit">
       <div className="space-y-5">
         <MetricaPrincipale
-          label="Clienti attivi"
-          valore="24.180"
-          variazione={{ valore: "+0,8%", confronto: "vs fine ottobre", tono: "buono" }}
-          resta="Saldo del mese +190: entrati 640, usciti 450"
-          misure={[
-            { label: "Gas", valore: "21.950" },
-            { label: "Luce", valore: "5.870" },
-            { label: "Forniture", valore: "30.140" },
-          ]}
-          titoloGrafico="Andamento, ultimi 12 mesi"
-          grafico={<Sparkline valori={CLIENTI} adatta altezza={112} titolo="Clienti attivi da 22.900 a 24.180 negli ultimi 12 mesi" />}
+          label="Forniture attive"
+          valore="30.140"
+          variazione={{ valore: "+0,6%", confronto: "vs fine ottobre", tono: "buono" }}
+          resta={
+            <TortaQuote
+              compatta
+              parti={[
+                { label: "gas", valore: 23510, tono: "gas" },
+                { label: "luce", valore: 6630, tono: "luce" },
+              ]}
+              unita="forniture"
+              titolo="Forniture: gas 23.510 (78%), luce 6.630 (22%)"
+            />
+          }
+          secondo={{
+            label: "Saldo del mese",
+            valore: "+190",
+            variazione: { valore: "+85", confronto: "vs ottobre", tono: "buono" },
+            resta: (
+              <EntrateUscite
+                entrate={{
+                  totale: 642,
+                  voci: [
+                    { label: "Cambio fornitore", valore: 430 },
+                    { label: "Nuova attivazione", valore: 128 },
+                    { label: "Voltura", valore: 84 },
+                  ],
+                }}
+                uscite={{
+                  totale: 452,
+                  voci: [
+                    { label: "Cambio fornitore", valore: 298 },
+                    { label: "Disdetta", valore: 77 },
+                    { label: "Disattivazione", valore: 45 },
+                    { label: "Risoluzione contratto", valore: 32 },
+                  ],
+                }}
+              />
+            ),
+          }}
+          titoloGrafico="Forniture attive, ultimi 12 mesi: totale, gas e luce"
+          grafico={
+            <BandeAndamento
+              serie={BANDE}
+              etichette={DODICI_MESI}
+              prefisso="Forniture"
+              titolo="Forniture attive negli ultimi 12 mesi: totale da 29.020 a 30.140, gas da 22.700 a 23.510, luce da 6.320 a 6.630"
+            />
+          }
           provenienza={{
             aggiornato: "oggi 08:30",
-            fonte: "vista clienti attivi, fine periodo",
-            inclusi: "clienti con almeno una fornitura attiva al 30/11",
-            interrogazione: "select count(distinct cliente_id)\nfrom forniture where attiva_al('2026-11-30')",
+            fonte: "vista forniture attive, fine periodo",
+            inclusi: "punti di fornitura gas e luce attivi al 30/11; saldo = entrate − uscite del mese",
+            interrogazione: "select count(*) from forniture\nwhere attiva_al('2026-11-30')",
           }}
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <KpiCard
-            label="Forniture attive"
-            value="30.140"
-            icon={Plug}
-            hint="gas 23.510 · luce 6.630"
-            grafico={<MiniCiambella quota={0.78} titolo="78% gas, 22% luce" />}
+            label="Clienti attivi"
+            value="24.180"
+            hint="+190 nel mese"
+            dettaglio={
+              <>
+                <Campione tono="gas" />
+                gas 21.950 · <Campione tono="luce" />
+                luce 5.870
+              </>
+            }
+            grafico={
+              <MiniLinea
+                valori={[23390, 23480, 23600, 23720, 23990, 24180]}
+                etichette={SEI_MESI}
+                nome="Clienti attivi"
+                altezza={112}
+                titolo="Clienti attivi da giugno a novembre: 23.390, 23.480, 23.600, 23.720, 23.990, 24.180"
+              />
+            }
           />
           <KpiCard
-            label="Saldo clienti"
-            value="+190"
-            icon={ArrowLeftRight}
-            hint="vs ottobre +105"
-            grafico={<MiniBarre valori={[60, 95, 40, 120, 85, 190]} titolo="Saldo mensile, ultimi 6 mesi" />}
+            label="Tasso di entrate"
+            value="2,1%"
+            hint="642 entrate a novembre"
+            dettaglio={
+              <>
+                <Campione tono="luce" />
+                luce 2,7% · <Campione tono="gas" />
+                gas 2,0%
+              </>
+            }
+            grafico={
+              <MiniBarre
+                valori={ENTRATE.valori}
+                etichette={SEI_MESI}
+                format={pct}
+                media={{ valore: 1.95, label: "media 12 mesi", testo: "1,95%" }}
+                suggerimento={ENTRATE.righe}
+                titolo="Tasso di entrate da giugno a novembre: 1,9%, 2,0%, 1,9%, 2,0%, 2,0%, 2,1%; media 12 mesi 1,95%"
+              />
+            }
           />
           <KpiCard
-            label="Abbandono luce"
-            value="4,1%"
-            icon={TriangleAlert}
+            label="Abbandono"
+            value="1,5%"
             attenzione
-            hint="+2,8 punti vs ottobre · gas 1,9%"
-            grafico={<MiniBarre valori={[1.2, 1.4, 1.1, 1.3, 1.3, 4.1]} evidenzia={5} titolo="Abbandono luce, ultimi 6 mesi, in salita" />}
+            hint="452 uscite a novembre"
+            dettaglio={
+              <>
+                <Campione tono="luce" />
+                luce <b className="text-red-700 dark:text-red-400">4,7%</b> · <Campione tono="gas" />
+                gas 0,6%
+              </>
+            }
+            grafico={
+              <MiniBarre
+                valori={ABBANDONO.valori}
+                etichette={SEI_MESI}
+                format={pct}
+                media={{ valore: 1.25, label: "media 12 mesi", testo: "1,25%" }}
+                anomale={ABBANDONO.valori.flatMap((v, i) => (v > 1.25 * 1.15 ? [i] : []))}
+                suggerimento={ABBANDONO.righe}
+                titolo="Abbandono da giugno a novembre: 1,2%, 1,3%, 1,2%, 1,2%, 1,4%, 1,5%; media 12 mesi 1,25%"
+              />
+            }
           />
         </div>
+
 
         <VisteGrafico
           titolo="Uscite per mese"
@@ -99,6 +225,8 @@ export default function Cruscotto() {
                   riferimento={MEDIA}
                   oggi={OGGI}
                   anomalia={ANOMALIA}
+                  parole={PAROLE}
+                  dettaglio={DI_CUI_LUCE}
                   titolo="Uscite per mese, stima di dicembre; ottobre e novembre sopra la media di 375"
                 />
               ),
@@ -146,7 +274,7 @@ export default function Cruscotto() {
         <Card defaultCollapsed>
           <CardHeader
             title="Andamento forniture"
-            riassunto={[{ label: "gas 23.510" }, { label: "luce 6.630" }, { label: "+0,6% nel mese" }]}
+            riassunto={[{ label: "gas 23.510", tono: "gas" }, { label: "luce 6.630", tono: "luce" }, { label: "+0,6% nel mese" }]}
           />
           <CardContent>Il grafico dell'andamento forniture.</CardContent>
         </Card>

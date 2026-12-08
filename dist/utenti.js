@@ -3863,11 +3863,30 @@ var TINTE = Object.fromEntries(
   Object.keys(SFONDI).map((k) => [k, `${SFONDI[k]} ${TESTO[k]}`])
 );
 
-// src/molecules/ChipRiassunto.jsx
+// src/atoms/Campione.jsx
 import { jsx as jsx17 } from "react/jsx-runtime";
+var TONI_COMMODITY = {
+  gas: { fondo: "bg-gas text-gas-foreground", segno: "bg-gas" },
+  luce: { fondo: "bg-luce text-luce-foreground", segno: "bg-luce" }
+};
+function Campione({ tono, className }) {
+  const t = TONI_COMMODITY[tono];
+  if (!t) return null;
+  return /* @__PURE__ */ jsx17(
+    "span",
+    {
+      "aria-hidden": true,
+      "data-campione": tono,
+      className: cn("mr-1 inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] align-baseline", t.segno, className)
+    }
+  );
+}
+
+// src/molecules/ChipRiassunto.jsx
+import { jsx as jsx18, jsxs as jsxs17 } from "react/jsx-runtime";
 function ChipRiassunto({ voci = [], className }) {
   if (!voci.length) return null;
-  return /* @__PURE__ */ jsx17(
+  return /* @__PURE__ */ jsx18(
     "span",
     {
       "data-riassunto": "",
@@ -3875,14 +3894,17 @@ function ChipRiassunto({ voci = [], className }) {
         "flex min-w-0 flex-wrap items-center justify-end gap-1.5",
         className
       ),
-      children: voci.map((v, i) => /* @__PURE__ */ jsx17(
+      children: voci.map((v, i) => /* @__PURE__ */ jsxs17(
         "span",
         {
           className: cn(
             "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
             v.attenzione ? cn("bg-destructive/15", TESTO.danger) : "bg-secondary text-secondary-foreground"
           ),
-          children: v.label
+          children: [
+            /* @__PURE__ */ jsx18(Campione, { tono: v.tono }),
+            v.label
+          ]
         },
         i
       ))
@@ -3956,12 +3978,12 @@ function useCompatta({
 }
 
 // src/organisms/Card.jsx
-import { jsx as jsx18, jsxs as jsxs17 } from "react/jsx-runtime";
+import { jsx as jsx19, jsxs as jsxs18 } from "react/jsx-runtime";
 var CompattaContext = createContext(null);
 function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
   const idVerbo = useId3();
   const Icona = orientamento === "vertical" ? ChevronDown2 : compatta ? ChevronRight2 : ChevronLeft;
-  return /* @__PURE__ */ jsxs17(
+  return /* @__PURE__ */ jsxs18(
     "button",
     {
       type: "button",
@@ -3971,8 +3993,8 @@ function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo 
       "data-card-toggle": "",
       className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       children: [
-        /* @__PURE__ */ jsx18("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
-        /* @__PURE__ */ jsx18(
+        /* @__PURE__ */ jsx19("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
+        /* @__PURE__ */ jsx19(
           Icona,
           {
             "aria-hidden": true,
@@ -4030,7 +4052,7 @@ var Card = forwardRef(function Card2({
   });
   const idTitolo = useId3();
   const ctx = attiva ? { compatta, toggle, orientamento, idTitolo } : null;
-  return /* @__PURE__ */ jsx18(CompattaContext.Provider, { value: ctx, children: /* @__PURE__ */ jsx18(
+  return /* @__PURE__ */ jsx19(CompattaContext.Provider, { value: ctx, children: /* @__PURE__ */ jsx19(
     "div",
     {
       ref,
@@ -4059,7 +4081,7 @@ function CardHeader({
   const c = useContext(CompattaContext);
   const striscia = c?.compatta && c.orientamento === "horizontal";
   const chip = c?.compatta && !striscia && riassunto?.length > 0;
-  return /* @__PURE__ */ jsxs17(
+  return /* @__PURE__ */ jsxs18(
     "div",
     {
       className: cn(
@@ -4069,7 +4091,7 @@ function CardHeader({
         striscia && "flex-col-reverse items-center gap-2 px-1 py-3"
       ),
       children: [
-        /* @__PURE__ */ jsxs17(
+        /* @__PURE__ */ jsxs18(
           "div",
           {
             className: cn(
@@ -4078,16 +4100,16 @@ function CardHeader({
               striscia && "[writing-mode:vertical-rl]"
             ),
             children: [
-              title && /* @__PURE__ */ jsx18(CardTitle, { children: title }),
-              description && /* @__PURE__ */ jsx18(CardDescription, { className: cn(striscia && "hidden"), children: description }),
+              title && /* @__PURE__ */ jsx19(CardTitle, { children: title }),
+              description && /* @__PURE__ */ jsx19(CardDescription, { className: cn(striscia && "hidden"), children: description }),
               children
             ]
           }
         ),
-        (actions || c || chip) && /* @__PURE__ */ jsxs17("div", { className: "flex shrink-0 items-center gap-2", children: [
-          actions && !chip && /* @__PURE__ */ jsx18("div", { className: cn("flex items-center gap-2", striscia && "hidden"), children: actions }),
-          chip && /* @__PURE__ */ jsx18(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
-          c && /* @__PURE__ */ jsx18(
+        (actions || c || chip) && /* @__PURE__ */ jsxs18("div", { className: "flex shrink-0 items-center gap-2", children: [
+          actions && !chip && /* @__PURE__ */ jsx19("div", { className: cn("flex items-center gap-2", striscia && "hidden"), children: actions }),
+          chip && /* @__PURE__ */ jsx19(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
+          c && /* @__PURE__ */ jsx19(
             CollapseToggle,
             {
               compatta: c.compatta,
@@ -4103,7 +4125,7 @@ function CardHeader({
 }
 function CardTitle({ className, children, id, ...props }) {
   const c = useContext(CompattaContext);
-  return /* @__PURE__ */ jsx18(
+  return /* @__PURE__ */ jsx19(
     "h3",
     {
       ...props,
@@ -4114,21 +4136,21 @@ function CardTitle({ className, children, id, ...props }) {
   );
 }
 function CardDescription({ className, children, ...props }) {
-  return /* @__PURE__ */ jsx18("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
+  return /* @__PURE__ */ jsx19("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
 }
 function CardContent({ className, children, ...props }) {
-  return /* @__PURE__ */ jsx18("div", { ...props, className: cn("p-5", className), children });
+  return /* @__PURE__ */ jsx19("div", { ...props, className: cn("p-5", className), children });
 }
 
 // src/organisms/SidePanel.jsx
-import { jsx as jsx19, jsxs as jsxs18 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs19 } from "react/jsx-runtime";
 var SidePanel = forwardRef2(function SidePanel2({ title, actions, className, children, collapse: _ignorato, ...props }, ref) {
-  return /* @__PURE__ */ jsx19(
+  return /* @__PURE__ */ jsx20(
     "aside",
     {
       className: "flex min-w-0 shrink-0",
       "aria-label": typeof title === "string" ? title : void 0,
-      children: /* @__PURE__ */ jsxs18(
+      children: /* @__PURE__ */ jsxs19(
         Card,
         {
           ref,
@@ -4136,8 +4158,8 @@ var SidePanel = forwardRef2(function SidePanel2({ title, actions, className, chi
           className: cn("flex min-w-0 flex-col", className),
           ...props,
           children: [
-            /* @__PURE__ */ jsx19(CardHeader, { title, actions }),
-            /* @__PURE__ */ jsx19(CardContent, { className: "min-h-0 flex-1 overflow-y-auto", children })
+            /* @__PURE__ */ jsx20(CardHeader, { title, actions }),
+            /* @__PURE__ */ jsx20(CardContent, { className: "min-h-0 flex-1 overflow-y-auto", children })
           ]
         }
       )
@@ -4152,7 +4174,7 @@ import { X as X2 } from "lucide-react";
 
 // src/molecules/SegmentedControl.jsx
 import { useRef as useRef5 } from "react";
-import { jsx as jsx20, jsxs as jsxs19 } from "react/jsx-runtime";
+import { jsx as jsx21, jsxs as jsxs20 } from "react/jsx-runtime";
 var SIZE = {
   sm: "h-7 max-sm:min-h-11 px-3 text-xs",
   md: "h-9 max-sm:min-h-11 px-4 text-sm"
@@ -4171,7 +4193,7 @@ function SegmentedControl({
     onChange?.(options[n].value);
     refs.current[n]?.focus();
   };
-  return /* @__PURE__ */ jsx20(
+  return /* @__PURE__ */ jsx21(
     "div",
     {
       role: "radiogroup",
@@ -4180,7 +4202,7 @@ function SegmentedControl({
       children: options.map((o, i) => {
         const attivo = o.value === value;
         const Icon = o.icon;
-        return /* @__PURE__ */ jsxs19(
+        return /* @__PURE__ */ jsxs20(
           "button",
           {
             ref: (el) => {
@@ -4213,7 +4235,7 @@ function SegmentedControl({
               attivo ? "bg-background text-primary shadow" : "text-muted-foreground hover:text-foreground"
             ),
             children: [
-              Icon && /* @__PURE__ */ jsx20(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
+              Icon && /* @__PURE__ */ jsx21(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
               o.label
             ]
           },
@@ -4231,7 +4253,7 @@ import { Check as Check2, ChevronDown as ChevronDown3 } from "lucide-react";
 
 // src/atoms/Input.jsx
 import { forwardRef as forwardRef3 } from "react";
-import { jsx as jsx21, jsxs as jsxs20 } from "react/jsx-runtime";
+import { jsx as jsx22, jsxs as jsxs21 } from "react/jsx-runtime";
 var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
 var campoClasses = (invalid) => cn(
   CAMPO,
@@ -4240,7 +4262,7 @@ var campoClasses = (invalid) => cn(
   invalid ? "border-destructive focus-visible:ring-destructive/40" : "border-input hover:border-ring/60 focus-visible:border-ring focus-visible:ring-ring"
 );
 var Input = forwardRef3(function Input2({ invalid, icon: Icon, className, ...props }, ref) {
-  const input = /* @__PURE__ */ jsx21(
+  const input = /* @__PURE__ */ jsx22(
     "input",
     {
       ref,
@@ -4255,8 +4277,8 @@ var Input = forwardRef3(function Input2({ invalid, icon: Icon, className, ...pro
     }
   );
   if (!Icon) return input;
-  return /* @__PURE__ */ jsxs20("div", { className: "relative w-full", children: [
-    /* @__PURE__ */ jsx21(
+  return /* @__PURE__ */ jsxs21("div", { className: "relative w-full", children: [
+    /* @__PURE__ */ jsx22(
       Icon,
       {
         className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground",
@@ -4310,7 +4332,7 @@ function useFloatingList(triggerRef, open) {
 }
 
 // src/molecules/Select.jsx
-import { jsx as jsx22, jsxs as jsxs21 } from "react/jsx-runtime";
+import { jsx as jsx23, jsxs as jsxs22 } from "react/jsx-runtime";
 var CLEAR = "__clear__";
 var BUFFER_MS = 500;
 function Select({
@@ -4422,8 +4444,8 @@ function Select({
       setOpen(false);
     }
   };
-  return /* @__PURE__ */ jsxs21("div", { ref: rootRef, className: cn("relative", className), children: [
-    /* @__PURE__ */ jsxs21(
+  return /* @__PURE__ */ jsxs22("div", { ref: rootRef, className: cn("relative", className), children: [
+    /* @__PURE__ */ jsxs22(
       "button",
       {
         ...rest,
@@ -4452,8 +4474,8 @@ function Select({
           "flex h-10 max-sm:min-h-11 items-center justify-between gap-2 px-3 text-left"
         ),
         children: [
-          /* @__PURE__ */ jsx22("span", { className: cn("truncate", !selected && "text-muted-foreground"), children: selected ? selected.label : placeholder }),
-          /* @__PURE__ */ jsx22(
+          /* @__PURE__ */ jsx23("span", { className: cn("truncate", !selected && "text-muted-foreground"), children: selected ? selected.label : placeholder }),
+          /* @__PURE__ */ jsx23(
             ChevronDown3,
             {
               className: cn(
@@ -4467,7 +4489,7 @@ function Select({
       }
     ),
     open && createPortal(
-      /* @__PURE__ */ jsx22(
+      /* @__PURE__ */ jsx23(
         "ul",
         {
           ref: listRef,
@@ -4480,7 +4502,7 @@ function Select({
           className: "z-[70] max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
           children: entries.map((o, i) => {
             const sel = !o.clear && o.value === value;
-            return /* @__PURE__ */ jsxs21(
+            return /* @__PURE__ */ jsxs22(
               "li",
               {
                 id: optId(i),
@@ -4497,11 +4519,11 @@ function Select({
                   o.clear && "italic text-muted-foreground"
                 ),
                 children: [
-                  /* @__PURE__ */ jsxs21("div", { className: "min-w-0 flex-1", children: [
-                    /* @__PURE__ */ jsx22("div", { className: "font-medium", children: o.label }),
-                    o.description && /* @__PURE__ */ jsx22("div", { className: "mt-0.5 text-xs text-muted-foreground", children: o.description })
+                  /* @__PURE__ */ jsxs22("div", { className: "min-w-0 flex-1", children: [
+                    /* @__PURE__ */ jsx23("div", { className: "font-medium", children: o.label }),
+                    o.description && /* @__PURE__ */ jsx23("div", { className: "mt-0.5 text-xs text-muted-foreground", children: o.description })
                   ] }),
-                  sel && /* @__PURE__ */ jsx22(Check2, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
+                  sel && /* @__PURE__ */ jsx23(Check2, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
                 ]
               },
               o.value
@@ -4515,7 +4537,7 @@ function Select({
 }
 
 // src/utenti/CardOrganigramma.jsx
-import { jsx as jsx23, jsxs as jsxs22 } from "react/jsx-runtime";
+import { jsx as jsx24, jsxs as jsxs23 } from "react/jsx-runtime";
 var maiuscola = (r2) => r2.charAt(0).toUpperCase() + r2.slice(1);
 function opzioniRuolo(attore, attuale) {
   const ammessi = SCALA_INTERNA.filter((r2) => livello(r2) < LIVELLO.admin || attore?.ruolo === "superadmin");
@@ -4557,13 +4579,13 @@ function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePat
       onFatto?.();
     }
   };
-  return /* @__PURE__ */ jsxs22(Card, { collapseId: "utenti-organigramma", children: [
-    /* @__PURE__ */ jsx23(CardHeader, { title: "Organigramma \xB7 vale su tutti i portali" }),
-    /* @__PURE__ */ jsxs22(CardContent, { className: "space-y-4 text-[13px]", children: [
-      !puoModificare && /* @__PURE__ */ jsx23("p", { className: "text-[12px] text-slate-500 dark:text-slate-400", children: "Solo admin e superadmin cambiano l'organigramma." }),
-      /* @__PURE__ */ jsxs22("div", { children: [
-        /* @__PURE__ */ jsx23("span", { className: "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300", children: "Ruolo generale" }),
-        puoModificare ? /* @__PURE__ */ jsx23(
+  return /* @__PURE__ */ jsxs23(Card, { collapseId: "utenti-organigramma", children: [
+    /* @__PURE__ */ jsx24(CardHeader, { title: "Organigramma \xB7 vale su tutti i portali" }),
+    /* @__PURE__ */ jsxs23(CardContent, { className: "space-y-4 text-[13px]", children: [
+      !puoModificare && /* @__PURE__ */ jsx24("p", { className: "text-[12px] text-slate-500 dark:text-slate-400", children: "Solo admin e superadmin cambiano l'organigramma." }),
+      /* @__PURE__ */ jsxs23("div", { children: [
+        /* @__PURE__ */ jsx24("span", { className: "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300", children: "Ruolo generale" }),
+        puoModificare ? /* @__PURE__ */ jsx24(
           SegmentedControl,
           {
             "aria-label": "Ruolo generale",
@@ -4572,15 +4594,15 @@ function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePat
             options: [{ value: "", label: "Nessuno" }, ...opzioniRuolo(attore, iniziale.generale)],
             className: "flex-wrap"
           }
-        ) : /* @__PURE__ */ jsx23(BadgeRuolo, { ruolo: iniziale.generale })
+        ) : /* @__PURE__ */ jsx24(BadgeRuolo, { ruolo: iniziale.generale })
       ] }),
-      /* @__PURE__ */ jsxs22("div", { children: [
-        /* @__PURE__ */ jsx23("span", { className: "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300", children: "Ruoli per area" }),
-        /* @__PURE__ */ jsxs22("ul", { className: "space-y-2", children: [
-          Object.entries(bozza.aree).map(([area, ruolo]) => /* @__PURE__ */ jsxs22("li", { className: "rounded-lg border border-slate-200 p-2 dark:border-white/10", children: [
-            /* @__PURE__ */ jsxs22("div", { className: "mb-1.5 flex items-center justify-between gap-2", children: [
-              /* @__PURE__ */ jsx23("span", { className: "font-medium text-slate-800 dark:text-slate-100", children: nomi[area] || area }),
-              puoModificare ? /* @__PURE__ */ jsx23(
+      /* @__PURE__ */ jsxs23("div", { children: [
+        /* @__PURE__ */ jsx24("span", { className: "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300", children: "Ruoli per area" }),
+        /* @__PURE__ */ jsxs23("ul", { className: "space-y-2", children: [
+          Object.entries(bozza.aree).map(([area, ruolo]) => /* @__PURE__ */ jsxs23("li", { className: "rounded-lg border border-slate-200 p-2 dark:border-white/10", children: [
+            /* @__PURE__ */ jsxs23("div", { className: "mb-1.5 flex items-center justify-between gap-2", children: [
+              /* @__PURE__ */ jsx24("span", { className: "font-medium text-slate-800 dark:text-slate-100", children: nomi[area] || area }),
+              puoModificare ? /* @__PURE__ */ jsx24(
                 "button",
                 {
                   type: "button",
@@ -4588,11 +4610,11 @@ function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePat
                   title: "Togli l'area",
                   className: ICONA_AZIONE,
                   onClick: () => cambia((b) => ({ ...b, aree: Object.fromEntries(Object.entries(b.aree).filter(([a]) => a !== area)) })),
-                  children: /* @__PURE__ */ jsx23(X2, { className: "h-4 w-4" })
+                  children: /* @__PURE__ */ jsx24(X2, { className: "h-4 w-4" })
                 }
-              ) : /* @__PURE__ */ jsx23(BadgeRuolo, { ruolo })
+              ) : /* @__PURE__ */ jsx24(BadgeRuolo, { ruolo })
             ] }),
-            puoModificare && /* @__PURE__ */ jsx23(
+            puoModificare && /* @__PURE__ */ jsx24(
               SegmentedControl,
               {
                 "aria-label": `Ruolo in ${nomi[area] || area}`,
@@ -4603,9 +4625,9 @@ function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePat
               }
             )
           ] }, area)),
-          Object.keys(bozza.aree).length === 0 && /* @__PURE__ */ jsx23("li", { className: "text-[12px] text-slate-500", children: "Nessuna area." })
+          Object.keys(bozza.aree).length === 0 && /* @__PURE__ */ jsx24("li", { className: "text-[12px] text-slate-500", children: "Nessuna area." })
         ] }),
-        puoModificare && libere.length > 0 && /* @__PURE__ */ jsx23(
+        puoModificare && libere.length > 0 && /* @__PURE__ */ jsx24(
           Select,
           {
             "aria-label": "Aggiungi un'area",
@@ -4617,17 +4639,17 @@ function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePat
           }
         )
       ] }),
-      errore && /* @__PURE__ */ jsx23("p", { role: "alert", className: "text-[12px] text-red-600 dark:text-red-400", children: errore }),
-      puoModificare && modificato && !cambi && /* @__PURE__ */ jsxs22("div", { className: "flex gap-2", children: [
-        /* @__PURE__ */ jsx23("button", { type: "button", className: BOTTONE.primario, disabled: inCorso, onClick: rivedi, children: "Rivedi e salva" }),
-        /* @__PURE__ */ jsx23("button", { type: "button", className: BOTTONE.secondario, onClick: () => cambia(() => iniziale), children: "Annulla" })
+      errore && /* @__PURE__ */ jsx24("p", { role: "alert", className: "text-[12px] text-red-600 dark:text-red-400", children: errore }),
+      puoModificare && modificato && !cambi && /* @__PURE__ */ jsxs23("div", { className: "flex gap-2", children: [
+        /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.primario, disabled: inCorso, onClick: rivedi, children: "Rivedi e salva" }),
+        /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.secondario, onClick: () => cambia(() => iniziale), children: "Annulla" })
       ] }),
-      cambi && /* @__PURE__ */ jsxs22("div", { role: "status", className: "space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200", children: [
-        /* @__PURE__ */ jsx23("p", { className: "font-medium", children: cambi.length ? "Cambia l'accesso su questi portali:" : "Nessun portale cambia accesso." }),
-        cambi.length > 0 && /* @__PURE__ */ jsx23("ul", { className: "list-inside list-disc", children: cambi.map((c) => /* @__PURE__ */ jsx23("li", { children: `${etichettaPortale(c.portale)}: ${c.prima || "nessuno"} \u2192 ${c.dopo || "nessuno"}` }, c.portale)) }),
-        /* @__PURE__ */ jsxs22("div", { className: "flex gap-2", children: [
-          /* @__PURE__ */ jsx23("button", { type: "button", className: BOTTONE.primario, disabled: inCorso, onClick: salva, children: "Conferma" }),
-          /* @__PURE__ */ jsx23("button", { type: "button", className: BOTTONE.secondario, onClick: () => setCambi(null), children: "Indietro" })
+      cambi && /* @__PURE__ */ jsxs23("div", { role: "status", className: "space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200", children: [
+        /* @__PURE__ */ jsx24("p", { className: "font-medium", children: cambi.length ? "Cambia l'accesso su questi portali:" : "Nessun portale cambia accesso." }),
+        cambi.length > 0 && /* @__PURE__ */ jsx24("ul", { className: "list-inside list-disc", children: cambi.map((c) => /* @__PURE__ */ jsx24("li", { children: `${etichettaPortale(c.portale)}: ${c.prima || "nessuno"} \u2192 ${c.dopo || "nessuno"}` }, c.portale)) }),
+        /* @__PURE__ */ jsxs23("div", { className: "flex gap-2", children: [
+          /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.primario, disabled: inCorso, onClick: salva, children: "Conferma" }),
+          /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.secondario, onClick: () => setCambi(null), children: "Indietro" })
         ] })
       ] })
     ] })
@@ -4636,19 +4658,19 @@ function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePat
 
 // src/utenti/CardPortali.jsx
 import { useState as useState16 } from "react";
-import { jsx as jsx24, jsxs as jsxs23 } from "react/jsx-runtime";
+import { jsx as jsx25, jsxs as jsxs24 } from "react/jsx-runtime";
 var LINK = "inline-flex min-h-[32px] items-center rounded-md px-2 py-1 text-[12px] font-medium";
 function Riga({ nome, ruolo, origine, children }) {
   const aMano = origine?.fonte === "manual";
-  return /* @__PURE__ */ jsxs23("li", { className: "py-2.5", children: [
-    /* @__PURE__ */ jsxs23("div", { className: "flex items-start justify-between gap-2", children: [
-      /* @__PURE__ */ jsxs23("div", { children: [
-        /* @__PURE__ */ jsx24("div", { className: "font-medium text-slate-800 dark:text-slate-100", children: nome }),
-        testoRegola(origine, ruolo, nome) && /* @__PURE__ */ jsx24("div", { className: "text-[11px] text-slate-500 dark:text-slate-400", children: testoRegola(origine, ruolo, nome) })
+  return /* @__PURE__ */ jsxs24("li", { className: "py-2.5", children: [
+    /* @__PURE__ */ jsxs24("div", { className: "flex items-start justify-between gap-2", children: [
+      /* @__PURE__ */ jsxs24("div", { children: [
+        /* @__PURE__ */ jsx25("div", { className: "font-medium text-slate-800 dark:text-slate-100", children: nome }),
+        testoRegola(origine, ruolo, nome) && /* @__PURE__ */ jsx25("div", { className: "text-[11px] text-slate-500 dark:text-slate-400", children: testoRegola(origine, ruolo, nome) })
       ] }),
-      /* @__PURE__ */ jsxs23("div", { className: "text-right", children: [
-        /* @__PURE__ */ jsx24(BadgeRuolo, { ruolo }),
-        /* @__PURE__ */ jsx24("div", { className: `mt-0.5 text-[11px] ${aMano ? "font-medium text-brand-700 dark:text-brand-300" : "text-slate-500 dark:text-slate-400"}`, children: testoOrigine(origine, true) })
+      /* @__PURE__ */ jsxs24("div", { className: "text-right", children: [
+        /* @__PURE__ */ jsx25(BadgeRuolo, { ruolo }),
+        /* @__PURE__ */ jsx25("div", { className: `mt-0.5 text-[11px] ${aMano ? "font-medium text-brand-700 dark:text-brand-300" : "text-slate-500 dark:text-slate-400"}`, children: testoOrigine(origine, true) })
       ] })
     ] }),
     children
@@ -4668,13 +4690,13 @@ function CardPortali({ utente, portale, nomePortale, attore, client, basePath, o
   const imposta = async (ruolo) => fatto(await esegui(() => client.put(`${basePath}/${utente.id}`, { ruolo })));
   const calcolo = async () => fatto(await esegui(() => client.del(`${basePath}/${utente.id}/a-mano`)));
   const altri = utente.altri_portali || [];
-  return /* @__PURE__ */ jsxs23(Card, { collapseId: "utenti-ruoli-portali", children: [
-    /* @__PURE__ */ jsx24(CardHeader, { title: "Ruolo effettivo per portale" }),
-    /* @__PURE__ */ jsxs23(CardContent, { className: "text-[13px]", children: [
-      /* @__PURE__ */ jsxs23("ul", { className: "divide-y divide-slate-100 dark:divide-white/[0.06]", children: [
-        /* @__PURE__ */ jsxs23(Riga, { nome: nomePortale || etichettaPortale(portale), ruolo: utente.ruolo, origine: utente.origine, children: [
-          !io && aperto && /* @__PURE__ */ jsxs23("div", { className: "mt-2 flex flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsxs24(Card, { collapseId: "utenti-ruoli-portali", children: [
+    /* @__PURE__ */ jsx25(CardHeader, { title: "Ruolo effettivo per portale" }),
+    /* @__PURE__ */ jsxs24(CardContent, { className: "text-[13px]", children: [
+      /* @__PURE__ */ jsxs24("ul", { className: "divide-y divide-slate-100 dark:divide-white/[0.06]", children: [
+        /* @__PURE__ */ jsxs24(Riga, { nome: nomePortale || etichettaPortale(portale), ruolo: utente.ruolo, origine: utente.origine, children: [
+          !io && aperto && /* @__PURE__ */ jsxs24("div", { className: "mt-2 flex flex-wrap items-center gap-2", children: [
+            /* @__PURE__ */ jsx25(
               SegmentedControl,
               {
                 "aria-label": `Ruolo a mano su ${nomePortale}`,
@@ -4684,18 +4706,18 @@ function CardPortali({ utente, portale, nomePortale, attore, client, basePath, o
                 className: "flex-wrap capitalize"
               }
             ),
-            /* @__PURE__ */ jsx24("button", { type: "button", className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: () => setAperto(false), children: "Fatto" })
+            /* @__PURE__ */ jsx25("button", { type: "button", className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: () => setAperto(false), children: "Fatto" })
           ] }),
-          !io && !aperto && /* @__PURE__ */ jsxs23("div", { className: "mt-1.5 flex flex-wrap gap-1", children: [
-            /* @__PURE__ */ jsx24("button", { type: "button", disabled: inCorso, className: `${LINK} text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10`, onClick: () => setAperto(true), children: aMano && aMano !== "none" ? "Cambia a mano" : "Imposta a mano" }),
-            aMano !== "none" && /* @__PURE__ */ jsx24("button", { type: "button", disabled: inCorso, className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: onNega, children: "Nessun accesso qui" }),
-            aMano && /* @__PURE__ */ jsx24("button", { type: "button", disabled: inCorso, className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: calcolo, children: "Torna al calcolo" })
+          !io && !aperto && /* @__PURE__ */ jsxs24("div", { className: "mt-1.5 flex flex-wrap gap-1", children: [
+            /* @__PURE__ */ jsx25("button", { type: "button", disabled: inCorso, className: `${LINK} text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10`, onClick: () => setAperto(true), children: aMano && aMano !== "none" ? "Cambia a mano" : "Imposta a mano" }),
+            aMano !== "none" && /* @__PURE__ */ jsx25("button", { type: "button", disabled: inCorso, className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: onNega, children: "Nessun accesso qui" }),
+            aMano && /* @__PURE__ */ jsx25("button", { type: "button", disabled: inCorso, className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: calcolo, children: "Torna al calcolo" })
           ] }),
-          errore && /* @__PURE__ */ jsx24("p", { role: "alert", className: "mt-1 text-[12px] text-red-600 dark:text-red-400", children: errore })
+          errore && /* @__PURE__ */ jsx25("p", { role: "alert", className: "mt-1 text-[12px] text-red-600 dark:text-red-400", children: errore })
         ] }),
-        altri.map((p) => /* @__PURE__ */ jsx24(Riga, { nome: etichettaPortale(p.portale), ruolo: p.ruolo, origine: p.origine }, p.portale))
+        altri.map((p) => /* @__PURE__ */ jsx25(Riga, { nome: etichettaPortale(p.portale), ruolo: p.ruolo, origine: p.origine }, p.portale))
       ] }),
-      /* @__PURE__ */ jsx24("p", { className: "mt-2 text-[11.5px] text-slate-500 dark:text-slate-400", children: "A mano vince sempre, anche \xABnessun accesso\xBB; altrimenti la regola del portale sul ruolo generale o d'area, la pi\xF9 alta; altrimenti nessun accesso. Gli accessi a mano degli altri portali li cambia il loro admin." })
+      /* @__PURE__ */ jsx25("p", { className: "mt-2 text-[11.5px] text-slate-500 dark:text-slate-400", children: "A mano vince sempre, anche \xABnessun accesso\xBB; altrimenti la regola del portale sul ruolo generale o d'area, la pi\xF9 alta; altrimenti nessun accesso. Gli accessi a mano degli altri portali li cambia il loro admin." })
     ] })
   ] });
 }
@@ -4715,19 +4737,19 @@ function useAree({ client, basePath }) {
 }
 
 // src/utenti/PannelloRuoli.jsx
-import { jsx as jsx25, jsxs as jsxs24 } from "react/jsx-runtime";
+import { jsx as jsx26, jsxs as jsxs25 } from "react/jsx-runtime";
 function PannelloRuoli({ utente, onChiudi, ...comuni }) {
   const { aree, puoModificare, errore } = useAree(comuni);
-  return /* @__PURE__ */ jsx25(
+  return /* @__PURE__ */ jsx26(
     SidePanel_default,
     {
       collapseId: "utenti-pannello-ruoli",
       title: `Ruoli e accessi \u2014 ${nomeCompleto(utente)}`,
       className: "w-full lg:w-[440px]",
-      actions: /* @__PURE__ */ jsx25("button", { type: "button", "aria-label": "Chiudi il pannello", title: "Chiudi", className: ICONA_AZIONE, onClick: onChiudi, children: /* @__PURE__ */ jsx25(X3, { className: "h-4 w-4" }) }),
-      children: /* @__PURE__ */ jsxs24("div", { className: "space-y-4", children: [
-        errore && /* @__PURE__ */ jsx25("p", { role: "alert", className: "text-[12px] text-red-600 dark:text-red-400", children: errore }),
-        /* @__PURE__ */ jsx25(
+      actions: /* @__PURE__ */ jsx26("button", { type: "button", "aria-label": "Chiudi il pannello", title: "Chiudi", className: ICONA_AZIONE, onClick: onChiudi, children: /* @__PURE__ */ jsx26(X3, { className: "h-4 w-4" }) }),
+      children: /* @__PURE__ */ jsxs25("div", { className: "space-y-4", children: [
+        errore && /* @__PURE__ */ jsx26("p", { role: "alert", className: "text-[12px] text-red-600 dark:text-red-400", children: errore }),
+        /* @__PURE__ */ jsx26(
           CardOrganigramma,
           {
             utente,
@@ -4737,7 +4759,7 @@ function PannelloRuoli({ utente, onChiudi, ...comuni }) {
           },
           `${utente.id}-${JSON.stringify(utente.organigramma)}`
         ),
-        /* @__PURE__ */ jsx25(CardPortali, { utente, ...comuni })
+        /* @__PURE__ */ jsx26(CardPortali, { utente, ...comuni })
       ] })
     }
   );
@@ -4796,7 +4818,7 @@ function useUtenteUrl() {
 }
 
 // src/utenti/GestioneUtenti.jsx
-import { jsx as jsx26, jsxs as jsxs25 } from "react/jsx-runtime";
+import { jsx as jsx27, jsxs as jsxs26 } from "react/jsx-runtime";
 var NOTA_SESSIONI2 = "La persona verr\xE0 disconnessa da tutti i portali e dovr\xE0 rifare il login.";
 function corrisponde(u, filtro) {
   if (!filtro) return true;
@@ -4877,35 +4899,35 @@ function GestioneUtenti({
   const conferma = finestra && conferme({ client, basePath, nomePortale: nome })[finestra.tipo];
   const aperto = utenti.find((u) => u.id === apertoId);
   const onAzione = (tipo, utente) => tipo === "ruoli" ? setApertoId(utente.id) : setFinestra({ tipo, utente });
-  return /* @__PURE__ */ jsxs25("div", { className: "space-y-4", children: [
-    /* @__PURE__ */ jsxs25("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
-      /* @__PURE__ */ jsxs25("h1", { className: "flex items-center gap-2 text-[18px] font-semibold text-slate-800 dark:text-slate-100", children: [
-        /* @__PURE__ */ jsx26(Users, { className: "h-5 w-5 text-brand-600 dark:text-brand-400" }),
+  return /* @__PURE__ */ jsxs26("div", { className: "space-y-4", children: [
+    /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs26("h1", { className: "flex items-center gap-2 text-[18px] font-semibold text-slate-800 dark:text-slate-100", children: [
+        /* @__PURE__ */ jsx27(Users, { className: "h-5 w-5 text-brand-600 dark:text-brand-400" }),
         `Utenti \u2014 ${nome}`
       ] }),
-      /* @__PURE__ */ jsxs25("div", { className: "flex flex-wrap gap-2", children: [
-        /* @__PURE__ */ jsxs25("button", { type: "button", onClick: () => setFinestra({ tipo: "aggiungi" }), className: BOTTONE.secondario, children: [
-          /* @__PURE__ */ jsx26(Search2, { className: "h-4 w-4" }),
+      /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsxs26("button", { type: "button", onClick: () => setFinestra({ tipo: "aggiungi" }), className: BOTTONE.secondario, children: [
+          /* @__PURE__ */ jsx27(Search2, { className: "h-4 w-4" }),
           "Aggiungi utente esistente"
         ] }),
-        /* @__PURE__ */ jsxs25("button", { type: "button", onClick: () => setFinestra({ tipo: "nuovo" }), className: BOTTONE.primario, children: [
-          /* @__PURE__ */ jsx26(UserPlus, { className: "h-4 w-4" }),
+        /* @__PURE__ */ jsxs26("button", { type: "button", onClick: () => setFinestra({ tipo: "nuovo" }), className: BOTTONE.primario, children: [
+          /* @__PURE__ */ jsx27(UserPlus, { className: "h-4 w-4" }),
           "Nuovo utente"
         ] })
       ] })
     ] }),
-    gestore.caricato && /* @__PURE__ */ jsxs25("p", { className: "flex flex-wrap items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300", children: [
-      /* @__PURE__ */ jsxs25("span", { children: [
+    gestore.caricato && /* @__PURE__ */ jsxs26("p", { className: "flex flex-wrap items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300", children: [
+      /* @__PURE__ */ jsxs26("span", { children: [
         "Gestore del portale:",
         " ",
-        /* @__PURE__ */ jsx26("strong", { className: "font-semibold text-slate-800 dark:text-slate-100", children: gestore.utente ? nomeCompleto(gestore.utente) : "nessuno (le richieste vanno a tutti gli admin)" })
+        /* @__PURE__ */ jsx27("strong", { className: "font-semibold text-slate-800 dark:text-slate-100", children: gestore.utente ? nomeCompleto(gestore.utente) : "nessuno (le richieste vanno a tutti gli admin)" })
       ] }),
-      ["admin", "superadmin"].includes(attore?.ruolo) && /* @__PURE__ */ jsx26("button", { type: "button", onClick: () => setFinestra({ tipo: "gestore" }), className: "text-brand-600 underline-offset-2 hover:underline dark:text-brand-400", children: "Cambia" })
+      ["admin", "superadmin"].includes(attore?.ruolo) && /* @__PURE__ */ jsx27("button", { type: "button", onClick: () => setFinestra({ tipo: "gestore" }), className: "text-brand-600 underline-offset-2 hover:underline dark:text-brand-400", children: "Cambia" })
     ] }),
-    /* @__PURE__ */ jsxs25("div", { className: "flex flex-wrap items-center gap-4", children: [
-      /* @__PURE__ */ jsxs25("div", { className: "relative w-full max-w-xs", children: [
-        /* @__PURE__ */ jsx26(Search2, { className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" }),
-        /* @__PURE__ */ jsx26(
+    /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-4", children: [
+      /* @__PURE__ */ jsxs26("div", { className: "relative w-full max-w-xs", children: [
+        /* @__PURE__ */ jsx27(Search2, { className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" }),
+        /* @__PURE__ */ jsx27(
           "input",
           {
             type: "search",
@@ -4917,9 +4939,9 @@ function GestioneUtenti({
           }
         )
       ] }),
-      /* @__PURE__ */ jsx26(Interruttore, { attivo: mostraDisattivati, onCambia: setMostraDisattivati, etichetta: "Mostra disattivati" })
+      /* @__PURE__ */ jsx27(Interruttore, { attivo: mostraDisattivati, onCambia: setMostraDisattivati, etichetta: "Mostra disattivati" })
     ] }),
-    /* @__PURE__ */ jsx26(
+    /* @__PURE__ */ jsx27(
       RichiesteAccesso,
       {
         client,
@@ -4928,16 +4950,16 @@ function GestioneUtenti({
         onCrea: (r2) => setFinestra({ tipo: "nuovo", iniziale: { email: r2.email, username: r2.email.split("@")[0], nome: r2.nome, cognome: r2.cognome } })
       }
     ),
-    errore && /* @__PURE__ */ jsxs25("div", { role: "alert", className: "flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300", children: [
-      /* @__PURE__ */ jsxs25("span", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ jsx26(AlertCircle2, { className: "h-4 w-4" }),
+    errore && /* @__PURE__ */ jsxs26("div", { role: "alert", className: "flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300", children: [
+      /* @__PURE__ */ jsxs26("span", { className: "flex items-center gap-2", children: [
+        /* @__PURE__ */ jsx27(AlertCircle2, { className: "h-4 w-4" }),
         errore
       ] }),
-      /* @__PURE__ */ jsx26("button", { type: "button", onClick: ricarica, className: BOTTONE.secondario, children: "Riprova" })
+      /* @__PURE__ */ jsx27("button", { type: "button", onClick: ricarica, className: BOTTONE.secondario, children: "Riprova" })
     ] }),
-    !errore && /* @__PURE__ */ jsxs25("div", { className: "flex flex-col-reverse gap-4 lg:flex-row lg:items-start", children: [
-      /* @__PURE__ */ jsx26("div", { className: "min-w-0 flex-1", children: /* @__PURE__ */ jsx26(TabellaUtenti, { utenti: visibili, caricando, attore, apertoId: aperto?.id, onAzione }) }),
-      aperto && /* @__PURE__ */ jsx26(
+    !errore && /* @__PURE__ */ jsxs26("div", { className: "flex flex-col-reverse gap-4 lg:flex-row lg:items-start", children: [
+      /* @__PURE__ */ jsx27("div", { className: "min-w-0 flex-1", children: /* @__PURE__ */ jsx27(TabellaUtenti, { utenti: visibili, caricando, attore, apertoId: aperto?.id, onAzione }) }),
+      aperto && /* @__PURE__ */ jsx27(
         PannelloRuoli,
         {
           utente: aperto,
@@ -4952,13 +4974,13 @@ function GestioneUtenti({
         }
       )
     ] }),
-    !errore && !caricando && visibili.length === 0 && /* @__PURE__ */ jsx26("p", { className: "py-8 text-center text-[13px] text-slate-500 dark:text-slate-400", children: filtro.trim() ? "Nessun utente corrisponde al filtro." : `Nessun utente ha accesso a ${nome}.` }),
-    finestra?.tipo === "nuovo" && /* @__PURE__ */ jsx26(FinestraNuovoUtente, { ...comuni, iniziale: finestra.iniziale }),
-    finestra?.tipo === "gestore" && /* @__PURE__ */ jsx26(FinestraGestore, { ...comuni, utenti, gestore: gestore.utente, onFatto: caricaGestore }),
-    finestra?.tipo === "aggiungi" && /* @__PURE__ */ jsx26(FinestraAggiungiEsistente, { ...comuni }),
-    finestra?.tipo === "modifica" && /* @__PURE__ */ jsx26(FinestraModifica, { ...comuni, utente: finestra.utente, SezioneExtra }),
-    finestra?.tipo === "elimina" && /* @__PURE__ */ jsx26(FinestraElimina, { ...comuni, utente: finestra.utente }),
-    conferma && /* @__PURE__ */ jsx26(FinestraConferma, { ...conferma(finestra.utente), onChiudi: chiudi, onFatto: ricarica })
+    !errore && !caricando && visibili.length === 0 && /* @__PURE__ */ jsx27("p", { className: "py-8 text-center text-[13px] text-slate-500 dark:text-slate-400", children: filtro.trim() ? "Nessun utente corrisponde al filtro." : `Nessun utente ha accesso a ${nome}.` }),
+    finestra?.tipo === "nuovo" && /* @__PURE__ */ jsx27(FinestraNuovoUtente, { ...comuni, iniziale: finestra.iniziale }),
+    finestra?.tipo === "gestore" && /* @__PURE__ */ jsx27(FinestraGestore, { ...comuni, utenti, gestore: gestore.utente, onFatto: caricaGestore }),
+    finestra?.tipo === "aggiungi" && /* @__PURE__ */ jsx27(FinestraAggiungiEsistente, { ...comuni }),
+    finestra?.tipo === "modifica" && /* @__PURE__ */ jsx27(FinestraModifica, { ...comuni, utente: finestra.utente, SezioneExtra }),
+    finestra?.tipo === "elimina" && /* @__PURE__ */ jsx27(FinestraElimina, { ...comuni, utente: finestra.utente }),
+    conferma && /* @__PURE__ */ jsx27(FinestraConferma, { ...conferma(finestra.utente), onChiudi: chiudi, onFatto: ricarica })
   ] });
 }
 export {

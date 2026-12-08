@@ -20,6 +20,25 @@ export const descriviPeriodo = (p, { riferimento, format, parole }) =>
     .filter(Boolean)
     .join(" · ");
 
+/**
+ * Rows of the shared tooltip (SuggerimentoDato) for one period: title, value,
+ * the caller's extra rows (`dettaglio(p, i)`), the reference and the gap from it.
+ */
+export const righePeriodo = (p, i, { riferimento, format, parole, dettaglio }) => [
+  p.stima ? `${p.label} (${parole.stima})` : p.label,
+  [parole.valore ?? "Valore", format(p.valore)],
+  ...(dettaglio ? dettaglio(p, i) : []),
+  ...(riferimento
+    ? [
+        [riferimento.label, format(riferimento.valore)],
+        [
+          parole.scarto ?? "Rispetto al riferimento",
+          `${p.valore - riferimento.valore > 0 ? "+" : ""}${format(p.valore - riferimento.valore)}`,
+        ],
+      ]
+    : []),
+];
+
 const testo = (ctx, s, x, y, colore, allinea = "left", peso = "normal") => {
   ctx.save();
   ctx.font = `${peso} 11px system-ui, sans-serif`;
@@ -112,6 +131,7 @@ export function configGraficoPeriodo({
   formatAsse = format,
   parole = { reale: "reale", stima: "stima" },
   animazione = !movimentoRidotto(),
+  suTooltip,
 }) {
   const max = Math.max(0, ...periodi.map((p) => p.valore), riferimento?.valore ?? 0);
   return {
@@ -153,18 +173,29 @@ export function configGraficoPeriodo({
       },
       plugins: {
         legend: { display: false },
-        tooltip: {
-          displayColors: false,
-          backgroundColor: colori.sfondoTooltip,
-          titleColor: colori.testoTooltip,
-          bodyColor: colori.testoTooltip,
-          borderColor: colori.griglia,
-          borderWidth: 1,
-          callbacks: {
-            title: () => "",
-            label: (c) => descriviPeriodo(periodi[c.dataIndex], { riferimento, format, parole }),
-          },
-        },
+        // suTooltip: the kit's shared tooltip draws it (null = hide).
+        tooltip: suTooltip
+          ? {
+              enabled: false,
+              external: ({ chart, tooltip }) => {
+                const i = tooltip.dataPoints?.[0]?.dataIndex;
+                if (!tooltip.opacity || i === undefined) return suTooltip(null);
+                const r = chart.canvas.getBoundingClientRect();
+                return suTooltip({ indice: i, x: r.left + tooltip.caretX, y: r.top + tooltip.caretY });
+              },
+            }
+          : {
+              displayColors: false,
+              backgroundColor: colori.sfondoTooltip,
+              titleColor: colori.testoTooltip,
+              bodyColor: colori.testoTooltip,
+              borderColor: colori.griglia,
+              borderWidth: 1,
+              callbacks: {
+                title: () => "",
+                label: (c) => descriviPeriodo(periodi[c.dataIndex], { riferimento, format, parole }),
+              },
+            },
       },
     },
     plugins: [pluginAnnotazioni({ periodi, riferimento, oggi, anomalia, colori, format })],

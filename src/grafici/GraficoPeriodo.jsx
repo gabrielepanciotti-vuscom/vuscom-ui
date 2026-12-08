@@ -12,7 +12,8 @@ import { formatNumero } from "../lib/format.js";
 import { useTheme } from "../theme/useTheme.js";
 import TabellaGrafico from "../molecules/TabellaGrafico.jsx";
 import { coloriTema } from "./coloriTema.js";
-import { configGraficoPeriodo, descriviPeriodo, sopra } from "./configPeriodo.js";
+import { useSuggerimentoDato } from "../molecules/SuggerimentoDato.jsx";
+import { configGraficoPeriodo, descriviPeriodo, righePeriodo, sopra } from "./configPeriodo.js";
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -27,6 +28,9 @@ const PAROLE = { reale: "reale", stima: "stima" };
  * - `periodi` [{ label, valore, stima? }]; `riferimento` { valore, label };
  * - `oggi` { dopo: <label of the last actual period>, label: "oggi" };
  * - `anomalia` { da: <label>, testo };
+ * - `dettaglio(p, i)`: extra tooltip rows ([label, valore] or a sub-heading);
+ *   `parole.valore` / `parole.scarto` name the value and the gap rows.
+ * The tooltip is the kit's shared one (SuggerimentoDato): hover, tap, keyboard.
  * Keyboard: the plot is a tab stop, ← → move the tooltip across periods.
  * A "Mostra la tabella" under it carries the numbers.
  */
@@ -39,6 +43,7 @@ export default function GraficoPeriodo({
   format = formatNumero,
   formatAsse,
   parole = PAROLE,
+  dettaglio,
   altezza = 220,
   conTabella = true,
   className,
@@ -47,6 +52,15 @@ export default function GraficoPeriodo({
   const grafico = useRef(null);
   const [attivo, setAttivo] = useState(-1);
   const { theme } = useTheme();
+  const { mostra: apri, nascondi, suggerimento } = useSuggerimentoDato();
+  const dati = useRef();
+  dati.current = { periodi, riferimento, format, parole, dettaglio };
+  const suTooltip = useRef((t) => {
+    if (!t) return nascondi();
+    const d = dati.current;
+    const p = d.periodi[t.indice];
+    if (p) apri(righePeriodo(p, t.indice, d), t.x, t.y);
+  }).current;
 
   useEffect(() => {
     if (!tela.current || !periodi.length) return undefined;
@@ -62,6 +76,7 @@ export default function GraficoPeriodo({
         format,
         formatAsse,
         parole,
+        suTooltip,
       }),
     );
     return () => {
@@ -103,11 +118,13 @@ export default function GraficoPeriodo({
           role="img"
           aria-label={titolo}
           tabIndex={0}
+          data-segno=""
           onKeyDown={tasto}
           onBlur={() => mostra(-1)}
           className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
+      {suggerimento}
       <figcaption className="sr-only">{titolo}</figcaption>
       <p className="sr-only" aria-live="polite">
         {sintesi}

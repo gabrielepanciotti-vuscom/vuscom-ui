@@ -464,22 +464,33 @@ configurazione Chart.js pura, `coloriTema()` legge i token.
 
 ### Kit dashboard (life-private#522)
 
-Regola: grigio per tutto, rosso (`destructive`) solo su ciò che chiede attenzione, `primary` per «oggi».
-Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Cruscotto).
+Regola: grigio per tutto, rosso (`destructive`) solo sull'anomalia, `primary` per «oggi» e per le linee degli stock.
+Gas arancione (`--gas`, `bg-gas`) e luce gialla (`--luce`, `bg-luce`) solo dove gas e luce stanno affiancati
+(torta, legende, quadratini `Campione`, bande dell'andamento). I grafici stanno sempre a destra o sotto i numeri.
+Ogni segno (barra, punto, spicchio) mostra il dato al passaggio, col tasto Tab e al tocco: un solo tooltip
+(`SuggerimentoDato`), aperto uno alla volta. Stock (clienti, forniture) → linea; flussi del mese → barre con la media 12 mesi tratteggiata.
+Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Cruscotto, v9).
 
 | Componente | Entry | Cosa fa |
 |---|---|---|
-| `MetricaPrincipale` | principale | numero in testa, chip `variazione` col paragone obbligatorio (`confronto`), `resta`, tre `misure`, `grafico` a lato, ⓘ `provenienza` |
-| `KpiCard` `grafico=` `attenzione` | principale | riquadro con grafico piccolo accanto al valore, icona in alto a destra |
+| `MetricaPrincipale` | principale | numero in testa, chip `variazione` col paragone obbligatorio, `resta` (testo o blocco), `secondo` numero affiancato se c'è spazio, `grafico` grande a destra, ⓘ `provenienza` |
+| `EntrateUscite` | principale | sotto un saldo: entrate (freccia verde) e uscite (freccia rossa), totale e voci per tipo, mai a capo |
+| `KpiCard` `grafico=` `dettaglio=` `attenzione` | principale | riquadro: confronto sulla riga del valore, `dettaglio` sotto, grafico in basso a tutta larghezza |
+| `SuggerimentoDato`, `useSuggerimentoDato` | principale | il tooltip del kit: titolo, righe etichetta/valore, sottotitoli («Per processo») |
+| `Campione` | principale | quadratino gas/luce prima di un'etichetta |
 | `RigaProblema` | principale | frase + azione pronta (`azione.risultato` rotola al passaggio) + «Traccia la causa» |
 | `Provenienza` | principale | ⓘ → fonte, ora, dati inclusi, interrogazione; Esc chiude |
 | `VisteGrafico` | principale | selettore a parole fra viste dello stesso dato, `chiaveHash` → `#chiave=vista` |
-| `CardHeader`/`Section` `riassunto=` | principale | chip a destra solo da chiusi, al posto delle azioni |
+| `CardHeader`/`Section` `riassunto=` | principale | chip a destra solo da chiusi (`tono` gas/luce), al posto delle azioni |
 | `Button` `risultato=` | principale | l'etichetta rotola a ciò che si ottiene (hover e focus; movimento ridotto: niente spostamento) |
 | `TabellaGrafico`, `TabellaDati` | principale | «Mostra la tabella» sotto ogni grafico |
-| `GraficoPeriodo` | grafici | chart.js: pieni i periodi chiusi, tratteggiata la stima, linea «oggi», riferimento tratteggiato, anomalia; ← → sulle barre |
+| `GraficoPeriodo` | grafici | chart.js: pieni i periodi chiusi, tratteggiata la stima, «oggi», media tratteggiata, anomalia; tooltip del kit (`dettaglio`, `parole.valore`/`scarto`); ← → |
+| `BandeAndamento` | grafici | andamento in testa: totale, gas, luce in bande impilate, ognuna con la sua scala e il valore finale |
+| `MiniLinea` | grafici | stock: linea, ogni periodo scritto sotto, valore attuale sul punto finale |
+| `MiniBarre` | grafici | flusso del mese: barre grigie, rosso su `anomale`, `media` tratteggiata scritta, mesi sotto |
+| `TortaQuote` | grafici | quote gas/luce: conteggio grande, «gas · 78%» sotto, torta a destra; `compatta` per la testa |
 | `RighePerVoce`, `Imbuto` | grafici | righe per voce (SVG), imbuto (HTML) |
-| `MiniCiambella`, `MiniBarre`, `Sparkline adatta` | grafici | grafici piccoli per i riquadri e la metrica principale |
+| `MiniCiambella`, `Sparkline adatta` | grafici | grafici piccoli (fuori dal kit del Cruscotto) |
 
 ```jsx
 <VisteGrafico titolo="Uscite per mese" chiaveHash="uscite"

@@ -6,6 +6,7 @@ export { useTheme } from "./theme/useTheme.js";
 export { default as ThemeToggle } from "./theme/ThemeToggle.jsx";
 export { THEME_INIT_SCRIPT } from "./theme/initScript.js";
 export { default as Button } from "./atoms/Button.jsx";
+export { default as Campione, TONI_COMMODITY } from "./atoms/Campione.jsx";
 export { default as IconButton } from "./atoms/IconButton.jsx";
 export { default as Input } from "./atoms/Input.jsx";
 export { default as Textarea } from "./atoms/Textarea.jsx";
@@ -43,6 +44,9 @@ export { default as RigaProblema } from "./organisms/RigaProblema.jsx";
 export { default as VisteGrafico } from "./organisms/VisteGrafico.jsx";
 export { default as Provenienza, ETICHETTE_PROVENIENZA } from "./molecules/Provenienza.jsx";
 export { default as ChipRiassunto } from "./molecules/ChipRiassunto.jsx";
+export { SuggerimentoDato, useSuggerimentoDato, testoRighe } from "./molecules/SuggerimentoDato.jsx";
+export { useLarghezza } from "./lib/useLarghezza.js";
+export { default as EntrateUscite } from "./molecules/EntrateUscite.jsx";
 export { default as TabellaGrafico, TabellaDati } from "./molecules/TabellaGrafico.jsx";
 export {
   Skeleton,

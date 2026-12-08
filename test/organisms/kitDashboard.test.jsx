@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import {
   Button,
   Card,
+  ChipRiassunto,
+  EntrateUscite,
   CardContent,
   CardHeader,
   KpiCard,
@@ -88,14 +90,96 @@ test("summary chips show only while folded, on Card and Section", () => {
   expect(screen.getByText("entrati 640")).toHaveClass("bg-destructive/15");
 });
 
-test("KpiCard with a chart: icon in the corner, chart beside the value, alert", () => {
+test("KpiCard with a chart: chart under the value, comparison on the value line, no icon, alert", () => {
   const Icona = (p) => <svg data-testid="icona" {...p} />;
   const { container } = render(
-    <KpiCard label="Abbandono luce" value="4,1%" icon={Icona} attenzione grafico={<span data-testid="mini" />} store={NESSUNO} />,
+    <KpiCard label="Abbandono luce" value="4,1%" hint="+2,8 punti vs ottobre" icon={Icona} attenzione grafico={<span data-testid="mini" />} store={NESSUNO} />,
   );
-  expect(screen.getByTestId("mini")).toBeInTheDocument();
-  expect(screen.getByTestId("icona")).toHaveClass("h-4");
+  const valore = screen.getByText("4,1%");
+  expect(valore).toHaveClass("text-red-700");
+  expect(valore.parentElement).toContainElement(screen.getByText("+2,8 punti vs ottobre"));
+  expect(screen.getByTestId("mini").parentElement.previousElementSibling).toBe(valore.parentElement);
+  expect(screen.queryByTestId("icona")).toBeNull();
   expect(container.firstChild).toHaveClass("border-destructive/40");
+});
+
+test("KpiCard with a chart that writes its own numbers: no value line, no «—»", () => {
+  render(<KpiCard label="Gas e luce" grafico={<span data-testid="torta" />} store={NESSUNO} />);
+  expect(screen.getByTestId("torta")).toBeInTheDocument();
+  expect(screen.queryByText("—")).toBeNull();
+});
+
+test("EntrateUscite: arrow in green and out red, totals with thousands, breakdown by type", () => {
+  const { container } = render(
+    <EntrateUscite
+      entrate={{ totale: 1642, voci: [{ label: "Voltura", valore: 84 }] }}
+      uscite={{ totale: 452, voci: [{ label: "Disdetta", valore: 77 }] }}
+    />,
+  );
+  expect(screen.getByText("1.642")).toBeInTheDocument();
+  expect(screen.getByText("Voltura")).toBeInTheDocument();
+  const icone = container.querySelectorAll("svg");
+  expect(icone[0].getAttribute("class")).toContain("text-green-800");
+  expect(icone[1].getAttribute("class")).toContain("text-red");
+  expect(container.querySelector("dl")).toHaveClass("whitespace-nowrap");
+});
+
+test("KpiCard: dettaglio line under the value, chart at the bottom", () => {
+  render(
+    <KpiCard label="Clienti" value="24.180" dettaglio="gas 21.950 · luce 5.870" grafico={<span data-testid="g" />} store={NESSUNO} />,
+  );
+  expect(screen.getByText("gas 21.950 · luce 5.870")).toBeInTheDocument();
+  expect(screen.getByTestId("g").parentElement).toHaveClass("mt-auto");
+});
+
+test("MetricaPrincipale with a second number: side by side where both fit, each with its change", () => {
+  const largo = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ width: 800 });
+  const { unmount } = render(
+    <MetricaPrincipale
+      label="Forniture attive"
+      valore="30.140"
+      variazione={{ valore: "+0,6%", confronto: "vs fine ottobre", tono: "buono" }}
+      secondo={{
+        label: "Saldo del mese",
+        valore: "+190",
+        variazione: { valore: "+85", confronto: "vs ottobre", tono: "attenzione" },
+        resta: "entrate 640 · uscite 450",
+      }}
+      store={NESSUNO}
+    />,
+  );
+  expect(screen.getByText("30.140")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Saldo del mese" })).toBeInTheDocument();
+  expect(screen.getByText("+190")).toBeInTheDocument();
+  expect(screen.getByText("+0,6% vs fine ottobre")).toBeInTheDocument();
+  expect(screen.getByText("+85 vs ottobre")).toHaveClass("bg-destructive/15");
+  expect(screen.getByText("entrate 640 · uscite 450").closest("[data-secondo]")).toHaveClass("border-l");
+  unmount();
+  largo.mockReturnValue({ width: 380 });
+  render(
+    <MetricaPrincipale label="F" valore="1" variazione={{ valore: "+1", confronto: "vs ottobre" }}
+      secondo={{ label: "S", valore: "2", resta: "stretto" }} store={NESSUNO} />,
+  );
+  expect(screen.getByText("stretto").closest("[data-secondo]")).not.toHaveClass("border-l");
+  largo.mockRestore();
+});
+
+test("gas/luce square before measures and summary chips; theme and preset carry the tokens", async () => {
+  const { container } = render(
+    <>
+      <MetricaPrincipale label="F" valore="1" variazione={{ valore: "+1", confronto: "vs ottobre" }}
+        misure={[{ label: "Clienti gas", valore: "2", tono: "gas" }]} store={NESSUNO} />
+      <ChipRiassunto voci={[{ label: "luce 6.630", tono: "luce" }]} />
+    </>,
+  );
+  expect(container.querySelector('[data-campione="gas"]')).toHaveClass("bg-gas");
+  expect(container.querySelector('[data-campione="luce"]')).toHaveClass("bg-luce");
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync("src/theme/theme.css", "utf8");
+  expect(css.match(/--gas:\s*25 95% 53%/g)).toHaveLength(2);
+  expect(css.match(/--luce:\s*45 97% 58%/g)).toHaveLength(2);
+  const preset = (await import("../../src/theme/preset.cjs")).default;
+  expect(preset.theme.extend.colors.gas.DEFAULT).toContain("--gas");
 });
 
 test("VisteGrafico switches views and keeps the choice in the hash", () => {

@@ -8,6 +8,8 @@
     "card(-foreground)?",
     "popover(-foreground)?",
     "primary(-foreground)?",
+    "gas(-foreground)?",
+    "luce(-foreground)?",
     "secondary(-foreground)?",
     "muted(-foreground)?",
     "accent(-foreground)?",

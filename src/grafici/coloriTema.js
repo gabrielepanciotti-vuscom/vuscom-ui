@@ -27,6 +27,9 @@ export function coloriTema(el = typeof document !== "undefined" ? document.docum
     neutro: hsl(leggi(stile, "muted-foreground", "0 0% 45%"), 0.75),
     attenzione: hsl(leggi(stile, "destructive", "0 70% 50%")),
     primario: hsl(leggi(stile, "primary", "220 80% 55%")),
+    // Commodity colours (owner 08/12/2026): gas orange, luce yellow, always.
+    gas: hsl(leggi(stile, "gas", "25 95% 53%")),
+    luce: hsl(leggi(stile, "luce", "45 97% 58%")),
   };
 }
 
