@@ -102,7 +102,7 @@ test("TortaQuote compatta: one line per part, small pie", () => {
     <TortaQuote compatta parti={[{ label: "gas", valore: 23510, tono: "gas" }, { label: "luce", valore: 6630, tono: "luce" }]} titolo="T" />,
   );
   expect(container.querySelector("li")).toHaveTextContent("23.510 gas · 78%");
-  expect(container.querySelector("svg")).toHaveClass("h-16");
+  expect(container.querySelector("svg")).toHaveClass("h-12");
 });
 
 test("BandeAndamento: one band per series in its colour, current values at the end, periods once", () => {

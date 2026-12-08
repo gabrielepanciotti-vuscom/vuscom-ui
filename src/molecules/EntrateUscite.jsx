@@ -5,7 +5,7 @@ import { TESTO } from "../atoms/tones.js";
 
 function Colonna({ Icona, colore, titolo, dati }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-min">
       <p className="flex items-center gap-1.5 font-medium">
         <Icona className={cn("h-4 w-4 shrink-0", colore)} aria-hidden />
         {titolo} <span className="tabular-nums">{formatNumero(dati.totale)}</span>
@@ -13,7 +13,7 @@ function Colonna({ Icona, colore, titolo, dati }) {
       {dati.voci?.length > 0 && (
         <dl className="mt-1 space-y-0.5 whitespace-nowrap text-xs text-muted-foreground">
           {dati.voci.map((v) => (
-            <div key={v.label} className="flex justify-between gap-2">
+            <div key={v.label} className="flex justify-between gap-1">
               <dt>{v.label}</dt>
               <dd className="tabular-nums">{formatNumero(v.valore)}</dd>
             </div>
@@ -37,7 +37,7 @@ export default function EntrateUscite({
   className,
 }) {
   return (
-    <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-x-5 gap-y-3 text-sm", className)}>
+    <div className={cn("flex w-max max-w-full flex-wrap gap-x-2 gap-y-3 text-sm", className)}>
       {entrate && <Colonna Icona={ArrowDownLeft} colore={TESTO.success} titolo={etichette.entrate} dati={entrate} />}
       {uscite && <Colonna Icona={ArrowUpRight} colore={TESTO.danger} titolo={etichette.uscite} dati={uscite} />}
     </div>

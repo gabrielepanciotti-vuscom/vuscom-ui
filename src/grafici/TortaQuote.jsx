@@ -34,7 +34,7 @@ export default function TortaQuote({ parti = [], unita, compatta = false, titolo
   });
   const titoloRiga = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   return (
-    <div className={cn("flex items-center", compatta ? "gap-3" : "justify-between gap-5", className)}>
+    <div className={cn("flex items-center", compatta ? "gap-2" : "justify-between gap-5", className)}>
       <ul className={cn("whitespace-nowrap text-sm", compatta ? "space-y-1" : "space-y-3")} aria-hidden>
         {fette.map((f) =>
           compatta ? (
@@ -58,7 +58,7 @@ export default function TortaQuote({ parti = [], unita, compatta = false, titolo
         role="group"
         aria-label={titolo}
         viewBox="0 0 100 100"
-        className={cn("shrink-0 overflow-visible", compatta ? "h-16 w-16" : "h-28 w-28")}
+        className={cn("shrink-0 overflow-visible", compatta ? "h-12 w-12" : "h-28 w-28")}
       >
         {fette.map((f) => (
           <path

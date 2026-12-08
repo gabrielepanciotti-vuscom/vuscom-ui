@@ -4192,7 +4192,7 @@ function TortaQuote({ parti = [], unita, compatta = false, titolo: titolo2, clas
     return { ...p, q, d };
   });
   const titoloRiga = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  return /* @__PURE__ */ jsxs15("div", { className: cn("flex items-center", compatta ? "gap-3" : "justify-between gap-5", className), children: [
+  return /* @__PURE__ */ jsxs15("div", { className: cn("flex items-center", compatta ? "gap-2" : "justify-between gap-5", className), children: [
     /* @__PURE__ */ jsx16("ul", { className: cn("whitespace-nowrap text-sm", compatta ? "space-y-1" : "space-y-3"), "aria-hidden": true, children: fette.map(
       (f) => compatta ? /* @__PURE__ */ jsxs15("li", { children: [
         /* @__PURE__ */ jsx16(Campione, { tono: f.tono }),
@@ -4220,7 +4220,7 @@ function TortaQuote({ parti = [], unita, compatta = false, titolo: titolo2, clas
         role: "group",
         "aria-label": titolo2,
         viewBox: "0 0 100 100",
-        className: cn("shrink-0 overflow-visible", compatta ? "h-16 w-16" : "h-28 w-28"),
+        className: cn("shrink-0 overflow-visible", compatta ? "h-12 w-12" : "h-28 w-28"),
         children: fette.map((f) => /* @__PURE__ */ jsx16(
           "path",
           {

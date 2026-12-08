@@ -5156,31 +5156,8 @@ function KpiCard({
   );
 }
 
-// src/organisms/MetricaPrincipale.jsx
-import { useRef as useRef8 } from "react";
-
-// src/lib/useLarghezza.js
-import { useEffect as useEffect9, useState as useState11 } from "react";
-function useLarghezza(ref, riserva = 300) {
-  const [w, setW] = useState11(riserva);
-  useEffect9(() => {
-    const el = ref.current;
-    if (!el) return void 0;
-    const misura = () => {
-      const v = el.getBoundingClientRect().width;
-      if (v > 0) setW(v);
-    };
-    misura();
-    if (typeof ResizeObserver === "undefined") return void 0;
-    const ro = new ResizeObserver(misura);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return w;
-}
-
 // src/molecules/Provenienza.jsx
-import { useEffect as useEffect10, useId as useId9, useRef as useRef7, useState as useState12 } from "react";
+import { useEffect as useEffect9, useId as useId9, useRef as useRef7, useState as useState11 } from "react";
 import { Info as Info2 } from "lucide-react";
 import { jsx as jsx32, jsxs as jsxs25 } from "react/jsx-runtime";
 var ETICHETTE_PROVENIENZA = {
@@ -5199,11 +5176,11 @@ function Provenienza({
   className
 }) {
   const L = { ...ETICHETTE_PROVENIENZA, ...etichette };
-  const [aperto, setAperto] = useState12(false);
+  const [aperto, setAperto] = useState11(false);
   const box = useRef7(null);
   const pulsante = useRef7(null);
   const id = useId9();
-  useEffect10(() => {
+  useEffect9(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (box.current && !box.current.contains(e.target)) setAperto(false);
@@ -5282,7 +5259,6 @@ var TONI_CHIP = {
   attenzione: cn("bg-destructive/15", TESTO.danger),
   neutro: "bg-secondary text-secondary-foreground"
 };
-var AFFIANCATI_DA = 540;
 var testo = (v) => v ? `${v.valore} ${v.confronto}` : null;
 function Numero({ valore: valore2, unita, variazione, resta, label }) {
   const t = testo(variazione);
@@ -5324,9 +5300,6 @@ function MetricaPrincipale({
   className
 }) {
   const chip = (v) => v ? [{ label: testo(v), attenzione: v.tono === "attenzione" }] : [];
-  const numeri = useRef8(null);
-  const larghezza = useLarghezza(numeri, 0);
-  const affiancati = Boolean(secondo) && larghezza >= AFFIANCATI_DA;
   return /* @__PURE__ */ jsxs26(Card, { collapseId, className, ...segnalaAttr(segnala), children: [
     /* @__PURE__ */ jsx33(
       CardHeader,
@@ -5342,10 +5315,17 @@ function MetricaPrincipale({
       }
     ),
     /* @__PURE__ */ jsxs26(CardContent, { className: "grid gap-5 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]", children: [
-      /* @__PURE__ */ jsxs26("div", { ref: numeri, className: "min-w-0", children: [
-        /* @__PURE__ */ jsxs26("div", { className: cn("grid gap-5", affiancati && "grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"), children: [
-          /* @__PURE__ */ jsx33(Numero, { valore: valore2, unita, variazione, resta }),
-          secondo && /* @__PURE__ */ jsx33("div", { "data-secondo": "", className: cn(affiancati && "border-l pl-5"), children: /* @__PURE__ */ jsx33(Numero, { ...secondo }) })
+      /* @__PURE__ */ jsxs26("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-y-5 overflow-x-clip sm:flex-row sm:flex-wrap sm:gap-x-2", children: [
+          /* @__PURE__ */ jsx33("div", { className: "min-w-0 max-w-full sm:flex-[1_1_min-content]", children: /* @__PURE__ */ jsx33(Numero, { valore: valore2, unita, variazione, resta }) }),
+          secondo && /* @__PURE__ */ jsx33(
+            "div",
+            {
+              "data-secondo": "",
+              className: "relative min-w-0 max-w-full sm:flex-[1_1_min-content] sm:before:absolute sm:before:inset-y-0 sm:before:-left-1 sm:before:border-l",
+              children: /* @__PURE__ */ jsx33(Numero, { ...secondo })
+            }
+          )
         ] }),
         misure.length > 0 && /* @__PURE__ */ jsx33("dl", { className: "mt-4 grid max-w-md grid-cols-3 gap-3 text-sm", children: misure.map((m) => /* @__PURE__ */ jsxs26("div", { className: "min-w-0", children: [
           /* @__PURE__ */ jsxs26("dt", { className: "truncate text-muted-foreground", children: [
@@ -5411,7 +5391,7 @@ function RigaProblema({
 }
 
 // src/organisms/VisteGrafico.jsx
-import { useEffect as useEffect11, useState as useState13 } from "react";
+import { useEffect as useEffect10, useState as useState12 } from "react";
 import { jsx as jsx35, jsxs as jsxs28 } from "react/jsx-runtime";
 var leggiHash = (chiave2) => typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get(chiave2);
 function scriviHash(chiave2, valore2) {
@@ -5434,11 +5414,11 @@ function VisteGrafico({
   className
 }) {
   const valida2 = (v) => v && viste.some((x) => x.value === v) ? v : void 0;
-  const [propria, setPropria] = useState13(
+  const [propria, setPropria] = useState12(
     () => valida2(chiaveHash ? leggiHash(chiaveHash) : null) ?? valida2(predefinita) ?? viste[0]?.value
   );
   const corrente = valida2(vista) ?? propria;
-  useEffect11(() => {
+  useEffect10(() => {
     if (!chiaveHash) return void 0;
     const sync = () => {
       const h = leggiHash(chiaveHash);
@@ -5481,12 +5461,12 @@ function VisteGrafico({
 }
 
 // src/molecules/SuggerimentoDato.jsx
-import { useCallback as useCallback5, useEffect as useEffect12, useLayoutEffect as useLayoutEffect3, useRef as useRef9, useState as useState14 } from "react";
+import { useCallback as useCallback5, useEffect as useEffect11, useLayoutEffect as useLayoutEffect3, useRef as useRef8, useState as useState13 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { jsx as jsx36, jsxs as jsxs29 } from "react/jsx-runtime";
 function SuggerimentoDato({ righe, x, y }) {
-  const box = useRef9(null);
-  const [pos, setPos] = useState14({ left: x, top: y, visibile: false });
+  const box = useRef8(null);
+  const [pos, setPos] = useState13({ left: x, top: y, visibile: false });
   useLayoutEffect3(() => {
     const el = box.current;
     if (!el) return;
@@ -5523,7 +5503,7 @@ function SuggerimentoDato({ righe, x, y }) {
 var testoRighe = (righe = []) => righe.map((r2) => Array.isArray(r2) ? `${r2[0]} ${r2[1]}` : r2).join(", ");
 var chiudiAperto = null;
 function useSuggerimentoDato() {
-  const [stato, setStato] = useState14(null);
+  const [stato, setStato] = useState13(null);
   const nascondi = useCallback5(() => setStato(null), []);
   const mostra = useCallback5(
     (righe, x, y) => {
@@ -5534,7 +5514,7 @@ function useSuggerimentoDato() {
     [nascondi]
   );
   const aperto = stato !== null;
-  useEffect12(() => {
+  useEffect11(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!e.target?.closest?.("[data-segno]")) nascondi();
@@ -5565,18 +5545,38 @@ function useSuggerimentoDato() {
   return { segna, suggerimento, mostra, nascondi };
 }
 
+// src/lib/useLarghezza.js
+import { useEffect as useEffect12, useState as useState14 } from "react";
+function useLarghezza(ref, riserva = 300) {
+  const [w, setW] = useState14(riserva);
+  useEffect12(() => {
+    const el = ref.current;
+    if (!el) return void 0;
+    const misura = () => {
+      const v = el.getBoundingClientRect().width;
+      if (v > 0) setW(v);
+    };
+    misura();
+    if (typeof ResizeObserver === "undefined") return void 0;
+    const ro = new ResizeObserver(misura);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
+}
+
 // src/molecules/EntrateUscite.jsx
 import { ArrowDownLeft, ArrowUpRight as ArrowUpRight2 } from "lucide-react";
 import { jsx as jsx37, jsxs as jsxs30 } from "react/jsx-runtime";
 function Colonna({ Icona, colore, titolo: titolo2, dati }) {
-  return /* @__PURE__ */ jsxs30("div", { className: "min-w-0", children: [
+  return /* @__PURE__ */ jsxs30("div", { className: "min-w-min", children: [
     /* @__PURE__ */ jsxs30("p", { className: "flex items-center gap-1.5 font-medium", children: [
       /* @__PURE__ */ jsx37(Icona, { className: cn("h-4 w-4 shrink-0", colore), "aria-hidden": true }),
       titolo2,
       " ",
       /* @__PURE__ */ jsx37("span", { className: "tabular-nums", children: formatNumero(dati.totale) })
     ] }),
-    dati.voci?.length > 0 && /* @__PURE__ */ jsx37("dl", { className: "mt-1 space-y-0.5 whitespace-nowrap text-xs text-muted-foreground", children: dati.voci.map((v) => /* @__PURE__ */ jsxs30("div", { className: "flex justify-between gap-2", children: [
+    dati.voci?.length > 0 && /* @__PURE__ */ jsx37("dl", { className: "mt-1 space-y-0.5 whitespace-nowrap text-xs text-muted-foreground", children: dati.voci.map((v) => /* @__PURE__ */ jsxs30("div", { className: "flex justify-between gap-1", children: [
       /* @__PURE__ */ jsx37("dt", { children: v.label }),
       /* @__PURE__ */ jsx37("dd", { className: "tabular-nums", children: formatNumero(v.valore) })
     ] }, v.label)) })
@@ -5588,7 +5588,7 @@ function EntrateUscite({
   etichette = { entrate: "Entrate", uscite: "Uscite" },
   className
 }) {
-  return /* @__PURE__ */ jsxs30("div", { className: cn("grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-x-5 gap-y-3 text-sm", className), children: [
+  return /* @__PURE__ */ jsxs30("div", { className: cn("flex w-max max-w-full flex-wrap gap-x-2 gap-y-3 text-sm", className), children: [
     entrate && /* @__PURE__ */ jsx37(Colonna, { Icona: ArrowDownLeft, colore: TESTO.success, titolo: etichette.entrate, dati: entrate }),
     uscite && /* @__PURE__ */ jsx37(Colonna, { Icona: ArrowUpRight2, colore: TESTO.danger, titolo: etichette.uscite, dati: uscite })
   ] });
@@ -5751,16 +5751,16 @@ import { useEffect as useEffect14, useState as useState18 } from "react";
 import { ChevronDown as ChevronDown4, ChevronUp, ChevronsUpDown, Inbox } from "lucide-react";
 
 // src/molecules/TopScrollX.jsx
-import { useEffect as useEffect13, useRef as useRef10, useState as useState16 } from "react";
+import { useEffect as useEffect13, useRef as useRef9, useState as useState16 } from "react";
 import { Fragment as Fragment5, jsx as jsx41, jsxs as jsxs34 } from "react/jsx-runtime";
 function TopScrollX({
   children,
   className,
   ariaLabel = "Tabella scorrevole"
 }) {
-  const topRef = useRef10(null);
-  const bodyRef = useRef10(null);
-  const syncing = useRef10(false);
+  const topRef = useRef9(null);
+  const bodyRef = useRef9(null);
+  const syncing = useRef9(false);
   const [scrollWidth, setScrollWidth] = useState16(0);
   const [overflow, setOverflow] = useState16(false);
   useEffect13(() => {
@@ -6394,11 +6394,11 @@ function formatDataIt(iso) {
 var isoGiorno = (d) => `${d.getUTCFullYear()}-${due2(d.getUTCMonth() + 1)}-${due2(d.getUTCDate())}`;
 
 // src/molecules/CampoData.jsx
-import { forwardRef as forwardRef7, useEffect as useEffect16, useId as useId11, useRef as useRef12, useState as useState20 } from "react";
+import { forwardRef as forwardRef7, useEffect as useEffect16, useId as useId11, useRef as useRef11, useState as useState20 } from "react";
 import { CalendarDays } from "lucide-react";
 
 // src/molecules/CalendarioMese.jsx
-import { useEffect as useEffect15, useRef as useRef11, useState as useState19 } from "react";
+import { useEffect as useEffect15, useRef as useRef10, useState as useState19 } from "react";
 import { ChevronLeft as ChevronLeft3, ChevronRight as ChevronRight4 } from "lucide-react";
 import { jsx as jsx46, jsxs as jsxs39 } from "react/jsx-runtime";
 var GIORNO2 = 864e5;
@@ -6430,8 +6430,8 @@ function CalendarioMese({
 }) {
   const [fuoco, setFuoco] = useState19(value || oggi);
   const [mese2, setMese] = useState19(() => primoDelMese(daIso(value || oggi)));
-  const griglia$ = useRef11(null);
-  const daFocalizzare = useRef11(autoFocus);
+  const griglia$ = useRef10(null);
+  const daFocalizzare = useRef10(autoFocus);
   useEffect15(() => {
     if (!daFocalizzare.current) return;
     daFocalizzare.current = false;
@@ -6526,7 +6526,7 @@ var CampoData = forwardRef7(function CampoData2({
   const [testo2, setTesto] = useState20(formatDataIt(value));
   const [errore, setErrore] = useState20(null);
   const [aperto, setAperto] = useState20(false);
-  const radice = useRef12(null);
+  const radice = useRef11(null);
   const pannello = useId11();
   const erroreId = useId11();
   const errato = errore !== null;
@@ -6955,7 +6955,7 @@ function PulsanteEsportaCsv({
 }
 
 // src/organisms/Dialog.jsx
-import { useEffect as useEffect17, useId as useId13, useRef as useRef13 } from "react";
+import { useEffect as useEffect17, useId as useId13, useRef as useRef12 } from "react";
 import { createPortal as createPortal3 } from "react-dom";
 import { X as X3 } from "lucide-react";
 import { jsx as jsx53, jsxs as jsxs45 } from "react/jsx-runtime";
@@ -6988,8 +6988,8 @@ function Dialog({
 }) {
   const titleId = useId13();
   const descId = useId13();
-  const panelRef = useRef13(null);
-  const onCloseRef = useRef13(onClose);
+  const panelRef = useRef12(null);
+  const onCloseRef = useRef12(onClose);
   onCloseRef.current = onClose;
   useEffect17(() => {
     if (!open) return void 0;
@@ -7111,7 +7111,7 @@ function Dialog({
 }
 
 // src/organisms/ConfirmDialog.jsx
-import { useEffect as useEffect18, useRef as useRef14, useState as useState21 } from "react";
+import { useEffect as useEffect18, useRef as useRef13, useState as useState21 } from "react";
 import { Fragment as Fragment8, jsx as jsx54, jsxs as jsxs46 } from "react/jsx-runtime";
 function ConfirmDialog({
   open,
@@ -7124,8 +7124,8 @@ function ConfirmDialog({
   tone = "primary",
   requireText
 }) {
-  const inCorso2 = useRef14(false);
-  const generazione = useRef14(0);
+  const inCorso2 = useRef13(false);
+  const generazione = useRef13(0);
   const [loading, setLoading] = useState21(false);
   const [errore, setErrore] = useState21(null);
   const [testo2, setTesto] = useState21("");
@@ -7210,7 +7210,7 @@ import {
   useContext as useContext2,
   useEffect as useEffect19,
   useMemo as useMemo3,
-  useRef as useRef15,
+  useRef as useRef14,
   useState as useState22
 } from "react";
 import { AlertTriangle as AlertTriangle3, CheckCircle2 as CheckCircle22, Info as Info3, X as X4, XCircle as XCircle2 } from "lucide-react";
@@ -7271,8 +7271,8 @@ function ToastItem({ t, onDismiss, onPause, onResume }) {
 }
 function ToastProvider({ children }) {
   const [toasts, setToasts] = useState22([]);
-  const timers = useRef15(/* @__PURE__ */ new Map());
-  const seq = useRef15(0);
+  const timers = useRef14(/* @__PURE__ */ new Map());
+  const seq = useRef14(0);
   const dismiss = useCallback7((id) => {
     setToasts((l) => l.filter((t) => t.id !== id));
     clearTimeout(timers.current.get(id)?.timer);
@@ -7360,7 +7360,7 @@ function useToast() {
 }
 
 // src/organisms/VediCome.jsx
-import { useEffect as useEffect20, useId as useId14, useRef as useRef16, useState as useState23 } from "react";
+import { useEffect as useEffect20, useId as useId14, useRef as useRef15, useState as useState23 } from "react";
 import { Check as Check3, ChevronDown as ChevronDown5, Eye, RotateCcw as RotateCcw2 } from "lucide-react";
 import { jsx as jsx56, jsxs as jsxs48 } from "react/jsx-runtime";
 function VediCome({
@@ -7374,7 +7374,7 @@ function VediCome({
   className
 }) {
   const [open, setOpen] = useState23(false);
-  const boxRef = useRef16(null);
+  const boxRef = useRef15(null);
   const uid = useId14();
   useEffect20(() => {
     if (!open) return void 0;
@@ -7512,7 +7512,7 @@ import {
   useEffect as useEffect21,
   useId as useId15,
   useMemo as useMemo4,
-  useRef as useRef17,
+  useRef as useRef16,
   useState as useState24
 } from "react";
 import { useLocation as useLocation2 } from "react-router-dom";
@@ -7584,7 +7584,7 @@ function AppShell({
   const [apertaQui, setApertaQui] = useState24(false);
   const [isOpen, setIsOpen] = useState24(false);
   const idPannelloMobile = useId15();
-  const burgerRef = useRef17(null);
+  const burgerRef = useRef16(null);
   const [expanded, setExpanded] = useState24(
     () => new Set(activeGroupIds([...mainTree, ...adminTree], pathname))
   );
@@ -7598,8 +7598,8 @@ function AppShell({
     document.addEventListener("keydown", chiudiConEsc);
     return () => document.removeEventListener("keydown", chiudiConEsc);
   }, [isOpen]);
-  const mainRef = useRef17(null);
-  const treesRef = useRef17(null);
+  const mainRef = useRef16(null);
+  const treesRef = useRef16(null);
   treesRef.current = [...mainTree, ...adminTree];
   useEffect21(() => {
     const attivi = activeGroupIds(treesRef.current, pathname);

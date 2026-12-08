@@ -121,7 +121,9 @@ test("EntrateUscite: arrow in green and out red, totals with thousands, breakdow
   const icone = container.querySelectorAll("svg");
   expect(icone[0].getAttribute("class")).toContain("text-green-800");
   expect(icone[1].getAttribute("class")).toContain("text-red");
-  expect(container.querySelector("dl")).toHaveClass("whitespace-nowrap");
+  for (const list of container.querySelectorAll("dl")) {
+    expect(list).toHaveClass("whitespace-nowrap", "text-xs");
+  }
 });
 
 test("KpiCard: dettaglio line under the value, chart at the bottom", () => {
@@ -133,8 +135,7 @@ test("KpiCard: dettaglio line under the value, chart at the bottom", () => {
 });
 
 test("MetricaPrincipale with a second number: side by side where both fit, each with its change", () => {
-  const largo = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ width: 800 });
-  const { unmount } = render(
+  render(
     <MetricaPrincipale
       label="Forniture attive"
       valore="30.140"
@@ -153,15 +154,11 @@ test("MetricaPrincipale with a second number: side by side where both fit, each 
   expect(screen.getByText("+190")).toBeInTheDocument();
   expect(screen.getByText("+0,6% vs fine ottobre")).toBeInTheDocument();
   expect(screen.getByText("+85 vs ottobre")).toHaveClass("bg-destructive/15");
-  expect(screen.getByText("entrate 640 · uscite 450").closest("[data-secondo]")).toHaveClass("border-l");
-  unmount();
-  largo.mockReturnValue({ width: 380 });
-  render(
-    <MetricaPrincipale label="F" valore="1" variazione={{ valore: "+1", confronto: "vs ottobre" }}
-      secondo={{ label: "S", valore: "2", resta: "stretto" }} store={NESSUNO} />,
-  );
-  expect(screen.getByText("stretto").closest("[data-secondo]")).not.toHaveClass("border-l");
-  largo.mockRestore();
+  const balance = screen.getByText("entrate 640 · uscite 450").closest("[data-secondo]");
+  expect(balance.parentElement).toHaveClass("flex-col", "sm:flex-row", "sm:flex-wrap");
+  for (const metric of balance.parentElement.children) {
+    expect(metric).toHaveClass("sm:flex-[1_1_min-content]");
+  }
 });
 
 test("gas/luce square before measures and summary chips; theme and preset carry the tokens", async () => {

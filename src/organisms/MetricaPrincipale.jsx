@@ -1,6 +1,4 @@
-import { useRef } from "react";
 import { cn } from "../lib/cn.js";
-import { useLarghezza } from "../lib/useLarghezza.js";
 import { TESTO } from "../atoms/tones.js";
 import Provenienza from "../molecules/Provenienza.jsx";
 import Campione from "../atoms/Campione.jsx";
@@ -12,8 +10,6 @@ const TONI_CHIP = {
   attenzione: cn("bg-destructive/15", TESTO.danger),
   neutro: "bg-secondary text-secondary-foreground",
 };
-
-const AFFIANCATI_DA = 540; // px: the blocks with entries/exits need about 220 + 320
 
 const testo = (v) => (v ? `${v.valore} ${v.confronto}` : null);
 
@@ -82,11 +78,6 @@ export default function MetricaPrincipale({
   className,
 }) {
   const chip = (v) => (v ? [{ label: testo(v), attenzione: v.tono === "attenzione" }] : []);
-  // Two numbers side by side only where both fit (owner: stacked on phones);
-  // measured, because the column width depends on the page, not the screen.
-  const numeri = useRef(null);
-  const larghezza = useLarghezza(numeri, 0);
-  const affiancati = Boolean(secondo) && larghezza >= AFFIANCATI_DA;
   return (
     <Card collapseId={collapseId} className={className} {...segnalaAttr(segnala)}>
       <CardHeader
@@ -100,11 +91,17 @@ export default function MetricaPrincipale({
         ]}
       />
       <CardContent className="grid gap-5 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <div ref={numeri} className="min-w-0">
-          <div className={cn("grid gap-5", affiancati && "grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]")}>
-            <Numero valore={valore} unita={unita} variazione={variazione} resta={resta} />
+        <div className="min-w-0">
+          {/* The browser fits each block at its intrinsic width before sharing spare space. */}
+          <div className="flex flex-col gap-y-5 overflow-x-clip sm:flex-row sm:flex-wrap sm:gap-x-2">
+            <div className="min-w-0 max-w-full sm:flex-[1_1_min-content]">
+              <Numero valore={valore} unita={unita} variazione={variazione} resta={resta} />
+            </div>
             {secondo && (
-              <div data-secondo="" className={cn(affiancati && "border-l pl-5")}>
+              <div
+                data-secondo=""
+                className="relative min-w-0 max-w-full sm:flex-[1_1_min-content] sm:before:absolute sm:before:inset-y-0 sm:before:-left-1 sm:before:border-l"
+              >
                 <Numero {...secondo} />
               </div>
             )}
