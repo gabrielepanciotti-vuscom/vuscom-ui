@@ -151,3 +151,10 @@ describe("AppShell — salto al contenuto", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "principale");
   });
 });
+
+describe("AppShell — area di scorrimento", () => {
+  it("il main è il riferimento del contenuto assoluto (sr-only non allunga la pagina)", () => {
+    render(<Portale />);
+    expect(document.getElementById("contenuto")).toHaveClass("relative", "overflow-y-auto");
+  });
+});
