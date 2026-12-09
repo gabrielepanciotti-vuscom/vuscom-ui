@@ -467,6 +467,11 @@ configurazione Chart.js pura, `coloriTema()` legge i token.
 Regola: grigio per tutto, rosso (`destructive`) solo sull'anomalia, `primary` per «oggi» e per le linee degli stock.
 Gas arancione (`--gas`, `bg-gas`) e luce gialla (`--luce`, `bg-luce`) solo dove gas e luce stanno affiancati
 (torta, legende, quadratini `Campione`, bande dell'andamento). I grafici stanno sempre a destra o sotto i numeri.
+Regole delle dashboard (skill `ui-mockup-review`, `usability-check`, `dev-task`; change set `2026-12-08-dashboards` e
+`2026-12-09-dashboards`): prima la decisione che la dashboard aiuta a prendere; in cima ciò che richiede un intervento; i
+pulsanti di una riga stanno a destra della riga, anche sul telefono (il testo va a capo nella sua colonna: `RigaProblema`
+lo fa); ogni numero ha la sua ⓘ `Provenienza` ed è controllato a campione sul database prima del rilascio; per i flussi con
+entrate e uscite il saldo per mese (`SaldoPerPeriodo`) con le viste Completo / Luce / Gas.
 Ogni segno (barra, punto, spicchio) mostra il dato al passaggio, col tasto Tab e al tocco: un solo tooltip
 (`SuggerimentoDato`), aperto uno alla volta. Stock (clienti, forniture) → linea; flussi del mese → barre con la media 12 mesi tratteggiata.
 Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Cruscotto, v9).

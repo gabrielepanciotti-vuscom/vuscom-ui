@@ -22,16 +22,17 @@ export default function RigaProblema({
       role="group"
       aria-label="Problema"
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm",
+        "flex items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm",
         className,
       )}
     >
       <AlertTriangle aria-hidden className={cn("h-4 w-4 shrink-0", TESTO.danger)} />
-      <p className="min-w-0 flex-[1_1_14rem]">
+      {/* owner's rule (08/12/2026): actions stay on the right, phones too; the text wraps in its column */}
+      <p className="min-w-0 flex-1">
         {messaggio}
         {dettaglio && <span className="text-muted-foreground"> {dettaglio}</span>}
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
         {azione && (
           <Button size="sm" risultato={azione.risultato} onClick={azione.onClick}>
             {azione.label}
