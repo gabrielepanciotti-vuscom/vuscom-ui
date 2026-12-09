@@ -43,6 +43,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
+    "version": "node build.mjs && git add dist",
     "test": "vitest run",
     "catalogo": "vite catalogo",
     "notifica": "node scripts/rilascia-e-notifica.mjs",

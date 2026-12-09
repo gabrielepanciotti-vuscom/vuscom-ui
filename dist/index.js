@@ -7696,7 +7696,7 @@ function AppShell({
           ref: mainRef,
           id: idContenuto,
           tabIndex: -1,
-          className: "flex-1 overflow-y-auto scrollbar-thin p-4 focus:outline-none md:p-6",
+          className: "relative flex-1 overflow-y-auto scrollbar-thin p-4 focus:outline-none md:p-6",
           children
         }
       )
