@@ -6,9 +6,22 @@ export const movimentoRidotto = () =>
   typeof window.matchMedia === "function" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** An actual period above the reference: the only bars in the alert colour. */
+/**
+ * An actual period above the reference: the only bars in the alert colour.
+ * `riferimento.allarme === false` (a plain average, e.g. on a balance) never alerts.
+ */
 export const sopra = (p, riferimento) =>
-  !p.stima && riferimento != null && p.valore > riferimento.valore;
+  !p.stima && riferimento != null && riferimento.allarme !== false && p.valore > riferimento.valore;
+
+/** Fill of one bar: anomaly red, forecast hollow, over the reference red, else the chart's tone. */
+const riempimento = (p, riferimento, colori, tono) =>
+  p.attenzione
+    ? colori.attenzione
+    : p.stima
+      ? "transparent"
+      : sopra(p, riferimento)
+        ? colori.attenzione
+        : (tono && colori[tono]) || colori.neutro;
 
 /** One line per period, for tooltip and screen readers. */
 export const descriviPeriodo = (p, { riferimento, format, parole }) =>
@@ -19,6 +32,12 @@ export const descriviPeriodo = (p, { riferimento, format, parole }) =>
   ]
     .filter(Boolean)
     .join(" · ");
+
+// A gap always carries its sign, once (a signed `format` already adds the "+").
+const segnato = (v, format) => {
+  const s = format(v);
+  return v > 0 && !String(s).startsWith("+") ? `+${s}` : s;
+};
 
 /**
  * Rows of the shared tooltip (SuggerimentoDato) for one period: title, value,
@@ -33,7 +52,7 @@ export const righePeriodo = (p, i, { riferimento, format, parole, dettaglio }) =
         [riferimento.label, format(riferimento.valore)],
         [
           parole.scarto ?? "Rispetto al riferimento",
-          `${p.valore - riferimento.valore > 0 ? "+" : ""}${format(p.valore - riferimento.valore)}`,
+          segnato(p.valore - riferimento.valore, format),
         ],
       ]
     : []),
@@ -130,10 +149,13 @@ export function configGraficoPeriodo({
   format = formatNumero,
   formatAsse = format,
   parole = { reale: "reale", stima: "stima" },
+  tono,
   animazione = !movimentoRidotto(),
   suTooltip,
 }) {
-  const max = Math.max(0, ...periodi.map((p) => p.valore), riferimento?.valore ?? 0);
+  const valori = [...periodi.map((p) => p.valore), riferimento?.valore ?? 0];
+  const max = Math.max(0, ...valori);
+  const min = Math.min(0, ...valori);
   return {
     type: "bar",
     data: {
@@ -141,11 +163,10 @@ export function configGraficoPeriodo({
       datasets: [
         {
           data: periodi.map((p) => p.valore),
-          backgroundColor: periodi.map((p) =>
-            p.stima ? "transparent" : sopra(p, riferimento) ? colori.attenzione : colori.neutro,
-          ),
+          backgroundColor: periodi.map((p) => riempimento(p, riferimento, colori, tono)),
           borderWidth: 0,
-          borderRadius: { topLeft: 4, topRight: 4 },
+          // Rounded only at the free end, upward or downward (negative values).
+          borderRadius: 4,
           borderSkipped: "start",
           categoryPercentage: 0.8,
           barPercentage: 0.8,
@@ -166,7 +187,9 @@ export function configGraficoPeriodo({
         y: {
           beginAtZero: true,
           suggestedMax: Math.ceil(max * 1.1),
-          grid: { color: colori.griglia },
+          suggestedMin: min < 0 ? Math.floor(min * 1.1) : undefined,
+          // With negatives the zero line is the axis: drawn in ink.
+          grid: { color: (c) => (min < 0 && c.tick?.value === 0 ? colori.testo : colori.griglia) },
           border: { display: false },
           ticks: { color: colori.testo, maxTicksLimit: 4, callback: (v) => formatAsse(v) },
         },

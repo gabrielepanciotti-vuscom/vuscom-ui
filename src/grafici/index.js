@@ -7,6 +7,7 @@ export { default as Sparkline } from "./Sparkline.jsx";
 // Dashboard kit (life-private#522).
 export { default as GraficoPeriodo } from "./GraficoPeriodo.jsx";
 export { configGraficoPeriodo, movimentoRidotto } from "./configPeriodo.js";
+export { default as SaldoPerPeriodo, saldoPeriodi, conSegno } from "./SaldoPerPeriodo.jsx";
 export { default as RighePerVoce } from "./RighePerVoce.jsx";
 export { default as Imbuto } from "./Imbuto.jsx";
 export { default as MiniCiambella } from "./MiniCiambella.jsx";

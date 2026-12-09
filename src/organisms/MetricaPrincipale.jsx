@@ -54,7 +54,7 @@ function Numero({ valore, unita, variazione, resta, label }) {
  * - `resta`: a line of text under the number, or a block (TortaQuote compatta,
  *   EntrateUscite); `misure` [{ label, valore, attenzione?, tono? }] (tono
  *   "gas"|"luce", three read best); `grafico` + `titoloGrafico`: the trend,
- *   big, on the right (about 57% of the width, owner 08/12/2026), under the
+ *   big, on the right (all the width the numbers leave, owner 09/12/2026), under the
  *   numbers on narrow screens (BandeAndamento for total, gas and luce);
  * - `secondo` { label, valore, unita?, variazione, resta? }: a second headline
  *   number beside the first (owner, 08/12/2026: forniture attive + saldo del
@@ -90,7 +90,8 @@ export default function MetricaPrincipale({
           ...(secondo ? [{ label: `${secondo.label} ${secondo.valore}` }, ...chip(secondo.variazione)] : []),
         ]}
       />
-      <CardContent className="grid gap-5 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      {/* Left column as wide as its numbers (side by side when they fit), the chart takes the rest, never under 16rem (owner 09/12/2026). */}
+      <CardContent className="grid gap-5 pt-2 lg:grid-cols-[auto_minmax(16rem,1fr)]">
         <div className="min-w-0">
           {/* The browser fits each block at its intrinsic width before sharing spare space. */}
           <div className="flex flex-col gap-y-5 overflow-x-clip sm:flex-row sm:flex-wrap sm:gap-x-2">

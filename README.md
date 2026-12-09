@@ -484,7 +484,8 @@ Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Crusc
 | `CardHeader`/`Section` `riassunto=` | principale | chip a destra solo da chiusi (`tono` gas/luce), al posto delle azioni |
 | `Button` `risultato=` | principale | l'etichetta rotola a ciò che si ottiene (hover e focus; movimento ridotto: niente spostamento) |
 | `TabellaGrafico`, `TabellaDati` | principale | «Mostra la tabella» sotto ogni grafico |
-| `GraficoPeriodo` | grafici | chart.js: pieni i periodi chiusi, tratteggiata la stima, «oggi», media tratteggiata, anomalia; tooltip del kit (`dettaglio`, `parole.valore`/`scarto`); ← → |
+| `GraficoPeriodo` | grafici | chart.js: pieni i periodi chiusi, tratteggiata la stima, «oggi», media tratteggiata, anomalia; tooltip del kit (`dettaglio`, `parole.valore`/`scarto`); ← →; valori negativi sotto lo zero, `tono` luce/gas, `p.attenzione` in rosso, `riferimento.allarme: false` per una media che non allarma |
+| `SaldoPerPeriodo` | grafici | saldo per mese = entrate − uscite, barre sopra e sotto lo zero, media degli ultimi `mediaSu` mesi tratteggiata, viste a parole (Completo / Luce / Gas, `tono` per vista), `chiaveHash` nell'URL, tooltip con entrate e uscite; `saldoPeriodi()` per i soli calcoli |
 | `BandeAndamento` | grafici | andamento in testa: totale, gas, luce in bande impilate, ognuna con la sua scala e il valore finale |
 | `MiniLinea` | grafici | stock: linea, ogni periodo scritto sotto, valore attuale sul punto finale |
 | `MiniBarre` | grafici | flusso del mese: barre grigie, rosso su `anomale`, `media` tratteggiata scritta, mesi sotto |
@@ -500,6 +501,13 @@ Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Crusc
       anomalia={{ da: "nov", testo: "sopra la media" }} titolo="Uscite per mese" />) }]}
   sotto={<RigaProblema messaggio="…" azione={{ label: "Apri le uscite", risultato: "310 forniture" }} onTraccia={() => {}} />}
 />
+
+<SaldoPerPeriodo titolo="Saldo per mese" chiaveHash="saldo" oggi={{ dopo: "nov", label: "oggi" }}
+  viste={[
+    { value: "completo", label: "Completo", periodi: [{ label: "ott", entrate: 610, uscite: 420 }, { label: "nov", entrate: 642, uscite: 452 }] },
+    { value: "luce", label: "Luce", tono: "luce", periodi: [/* … */] },
+    { value: "gas", label: "Gas", tono: "gas", periodi: [/* … */] },
+  ]} />
 ```
 
 ### `PaginaReportCampagna` (dalla 1.15.0)

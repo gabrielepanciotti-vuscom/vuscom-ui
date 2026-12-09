@@ -5314,7 +5314,7 @@ function MetricaPrincipale({
         ]
       }
     ),
-    /* @__PURE__ */ jsxs26(CardContent, { className: "grid gap-5 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]", children: [
+    /* @__PURE__ */ jsxs26(CardContent, { className: "grid gap-5 pt-2 lg:grid-cols-[auto_minmax(16rem,1fr)]", children: [
       /* @__PURE__ */ jsxs26("div", { className: "min-w-0", children: [
         /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-y-5 overflow-x-clip sm:flex-row sm:flex-wrap sm:gap-x-2", children: [
           /* @__PURE__ */ jsx33("div", { className: "min-w-0 max-w-full sm:flex-[1_1_min-content]", children: /* @__PURE__ */ jsx33(Numero, { valore: valore2, unita, variazione, resta }) }),

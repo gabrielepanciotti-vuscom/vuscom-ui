@@ -28,6 +28,9 @@ const PAROLE = { reale: "reale", stima: "stima" };
  * - `periodi` [{ label, valore, stima? }]; `riferimento` { valore, label };
  * - `oggi` { dopo: <label of the last actual period>, label: "oggi" };
  * - `anomalia` { da: <label>, testo };
+ * - `p.attenzione`: that period in the alert colour whatever its value;
+ * - `tono` "luce"|"gas": bars in the commodity colour instead of grey;
+ *   negative values hang under a zero line drawn in ink (a balance);
  * - `dettaglio(p, i)`: extra tooltip rows ([label, valore] or a sub-heading);
  *   `parole.valore` / `parole.scarto` name the value and the gap rows.
  * The tooltip is the kit's shared one (SuggerimentoDato): hover, tap, keyboard.
@@ -44,6 +47,7 @@ export default function GraficoPeriodo({
   formatAsse,
   parole = PAROLE,
   dettaglio,
+  tono,
   altezza = 220,
   conTabella = true,
   className,
@@ -76,6 +80,7 @@ export default function GraficoPeriodo({
         format,
         formatAsse,
         parole,
+        tono,
         suTooltip,
       }),
     );
@@ -83,7 +88,7 @@ export default function GraficoPeriodo({
       grafico.current?.destroy();
       grafico.current = null;
     };
-  }, [periodi, riferimento, oggi, anomalia, format, formatAsse, parole, theme]);
+  }, [periodi, riferimento, oggi, anomalia, format, formatAsse, parole, tono, theme]);
 
   const mostra = (i) => {
     const g = grafico.current;
@@ -136,7 +141,7 @@ export default function GraficoPeriodo({
           colonne={[parole.reale, ...(riferimento ? [riferimento.label] : [])]}
           righe={periodi.map((p) => ({
             label: p.stima ? `${p.label} (${parole.stima})` : p.label,
-            attenzione: sopra(p, riferimento),
+            attenzione: p.attenzione || sopra(p, riferimento),
             celle: [format(p.valore), ...(riferimento ? [format(riferimento.valore)] : [])],
           }))}
         />
