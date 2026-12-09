@@ -5369,19 +5369,19 @@ function RigaProblema({
       role: "group",
       "aria-label": "Problema",
       className: cn(
-        "flex flex-wrap items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm",
+        "flex items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm",
         className
       ),
       children: [
         /* @__PURE__ */ jsx34(AlertTriangle2, { "aria-hidden": true, className: cn("h-4 w-4 shrink-0", TESTO.danger) }),
-        /* @__PURE__ */ jsxs27("p", { className: "min-w-0 flex-[1_1_14rem]", children: [
+        /* @__PURE__ */ jsxs27("p", { className: "min-w-0 flex-1", children: [
           messaggio2,
           dettaglio && /* @__PURE__ */ jsxs27("span", { className: "text-muted-foreground", children: [
             " ",
             dettaglio
           ] })
         ] }),
-        /* @__PURE__ */ jsxs27("div", { className: "flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsxs27("div", { className: "flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center", children: [
           azione && /* @__PURE__ */ jsx34(Button_default, { size: "sm", risultato: azione.risultato, onClick: azione.onClick, children: azione.label }),
           onTraccia && /* @__PURE__ */ jsx34(Button_default, { size: "sm", variant: "outline", iconRight: ArrowRight, onClick: onTraccia, children: etichettaTraccia })
         ] })
