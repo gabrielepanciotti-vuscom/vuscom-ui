@@ -5440,7 +5440,7 @@ function VisteGrafico({
         title: titolo2,
         description: descrizione,
         riassunto,
-        className: "flex-wrap",
+        className: "flex-wrap [&>div:first-child]:basis-40",
         actions: viste.length > 1 && /* @__PURE__ */ jsx35(
           SegmentedControl,
           {

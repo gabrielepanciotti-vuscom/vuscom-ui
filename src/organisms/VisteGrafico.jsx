@@ -70,7 +70,8 @@ export default function VisteGrafico({
         title={titolo}
         description={descrizione}
         riassunto={riassunto}
-        className="flex-wrap"
+        // The title keeps 10rem: on a phone the selector wraps under it instead of crushing it.
+        className="flex-wrap [&>div:first-child]:basis-40"
         actions={
           viste.length > 1 && (
             <SegmentedControl
