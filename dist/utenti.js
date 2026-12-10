@@ -10,11 +10,11 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 // src/utenti/ruoli.js
-var RUOLI = ["viewer", "operator", "manager", "admin", "superadmin"];
-var LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5 };
+var RUOLI = ["viewer", "operator", "manager", "admin", "superadmin", "supplier"];
+var LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5, supplier: 1 };
 var SCALA_INTERNA = ["viewer", "operator", "manager", "admin", "superadmin"];
-var RUOLI_LATERALI = [];
-var ETICHETTE_RUOLO = {};
+var RUOLI_LATERALI = ["supplier"];
+var ETICHETTE_RUOLO = { supplier: "Fornitore" };
 function eLaterale(ruolo) {
   return RUOLI_LATERALI.includes(ruolo);
 }
