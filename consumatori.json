@@ -129,6 +129,20 @@
         "conformita",
         "segnalazioni"
       ]
+    },
+    {
+      "nome": "Portafoglio",
+      "agente": "portafoglio-dev-linux",
+      "repo": "gabrielepanciotti-vuscom/Portafoglio",
+      "frontend": "Portafoglio/frontend",
+      "usa": [
+        "index",
+        "utenti",
+        "segnalazioni",
+        "preset",
+        "theme",
+        "conformita"
+      ]
     }
   ]
 }
