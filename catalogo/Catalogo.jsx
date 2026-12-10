@@ -10,6 +10,7 @@ import Moduli from "./sezioni/Moduli.jsx";
 import Dati from "./sezioni/Dati.jsx";
 import Feedback from "./sezioni/Feedback.jsx";
 import Report from "./sezioni/Report.jsx";
+import Cruscotto from "./sezioni/Cruscotto.jsx";
 import Email from "./sezioni/Email.jsx";
 import {
   azioniSegnalazioni,
@@ -52,6 +53,8 @@ const SIDEBAR = {
   themeSlot: <ThemeToggle />,
 };
 
+const SOLO_KIT = new URLSearchParams(window.location.search).has("kit");
+
 export default function Catalogo() {
   return (
     <SegnalazioniProvider fetchImpl={fetchDemo}>
@@ -66,14 +69,20 @@ export default function Catalogo() {
             description="Ogni componente di @vuscom/ui con varianti e stati. Cambia tema dall'interruttore."
             icon={LayoutDashboard}
           />
-          <div className="space-y-12 pb-16">
-            <Azioni />
-            <Moduli />
-            <Dati />
-            <Report />
-            <Email />
-            <Feedback />
-          </div>
+          {/* ?kit = only the dashboard kit, its own link */}
+          {SOLO_KIT ? (
+            <Cruscotto />
+          ) : (
+            <div className="space-y-12 pb-16">
+              <Azioni />
+              <Moduli />
+              <Dati />
+              <Cruscotto />
+              <Report />
+              <Email />
+              <Feedback />
+            </div>
+          )}
         </AppShell>
       </ToastProvider>
     </SegnalazioniProvider>

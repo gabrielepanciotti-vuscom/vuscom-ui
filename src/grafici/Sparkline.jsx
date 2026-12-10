@@ -4,16 +4,19 @@ import { cn } from "../lib/cn.js";
  * Tiny trend line (inline SVG, no Chart.js): the colour is `currentColor`, so a
  * text class (`text-primary`, `text-muted-foreground`) themes it. Fewer than two
  * points draw nothing but keep the box, so tiles in a grid stay the same height.
+ * `adatta`: fills the width of its box (trend beside a MetricaPrincipale); the
+ * stroke keeps its thickness and the end dot is dropped (it would stretch).
  */
 export default function Sparkline({
   valori = [],
   larghezza = 80,
   altezza = 28,
   titolo,
+  adatta = false,
   className,
 }) {
   const punti = valori.filter((v) => Number.isFinite(v));
-  const box = { width: larghezza, height: altezza };
+  const box = { width: adatta ? "100%" : larghezza, height: altezza };
   if (punti.length < 2)
     return (
       <span aria-hidden className={cn("inline-block", className)} style={box} />
@@ -40,6 +43,7 @@ export default function Sparkline({
     <svg
       viewBox={`0 0 ${larghezza} ${altezza}`}
       {...box}
+      preserveAspectRatio={adatta ? "none" : undefined}
       role={titolo ? "img" : undefined}
       aria-label={titolo}
       aria-hidden={titolo ? undefined : true}
@@ -53,8 +57,9 @@ export default function Sparkline({
         strokeWidth="1.5"
         strokeLinejoin="round"
         strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
       />
-      <circle cx={ux} cy={uy} r="2" fill="currentColor" />
+      {!adatta && <circle cx={ux} cy={uy} r="2" fill="currentColor" />}
     </svg>
   );
 }

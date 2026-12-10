@@ -4,6 +4,17 @@ export { default as GraficoBarre } from "./GraficoBarre.jsx";
 export { configGraficoBarre, normalizzaPeriodi } from "./configBarre.js";
 export { coloriTema, coloreSerie, SERIE_TEMA } from "./coloriTema.js";
 export { default as Sparkline } from "./Sparkline.jsx";
+// Dashboard kit (life-private#522).
+export { default as GraficoPeriodo } from "./GraficoPeriodo.jsx";
+export { configGraficoPeriodo, movimentoRidotto } from "./configPeriodo.js";
+export { default as SaldoPerPeriodo, saldoPeriodi, conSegno } from "./SaldoPerPeriodo.jsx";
+export { default as RighePerVoce } from "./RighePerVoce.jsx";
+export { default as Imbuto } from "./Imbuto.jsx";
+export { default as MiniCiambella } from "./MiniCiambella.jsx";
+export { default as MiniBarre } from "./MiniBarre.jsx";
+export { default as MiniLinea } from "./MiniLinea.jsx";
+export { default as TortaQuote } from "./TortaQuote.jsx";
+export { default as BandeAndamento } from "./BandeAndamento.jsx";
 export { default as PaginaReportCampagna } from "./PaginaReportCampagna.jsx";
 export { default as TesseraKpi } from "./report/TesseraKpi.jsx";
 export { default as IntestazioneCampagna } from "./report/IntestazioneCampagna.jsx";

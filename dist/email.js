@@ -2508,6 +2508,32 @@ var buttonClasses = (variant = "primary", size = "md") => cn(
   VARIANTI[variant],
   TAGLIE[size]
 );
+var ROTOLO = "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none";
+function Rotolo({ risultato, children }) {
+  return /* @__PURE__ */ jsxs("span", { className: "relative inline-grid overflow-hidden", children: [
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: cn(
+          ROTOLO,
+          "group-hover/risultato:-translate-y-full group-hover/risultato:opacity-0 group-focus-visible/risultato:-translate-y-full group-focus-visible/risultato:opacity-0"
+        ),
+        children
+      }
+    ),
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        "data-risultato": "",
+        className: cn(
+          ROTOLO,
+          "translate-y-full opacity-0 group-hover/risultato:translate-y-0 group-hover/risultato:opacity-100 group-focus-visible/risultato:translate-y-0 group-focus-visible/risultato:opacity-100"
+        ),
+        children: risultato
+      }
+    )
+  ] });
+}
 var Button = forwardRef(function Button2({
   variant = "primary",
   size = "md",
@@ -2519,8 +2545,10 @@ var Button = forwardRef(function Button2({
   children,
   type = "button",
   disabled,
+  risultato,
   ...props
 }, ref) {
+  const rotola = risultato !== void 0 && risultato !== null;
   return /* @__PURE__ */ jsxs(
     "button",
     {
@@ -2532,11 +2560,12 @@ var Button = forwardRef(function Button2({
       className: cn(
         buttonClasses(variant, size),
         fullWidth && "w-full",
+        rotola && "group/risultato",
         className
       ),
       children: [
         loading ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
-        children,
+        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : children,
         !loading && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
       ]
     }

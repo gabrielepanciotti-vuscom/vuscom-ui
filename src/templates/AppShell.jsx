@@ -262,11 +262,13 @@ export default function AppShell({
             />
             <div className="ml-auto flex items-center gap-2">{topbarRight}</div>
           </header>
+          {/* relative: absolute content (sr-only captions, labels) is laid out inside the
+              scrolling main; without it it lands on the document and the page scrolls past its end. */}
           <main
             ref={mainRef}
             id={idContenuto}
             tabIndex={-1}
-            className="flex-1 overflow-y-auto scrollbar-thin p-4 focus:outline-hidden md:p-6"
+            className="relative flex-1 overflow-y-auto scrollbar-thin p-4 focus:outline-hidden md:p-6"
           >
             {/* Full width on every portal: no centred column, no side margins (Gabriele, 23/11/2026). */}
             {children}

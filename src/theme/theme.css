@@ -22,6 +22,11 @@
   --brand-to: 7 58% 56%;
   --accento: 45 97% 58%;
   --accento-foreground: 211 67% 24%;
+  /* Commodity colours (owner 08/12/2026): gas always orange, luce always yellow, in every chart and label. */
+  --gas: 25 95% 53%;
+  --gas-foreground: 222 47% 11%;
+  --luce: 45 97% 58%;
+  --luce-foreground: 222 47% 11%;
   --background: 0 0% 100%;
   --foreground: 222.2 84% 4.9%;
   --card: 0 0% 100%;
@@ -75,6 +80,11 @@
   --brand-to: 7 58% 56%;
   --accento: 45 97% 58%;
   --accento-foreground: 211 67% 24%;
+  /* Commodity colours (owner 08/12/2026): gas always orange, luce always yellow, in every chart and label. */
+  --gas: 25 95% 53%;
+  --gas-foreground: 222 47% 11%;
+  --luce: 45 97% 58%;
+  --luce-foreground: 222 47% 11%;
   --background: 222.2 84% 4.9%;
   --foreground: 210 40% 98%;
   --card: 222.2 47.4% 8%;

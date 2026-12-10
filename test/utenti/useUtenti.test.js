@@ -35,9 +35,10 @@ describe("useUtenti", () => {
 
 describe("ruoli", () => {
   it("limits assignable roles by actor level", () => {
-    expect(ruoliAssegnabili("manager")).toEqual(["viewer", "manager"]);
-    expect(ruoliAssegnabili("admin")).toEqual(["viewer", "manager", "billing", "admin"]);
-    expect(ruoliAssegnabili("superadmin")).toEqual(["viewer", "manager", "billing", "admin", "superadmin"]);
+    expect(ruoliAssegnabili("manager")).toEqual(["viewer", "operator", "manager"]);
+    expect(ruoliAssegnabili("operator")).toEqual(["viewer", "operator"]);
+    expect(ruoliAssegnabili("admin")).toEqual(["viewer", "operator", "manager", "billing", "admin"]);
+    expect(ruoliAssegnabili("superadmin")).toEqual(["viewer", "operator", "manager", "billing", "admin", "superadmin"]);
     expect(livello("billing")).toBe(1);
     expect(eLaterale("billing")).toBe(true);
     expect(eLaterale("manager")).toBe(false);

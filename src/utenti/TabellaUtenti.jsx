@@ -1,12 +1,24 @@
-import { KeyRound, Pencil, Send, RotateCcw, Trash2, UserMinus, UserX } from "lucide-react";
-import { AltriPortali, BadgeRuolo } from "./BadgePortale.jsx";
+import { KeyRound, Network, Pencil, Send, RotateCcw, Trash2, UserMinus, UserX } from "lucide-react";
+import { AltriPortali, BadgeRuolo, pillola } from "./BadgePortale.jsx";
+import { testoOrigine } from "./origine.js";
 import { ICONA_AZIONE } from "./stili.js";
 import { LIVELLO, livello } from "./ruoli.js";
 import { nomeCompleto } from "./formato.js";
 import DataOra from "../atoms/DataOra.jsx";
 import TopScrollX from "../molecules/TopScrollX.jsx";
 
-const COLONNE = ["Nome", "Email", "Ruolo", "Altri portali", "Ultimo accesso", "Stato", ""];
+const COLONNE = ["Nome", "Email", "Ruolo", "Aree", "Altri portali", "Ultimo accesso", "Stato", ""];
+const AREA = `${pillola} bg-white text-slate-600 ring-slate-200 dark:bg-white/[0.04] dark:text-slate-300 dark:ring-white/10`;
+
+/** General role and roles per area (org chart), as small pills. */
+function Aree({ organigramma }) {
+  const voci = [
+    ...(organigramma?.generale ? [["generale", `Generale · ${organigramma.generale}`]] : []),
+    ...(organigramma?.aree || []).map((a) => [a.area, `${a.nome} · ${a.ruolo}`]),
+  ];
+  if (!voci.length) return <span className="text-slate-400 dark:text-slate-500">—</span>;
+  return <div className="flex max-w-[260px] flex-wrap gap-1">{voci.map(([k, t]) => <span key={k} title={t} className={`${AREA} block max-w-[200px] truncate`}>{t}</span>)}</div>;
+}
 const CELLA = "px-3 py-2.5 align-middle";
 
 function Azione({ titolo, icona: Icona, onClick, pericolo }) {
@@ -72,7 +84,7 @@ function RigaScheletro() {
  * enable, delete) are hidden below admin, and nobody gets "revoke / disable /
  * delete" on their own row. The backend enforces the same rules anyway.
  */
-export default function TabellaUtenti({ utenti, caricando, attore, onAzione }) {
+export default function TabellaUtenti({ utenti, caricando, attore, apertoId, onAzione }) {
   const adminPlus = livello(attore?.ruolo) >= LIVELLO.admin;
 
   return (
@@ -95,19 +107,26 @@ export default function TabellaUtenti({ utenti, caricando, attore, onAzione }) {
             return (
               <tr
                 key={u.id}
-                className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "opacity-60"}`}
+                className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "opacity-60"} ${u.id === apertoId ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}`}
               >
                 <td className={`${CELLA} font-medium text-slate-800 dark:text-slate-100`}>
                   {nomeCompleto(u)}
                   {io && <span className="ml-1.5 text-[11px] font-normal text-slate-400">(tu)</span>}
                 </td>
                 <td className={`${CELLA} text-slate-600 dark:text-slate-300`}>{u.email || "—"}</td>
-                <td className={CELLA}><BadgeRuolo ruolo={u.ruolo} /></td>
-                <td className={CELLA}><AltriPortali portali={u.altri_portali} /></td>
+                <td className={CELLA}>
+                  <BadgeRuolo ruolo={u.ruolo} />
+                  {u.origine && (
+                    <div className="mt-0.5 whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400">{testoOrigine(u.origine)}</div>
+                  )}
+                </td>
+                <td className={CELLA}><Aree organigramma={u.organigramma} /></td>
+                <td className={CELLA}><AltriPortali portali={u.altri_portali?.filter((p) => p.ruolo)} /></td>
                 <td className={`${CELLA} text-slate-500 dark:text-slate-400`}>{u.last_login ? <DataOra value={u.last_login} /> : "mai"}</td>
                 <td className={CELLA}><Stato utente={u} /></td>
                 <td className={`${CELLA} whitespace-nowrap text-right`}>
                   <div className="inline-flex gap-0.5">
+                    <Azione titolo="Ruoli e accessi" icona={Network} onClick={() => onAzione("ruoli", u)} />
                     <Azione titolo="Modifica" icona={Pencil} onClick={() => onAzione("modifica", u)} />
                     {CON_INVITO.includes(statoDi(u)) && (
                       <Azione titolo="Rimanda invito" icona={Send} onClick={() => onAzione("rimanda", u)} />

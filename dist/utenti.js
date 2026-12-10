@@ -1,17 +1,18 @@
 // src/utenti/GestioneUtenti.jsx
-import { useCallback as useCallback4, useEffect as useEffect8, useMemo, useState as useState13 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect12, useMemo as useMemo2, useState as useState20 } from "react";
 import { AlertCircle as AlertCircle2, Search as Search2, UserPlus, Users } from "lucide-react";
 
 // src/utenti/TabellaUtenti.jsx
-import { KeyRound, Pencil, Send, RotateCcw, Trash2, UserMinus, UserX } from "lucide-react";
+import { KeyRound, Network, Pencil, Send, RotateCcw, Trash2, UserMinus, UserX } from "lucide-react";
 
 // src/utenti/BadgePortale.jsx
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 // src/utenti/ruoli.js
-var RUOLI = ["viewer", "manager", "billing", "admin", "superadmin"];
-var LIVELLO = { viewer: 1, manager: 2, admin: 3, superadmin: 4, billing: 1 };
+var RUOLI = ["viewer", "operator", "manager", "billing", "admin", "superadmin"];
+var LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5, billing: 1 };
+var SCALA_INTERNA = ["viewer", "operator", "manager", "admin", "superadmin"];
 var RUOLI_LATERALI = ["billing"];
 var ETICHETTE_RUOLO = { billing: "Fatturazione" };
 function eLaterale(ruolo) {
@@ -44,6 +45,7 @@ var RUOLO_COLORE = {
   superadmin: "bg-purple-50 text-purple-700 ring-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:ring-purple-500/30",
   admin: "bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30",
   manager: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30",
+  operator: "bg-cyan-50 text-cyan-700 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-300 dark:ring-cyan-500/30",
   billing: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30",
   viewer: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10"
 };
@@ -85,6 +87,23 @@ function AltriPortali({ portali }) {
     ),
     aperto && /* @__PURE__ */ jsx(ElencoPortali, { portali })
   ] });
+}
+
+// src/utenti/origine.js
+var nomeArea = (o) => o.area_nome || o.area;
+function testoOrigine(o, esteso = false) {
+  if (!o) return "";
+  if (o.fonte === "manual") return o.a_mano === "none" ? "nessun accesso, a mano" : "a mano";
+  if (o.fonte === "mapped") {
+    if (!o.area) return esteso ? `da ruolo generale ${o.da}` : "da ruolo generale";
+    return esteso ? `da ${o.da} in ${nomeArea(o)}` : `da ${nomeArea(o)}`;
+  }
+  return "nessuna regola";
+}
+function testoRegola(o, ruolo, nomePortale) {
+  if (o?.fonte !== "mapped") return "";
+  const area = o.regola_area ? o.regola_area === o.area ? nomeArea(o) : o.regola_area : "qualunque area";
+  return `regola di ${nomePortale}: ${o.da} \xB7 ${area} \u2192 ${ruolo}`;
 }
 
 // src/utenti/stili.js
@@ -2692,7 +2711,16 @@ function TopScrollX({
 
 // src/utenti/TabellaUtenti.jsx
 import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
-var COLONNE = ["Nome", "Email", "Ruolo", "Altri portali", "Ultimo accesso", "Stato", ""];
+var COLONNE = ["Nome", "Email", "Ruolo", "Aree", "Altri portali", "Ultimo accesso", "Stato", ""];
+var AREA = `${pillola} bg-white text-slate-600 ring-slate-200 dark:bg-white/[0.04] dark:text-slate-300 dark:ring-white/10`;
+function Aree({ organigramma }) {
+  const voci = [
+    ...organigramma?.generale ? [["generale", `Generale \xB7 ${organigramma.generale}`]] : [],
+    ...(organigramma?.aree || []).map((a) => [a.area, `${a.nome} \xB7 ${a.ruolo}`])
+  ];
+  if (!voci.length) return /* @__PURE__ */ jsx4("span", { className: "text-slate-400 dark:text-slate-500", children: "\u2014" });
+  return /* @__PURE__ */ jsx4("div", { className: "flex max-w-[260px] flex-wrap gap-1", children: voci.map(([k, t]) => /* @__PURE__ */ jsx4("span", { title: t, className: `${AREA} block max-w-[200px] truncate`, children: t }, k)) });
+}
 var CELLA = "px-3 py-2.5 align-middle";
 function Azione({ titolo, icona: Icona, onClick, pericolo }) {
   return /* @__PURE__ */ jsx4(
@@ -2732,7 +2760,7 @@ function Stato({ utente }) {
 function RigaScheletro() {
   return /* @__PURE__ */ jsx4("tr", { className: "animate-pulse", children: COLONNE.map((c, i) => /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4("div", { className: "h-3.5 rounded-sm bg-slate-100 dark:bg-white/[0.06]", style: { width: `${50 + i * 17 % 40}%` } }) }, i)) });
 }
-function TabellaUtenti({ utenti, caricando, attore, onAzione }) {
+function TabellaUtenti({ utenti, caricando, attore, apertoId, onAzione }) {
   const adminPlus = livello(attore?.ruolo) >= LIVELLO.admin;
   return /* @__PURE__ */ jsx4("div", { className: "rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900", children: /* @__PURE__ */ jsx4(TopScrollX, { ariaLabel: "Tabella utenti scorrevole", children: /* @__PURE__ */ jsxs4("table", { className: "min-w-full text-left text-[13px]", children: [
     /* @__PURE__ */ jsx4("thead", { className: "border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-slate-400", children: /* @__PURE__ */ jsx4("tr", { children: COLONNE.map((c, i) => /* @__PURE__ */ jsx4("th", { scope: "col", className: `${CELLA} ${i === COLONNE.length - 1 ? "text-right" : ""}`, children: c || /* @__PURE__ */ jsx4("span", { className: "sr-only", children: "Azioni" }) }, i)) }) }),
@@ -2743,18 +2771,23 @@ function TabellaUtenti({ utenti, caricando, attore, onAzione }) {
         return /* @__PURE__ */ jsxs4(
           "tr",
           {
-            className: `transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "opacity-60"}`,
+            className: `transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "opacity-60"} ${u.id === apertoId ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}`,
             children: [
               /* @__PURE__ */ jsxs4("td", { className: `${CELLA} font-medium text-slate-800 dark:text-slate-100`, children: [
                 nomeCompleto(u),
                 io && /* @__PURE__ */ jsx4("span", { className: "ml-1.5 text-[11px] font-normal text-slate-400", children: "(tu)" })
               ] }),
               /* @__PURE__ */ jsx4("td", { className: `${CELLA} text-slate-600 dark:text-slate-300`, children: u.email || "\u2014" }),
-              /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4(BadgeRuolo, { ruolo: u.ruolo }) }),
-              /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4(AltriPortali, { portali: u.altri_portali }) }),
+              /* @__PURE__ */ jsxs4("td", { className: CELLA, children: [
+                /* @__PURE__ */ jsx4(BadgeRuolo, { ruolo: u.ruolo }),
+                u.origine && /* @__PURE__ */ jsx4("div", { className: "mt-0.5 whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400", children: testoOrigine(u.origine) })
+              ] }),
+              /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4(Aree, { organigramma: u.organigramma }) }),
+              /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4(AltriPortali, { portali: u.altri_portali?.filter((p) => p.ruolo) }) }),
               /* @__PURE__ */ jsx4("td", { className: `${CELLA} text-slate-500 dark:text-slate-400`, children: u.last_login ? /* @__PURE__ */ jsx4(DataOra, { value: u.last_login }) : "mai" }),
               /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4(Stato, { utente: u }) }),
               /* @__PURE__ */ jsx4("td", { className: `${CELLA} whitespace-nowrap text-right`, children: /* @__PURE__ */ jsxs4("div", { className: "inline-flex gap-0.5", children: [
+                /* @__PURE__ */ jsx4(Azione, { titolo: "Ruoli e accessi", icona: Network, onClick: () => onAzione("ruoli", u) }),
                 /* @__PURE__ */ jsx4(Azione, { titolo: "Modifica", icona: Pencil, onClick: () => onAzione("modifica", u) }),
                 CON_INVITO.includes(statoDi(u)) && /* @__PURE__ */ jsx4(Azione, { titolo: "Rimanda invito", icona: Send, onClick: () => onAzione("rimanda", u) }),
                 /* @__PURE__ */ jsx4(Azione, { titolo: "Reimposta password", icona: KeyRound, onClick: () => onAzione("password", u) }),
@@ -3790,14 +3823,956 @@ function FinestraGestore({ client, basePath, utenti, gestore, nomePortale, onChi
   );
 }
 
+// src/utenti/PannelloRuoli.jsx
+import { X as X3 } from "lucide-react";
+
+// src/organisms/SidePanel.jsx
+import { forwardRef as forwardRef2 } from "react";
+
+// src/organisms/Card.jsx
+import {
+  Children,
+  cloneElement,
+  createContext,
+  forwardRef,
+  Fragment as Fragment8,
+  isValidElement,
+  useContext,
+  useId as useId3
+} from "react";
+import { ChevronDown as ChevronDown2, ChevronLeft, ChevronRight as ChevronRight2 } from "lucide-react";
+
+// src/atoms/tones.js
+var TESTO = {
+  neutral: "text-muted-foreground",
+  primary: "text-brand-700 dark:text-primary",
+  success: "text-green-800 dark:text-success",
+  warning: "text-amber-800 dark:text-warning",
+  danger: "text-red-700 dark:text-red-400",
+  info: "text-sky-800 dark:text-info"
+};
+var SFONDI = {
+  neutral: "bg-muted",
+  primary: "bg-primary/15",
+  success: "bg-success/15",
+  warning: "bg-warning/15",
+  danger: "bg-destructive/15",
+  info: "bg-info/15"
+};
+var TINTE = Object.fromEntries(
+  Object.keys(SFONDI).map((k) => [k, `${SFONDI[k]} ${TESTO[k]}`])
+);
+
+// src/atoms/Campione.jsx
+import { jsx as jsx17 } from "react/jsx-runtime";
+var TONI_COMMODITY = {
+  gas: { fondo: "bg-gas text-gas-foreground", segno: "bg-gas" },
+  luce: { fondo: "bg-luce text-luce-foreground", segno: "bg-luce" }
+};
+function Campione({ tono, className }) {
+  const t = TONI_COMMODITY[tono];
+  if (!t) return null;
+  return /* @__PURE__ */ jsx17(
+    "span",
+    {
+      "aria-hidden": true,
+      "data-campione": tono,
+      className: cn("mr-1 inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] align-baseline", t.segno, className)
+    }
+  );
+}
+
+// src/molecules/ChipRiassunto.jsx
+import { jsx as jsx18, jsxs as jsxs17 } from "react/jsx-runtime";
+function ChipRiassunto({ voci = [], className }) {
+  if (!voci.length) return null;
+  return /* @__PURE__ */ jsx18(
+    "span",
+    {
+      "data-riassunto": "",
+      className: cn(
+        "flex min-w-0 flex-wrap items-center justify-end gap-1.5",
+        className
+      ),
+      children: voci.map((v, i) => /* @__PURE__ */ jsxs17(
+        "span",
+        {
+          className: cn(
+            "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+            v.attenzione ? cn("bg-destructive/15", TESTO.danger) : "bg-secondary text-secondary-foreground"
+          ),
+          children: [
+            /* @__PURE__ */ jsx18(Campione, { tono: v.tono }),
+            v.label
+          ]
+        },
+        i
+      ))
+    }
+  );
+}
+
+// src/lib/compatta.js
+import { useCallback as useCallback3, useEffect as useEffect7, useState as useState12 } from "react";
+var PREFISSO = "vuscom.compatta:";
+var localCollapseStore = {
+  get(key) {
+    try {
+      const v = localStorage.getItem(PREFISSO + key);
+      return v === null ? void 0 : v === "1";
+    } catch {
+      return void 0;
+    }
+  },
+  set(key, open) {
+    try {
+      localStorage.setItem(PREFISSO + key, open ? "1" : "0");
+    } catch {
+    }
+  }
+};
+var CARD_COLLAPSE_LABELS = { collapse: "Comprimi", expand: "Espandi" };
+var STRETTO = "(max-width: 1023px)";
+function useStretto() {
+  const mq = () => typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(STRETTO) : null;
+  const [stretto, setStretto] = useState12(() => mq()?.matches ?? false);
+  useEffect7(() => {
+    const m = mq();
+    if (!m) return void 0;
+    const on = () => setStretto(m.matches);
+    m.addEventListener?.("change", on);
+    return () => m.removeEventListener?.("change", on);
+  }, []);
+  return stretto;
+}
+var percorso = () => typeof window === "undefined" ? "" : window.location.pathname;
+function useCompatta({
+  tipo,
+  id,
+  attiva,
+  defaultCollapsed = false,
+  collapsed: controllato,
+  onCollapsedChange,
+  store = localCollapseStore,
+  forzaChiusa = false
+}) {
+  const chiave = id ? `${tipo}:${percorso()}#${id}` : null;
+  const [interno, setInterno] = useState12(defaultCollapsed || forzaChiusa);
+  useEffect7(() => {
+    if (forzaChiusa) {
+      setInterno(true);
+      return;
+    }
+    if (controllato !== void 0 || !store || !chiave) return;
+    const salvato = store.get(chiave);
+    if (salvato !== void 0) setInterno(!salvato);
+  }, [chiave, store, controllato, forzaChiusa]);
+  const compatta = attiva && (controllato ?? interno);
+  const toggle = useCallback3(() => {
+    const next = !compatta;
+    if (controllato === void 0) setInterno(next);
+    if (store && chiave) store.set(chiave, !next);
+    onCollapsedChange?.(next);
+  }, [compatta, controllato, store, chiave, onCollapsedChange]);
+  return { compatta, toggle };
+}
+
+// src/organisms/Card.jsx
+import { jsx as jsx19, jsxs as jsxs18 } from "react/jsx-runtime";
+var CompattaContext = createContext(null);
+function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
+  const idVerbo = useId3();
+  const Icona = orientamento === "vertical" ? ChevronDown2 : compatta ? ChevronRight2 : ChevronLeft;
+  return /* @__PURE__ */ jsxs18(
+    "button",
+    {
+      type: "button",
+      onClick: toggle,
+      "aria-expanded": !compatta,
+      "aria-labelledby": `${idVerbo} ${idTitolo}`,
+      "data-card-toggle": "",
+      className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+      children: [
+        /* @__PURE__ */ jsx19("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
+        /* @__PURE__ */ jsx19(
+          Icona,
+          {
+            "aria-hidden": true,
+            className: cn(
+              "h-4 w-4 transition-transform duration-150",
+              orientamento === "vertical" && compatta && "-rotate-90"
+            )
+          }
+        )
+      ]
+    }
+  );
+}
+function contieneHeader(children) {
+  return Children.toArray(children).some((c) => {
+    if (!isValidElement(c)) return false;
+    if (c.type === CardHeader) return true;
+    return c.type === Fragment8 && contieneHeader(c.props.children);
+  });
+}
+function piega(children, compatta) {
+  return Children.map(children, (c) => {
+    if (isValidElement(c) && c.type === CardHeader) return c;
+    if (isValidElement(c) && c.type === Fragment8)
+      return cloneElement(c, void 0, piega(c.props.children, compatta));
+    return compatta ? null : c;
+  });
+}
+var Card = forwardRef(function Card2({
+  className,
+  interactive = false,
+  collapse = "vertical",
+  notCollapsible,
+  collapseId,
+  defaultCollapsed = false,
+  collapsed,
+  onCollapsedChange,
+  store = localCollapseStore,
+  children,
+  ...props
+}, ref) {
+  const stretto = useStretto();
+  const laterale = collapse === "horizontal";
+  const orientamento = laterale && stretto ? "vertical" : collapse;
+  const attiva = !notCollapsible && contieneHeader(children);
+  const { compatta, toggle } = useCompatta({
+    tipo: "card",
+    id: collapseId ?? props.id,
+    attiva,
+    defaultCollapsed,
+    collapsed,
+    onCollapsedChange,
+    store,
+    forzaChiusa: laterale && stretto
+  });
+  const idTitolo = useId3();
+  const ctx = attiva ? { compatta, toggle, orientamento, idTitolo } : null;
+  return /* @__PURE__ */ jsx19(CompattaContext.Provider, { value: ctx, children: /* @__PURE__ */ jsx19(
+    "div",
+    {
+      ref,
+      ...props,
+      "data-collapsed": ctx ? String(compatta) : void 0,
+      className: cn(
+        "rounded-xl border bg-card text-card-foreground shadow-xs",
+        interactive && "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
+        className,
+        // Important: a folded strip wins over a caller's width, responsive
+        // ones (`lg:w-64`) included, which twMerge cannot drop.
+        compatta && orientamento === "horizontal" && "w-12! flex-none!"
+      ),
+      children: ctx ? piega(children, compatta) : children
+    }
+  ) });
+});
+function CardHeader({
+  title,
+  description,
+  actions,
+  riassunto,
+  className,
+  children
+}) {
+  const c = useContext(CompattaContext);
+  const striscia = c?.compatta && c.orientamento === "horizontal";
+  const chip = c?.compatta && !striscia && riassunto?.length > 0;
+  return /* @__PURE__ */ jsxs18(
+    "div",
+    {
+      className: cn(
+        "flex items-start justify-between gap-4 p-5 pb-0",
+        c?.compatta && "pb-5",
+        className,
+        striscia && "flex-col-reverse items-center gap-2 px-1 py-3"
+      ),
+      children: [
+        /* @__PURE__ */ jsxs18(
+          "div",
+          {
+            className: cn(
+              "min-w-0 space-y-1",
+              c && "flex-1",
+              striscia && "[writing-mode:vertical-rl]"
+            ),
+            children: [
+              title && /* @__PURE__ */ jsx19(CardTitle, { children: title }),
+              description && /* @__PURE__ */ jsx19(CardDescription, { className: cn(striscia && "hidden"), children: description }),
+              children
+            ]
+          }
+        ),
+        (actions || c || chip) && /* @__PURE__ */ jsxs18("div", { className: "flex shrink-0 items-center gap-2", children: [
+          actions && !chip && /* @__PURE__ */ jsx19("div", { className: cn("flex items-center gap-2", striscia && "hidden"), children: actions }),
+          chip && /* @__PURE__ */ jsx19(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
+          c && /* @__PURE__ */ jsx19(
+            CollapseToggle,
+            {
+              compatta: c.compatta,
+              toggle: c.toggle,
+              orientamento: c.orientamento,
+              idTitolo: c.idTitolo
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
+function CardTitle({ className, children, id, ...props }) {
+  const c = useContext(CompattaContext);
+  return /* @__PURE__ */ jsx19(
+    "h3",
+    {
+      ...props,
+      id: id ?? c?.idTitolo,
+      className: cn("text-base font-semibold leading-tight", className),
+      children
+    }
+  );
+}
+function CardDescription({ className, children, ...props }) {
+  return /* @__PURE__ */ jsx19("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
+}
+function CardContent({ className, children, ...props }) {
+  return /* @__PURE__ */ jsx19("div", { ...props, className: cn("p-5", className), children });
+}
+
+// src/organisms/SidePanel.jsx
+import { jsx as jsx20, jsxs as jsxs19 } from "react/jsx-runtime";
+var SidePanel = forwardRef2(function SidePanel2({ title, actions, className, children, collapse: _ignorato, ...props }, ref) {
+  return /* @__PURE__ */ jsx20(
+    "aside",
+    {
+      className: "flex min-w-0 shrink-0",
+      "aria-label": typeof title === "string" ? title : void 0,
+      children: /* @__PURE__ */ jsxs19(
+        Card,
+        {
+          ref,
+          collapse: "horizontal",
+          className: cn("flex min-w-0 flex-col", className),
+          ...props,
+          children: [
+            /* @__PURE__ */ jsx20(CardHeader, { title, actions }),
+            /* @__PURE__ */ jsx20(CardContent, { className: "min-h-0 flex-1 overflow-y-auto", children })
+          ]
+        }
+      )
+    }
+  );
+});
+var SidePanel_default = SidePanel;
+
+// src/utenti/CardOrganigramma.jsx
+import { useMemo, useState as useState15 } from "react";
+import { X as X2 } from "lucide-react";
+
+// src/molecules/SegmentedControl.jsx
+import { useRef as useRef5 } from "react";
+import { jsx as jsx21, jsxs as jsxs20 } from "react/jsx-runtime";
+var SIZE = {
+  sm: "h-7 max-sm:min-h-11 px-3 text-xs",
+  md: "h-9 max-sm:min-h-11 px-4 text-sm"
+};
+function SegmentedControl({
+  value,
+  onChange,
+  options = [],
+  size = "sm",
+  "aria-label": ariaLabel,
+  className
+}) {
+  const refs = useRef5([]);
+  const vai = (i) => {
+    const n = (i + options.length) % options.length;
+    onChange?.(options[n].value);
+    refs.current[n]?.focus();
+  };
+  return /* @__PURE__ */ jsx21(
+    "div",
+    {
+      role: "radiogroup",
+      "aria-label": ariaLabel,
+      className: cn("inline-flex rounded-lg bg-muted p-1", className),
+      children: options.map((o, i) => {
+        const attivo = o.value === value;
+        const Icon = o.icon;
+        return /* @__PURE__ */ jsxs20(
+          "button",
+          {
+            ref: (el) => {
+              refs.current[i] = el;
+            },
+            type: "button",
+            role: "radio",
+            "aria-checked": attivo,
+            tabIndex: attivo ? 0 : -1,
+            onClick: () => onChange?.(o.value),
+            onKeyDown: (e) => {
+              if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                e.preventDefault();
+                vai(i + 1);
+              } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                e.preventDefault();
+                vai(i - 1);
+              } else if (e.key === "Home") {
+                e.preventDefault();
+                vai(0);
+              } else if (e.key === "End") {
+                e.preventDefault();
+                vai(options.length - 1);
+              }
+            },
+            className: cn(
+              "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-all",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+              SIZE[size] || SIZE.sm,
+              attivo ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
+            ),
+            children: [
+              Icon && /* @__PURE__ */ jsx21(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
+              o.label
+            ]
+          },
+          o.value
+        );
+      })
+    }
+  );
+}
+
+// src/molecules/Select.jsx
+import { useEffect as useEffect8, useId as useId4, useRef as useRef6, useState as useState14 } from "react";
+import { createPortal } from "react-dom";
+import { Check as Check2, ChevronDown as ChevronDown3 } from "lucide-react";
+
+// src/atoms/Input.jsx
+import { forwardRef as forwardRef3 } from "react";
+import { jsx as jsx22, jsxs as jsxs21 } from "react/jsx-runtime";
+var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+var campoClasses = (invalid) => cn(
+  CAMPO,
+  // Error wired from outside (Field sets aria-invalid) must look invalid without the prop.
+  "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive",
+  invalid ? "border-destructive focus-visible:ring-destructive/40" : "border-input hover:border-ring/60 focus-visible:border-ring focus-visible:ring-ring"
+);
+var Input = forwardRef3(function Input2({ invalid, icon: Icon, className, ...props }, ref) {
+  const input = /* @__PURE__ */ jsx22(
+    "input",
+    {
+      ref,
+      "aria-invalid": invalid ? "true" : void 0,
+      ...props,
+      className: cn(
+        campoClasses(invalid),
+        "h-10 max-sm:min-h-11 px-3",
+        Icon && "pl-9",
+        className
+      )
+    }
+  );
+  if (!Icon) return input;
+  return /* @__PURE__ */ jsxs21("div", { className: "relative w-full", children: [
+    /* @__PURE__ */ jsx22(
+      Icon,
+      {
+        className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground",
+        "aria-hidden": true
+      }
+    ),
+    input
+  ] });
+});
+
+// src/molecules/useFloatingList.js
+import { useCallback as useCallback4, useLayoutEffect, useState as useState13 } from "react";
+var GAP = 4;
+var MAX_HEIGHT = 256;
+var MARGIN = 8;
+function useFloatingList(triggerRef, open) {
+  const [style, setStyle] = useState13(null);
+  const misura = useCallback4(() => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const r2 = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const sotto = vh - r2.bottom - GAP - MARGIN;
+    const sopra = r2.top - GAP - MARGIN;
+    const suSu = sotto < MAX_HEIGHT && sopra > sotto;
+    const spazio = Math.max(suSu ? sopra : sotto, 0);
+    setStyle({
+      position: "fixed",
+      left: r2.left,
+      width: r2.width,
+      maxHeight: Math.min(MAX_HEIGHT, spazio) || MAX_HEIGHT,
+      ...suSu ? { bottom: vh - r2.top + GAP } : { top: r2.bottom + GAP }
+    });
+  }, [triggerRef]);
+  useLayoutEffect(() => {
+    if (!open) return void 0;
+    misura();
+    const suScroll = (e) => {
+      const t = e.target;
+      if (!(t instanceof Element) || t.contains(triggerRef.current))
+        misura();
+    };
+    window.addEventListener("scroll", suScroll, true);
+    window.addEventListener("resize", misura);
+    return () => {
+      window.removeEventListener("scroll", suScroll, true);
+      window.removeEventListener("resize", misura);
+    };
+  }, [open, misura, triggerRef]);
+  return style;
+}
+
+// src/molecules/Select.jsx
+import { jsx as jsx23, jsxs as jsxs22 } from "react/jsx-runtime";
+var CLEAR = "__clear__";
+var BUFFER_MS = 500;
+function Select({
+  value,
+  onChange,
+  options = [],
+  placeholder = "Seleziona\u2026",
+  allowClear = false,
+  disabled = false,
+  invalid,
+  "aria-label": ariaLabel,
+  className,
+  onKeyDown: onKeyDownProp,
+  onKeyUp: onKeyUpProp,
+  onClick: onClickProp,
+  ...rest
+}) {
+  const [open, setOpen] = useState14(false);
+  const [active, setActive] = useState14(-1);
+  const rootRef = useRef6(null);
+  const triggerRef = useRef6(null);
+  const listRef = useRef6(null);
+  const buffer = useRef6("");
+  const bufferTimer = useRef6(null);
+  const uid = useId4();
+  const triggerId = rest.id ?? `${uid}-trigger`;
+  const listStyle = useFloatingList(triggerRef, open);
+  const entries = [
+    ...allowClear ? [{ value: CLEAR, label: "Nessuno", clear: true }] : [],
+    ...options
+  ];
+  const selected = options.find((o) => o.value === value);
+  const optId = (i) => `${uid}-opt-${i}`;
+  useEffect8(() => {
+    if (!open) return void 0;
+    const fuori = (e) => {
+      const dentro = rootRef.current?.contains(e.target) || listRef.current?.contains(e.target);
+      if (!dentro) setOpen(false);
+    };
+    document.addEventListener("mousedown", fuori);
+    return () => document.removeEventListener("mousedown", fuori);
+  }, [open]);
+  useEffect8(() => () => clearTimeout(bufferTimer.current), []);
+  const apri = () => {
+    if (disabled) return;
+    const i = entries.findIndex(
+      (o) => !o.clear && o.value === value && !o.disabled
+    );
+    setActive(i >= 0 ? i : entries.findIndex((o) => !o.disabled));
+    setOpen(true);
+  };
+  const scegli = (o) => {
+    if (!o || o.disabled) return;
+    onChange?.(o.clear ? null : o.value);
+    setOpen(false);
+  };
+  const muovi = (dir) => {
+    let i = active;
+    for (let n = 0; n < entries.length; n += 1) {
+      i = (i + dir + entries.length) % entries.length;
+      if (!entries[i].disabled) {
+        setActive(i);
+        return;
+      }
+    }
+  };
+  const estremo = (dir) => {
+    const abilitate = entries.map((o, i) => o.disabled ? -1 : i).filter((i) => i >= 0);
+    return dir > 0 ? abilitate[abilitate.length - 1] : abilitate[0];
+  };
+  const vaiA = (i) => {
+    if (i === void 0) return;
+    setActive(i);
+    setOpen(true);
+  };
+  const cerca = (carattere) => {
+    clearTimeout(bufferTimer.current);
+    buffer.current += carattere.toLowerCase();
+    bufferTimer.current = setTimeout(() => {
+      buffer.current = "";
+    }, BUFFER_MS);
+    const i = entries.findIndex(
+      (o) => !o.disabled && typeof o.label === "string" && o.label.toLowerCase().startsWith(buffer.current)
+    );
+    if (i >= 0) vaiA(i);
+  };
+  const onKeyDown = (e) => {
+    onKeyDownProp?.(e);
+    if (disabled || e.defaultPrevented) return;
+    const stampabile = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== " " || buffer.current !== "");
+    if (stampabile) {
+      e.preventDefault();
+      cerca(e.key);
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      vaiA(estremo(e.key === "End" ? 1 : -1));
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) apri();
+      else muovi(e.key === "ArrowDown" ? 1 : -1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!open) apri();
+      else scegli(entries[active]);
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      setOpen(false);
+    } else if (e.key === "Tab") {
+      setOpen(false);
+    }
+  };
+  return /* @__PURE__ */ jsxs22("div", { ref: rootRef, className: cn("relative", className), children: [
+    /* @__PURE__ */ jsxs22(
+      "button",
+      {
+        ...rest,
+        ref: triggerRef,
+        id: triggerId,
+        type: "button",
+        role: "combobox",
+        disabled,
+        "aria-label": ariaLabel,
+        "aria-haspopup": "listbox",
+        "aria-expanded": open,
+        "aria-controls": open ? `${uid}-list` : void 0,
+        "aria-activedescendant": open && active >= 0 ? optId(active) : void 0,
+        "aria-invalid": invalid ? "true" : void 0,
+        onClick: (e) => {
+          onClickProp?.(e);
+          if (!e.defaultPrevented) open ? setOpen(false) : apri();
+        },
+        onKeyDown,
+        onKeyUp: (e) => {
+          onKeyUpProp?.(e);
+          if (e.key === " ") e.preventDefault();
+        },
+        className: cn(
+          campoClasses(invalid),
+          "flex h-10 max-sm:min-h-11 items-center justify-between gap-2 px-3 text-left"
+        ),
+        children: [
+          /* @__PURE__ */ jsx23("span", { className: cn("truncate", !selected && "text-muted-foreground"), children: selected ? selected.label : placeholder }),
+          /* @__PURE__ */ jsx23(
+            ChevronDown3,
+            {
+              className: cn(
+                "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                open && "rotate-180"
+              ),
+              "aria-hidden": true
+            }
+          )
+        ]
+      }
+    ),
+    open && createPortal(
+      /* @__PURE__ */ jsx23(
+        "ul",
+        {
+          ref: listRef,
+          id: `${uid}-list`,
+          role: "listbox",
+          "aria-labelledby": triggerId,
+          "aria-label": ariaLabel,
+          style: listStyle ?? { position: "fixed" },
+          onMouseDown: (e) => e.preventDefault(),
+          className: "z-70 max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
+          children: entries.map((o, i) => {
+            const sel = !o.clear && o.value === value;
+            return /* @__PURE__ */ jsxs22(
+              "li",
+              {
+                id: optId(i),
+                role: "option",
+                "aria-selected": sel,
+                "aria-disabled": o.disabled || void 0,
+                onMouseEnter: () => !o.disabled && setActive(i),
+                onClick: () => scegli(o),
+                className: cn(
+                  "flex cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors",
+                  o.disabled && "cursor-not-allowed opacity-50",
+                  i === active && "bg-muted",
+                  sel ? "text-primary" : "text-foreground",
+                  o.clear && "italic text-muted-foreground"
+                ),
+                children: [
+                  /* @__PURE__ */ jsxs22("div", { className: "min-w-0 flex-1", children: [
+                    /* @__PURE__ */ jsx23("div", { className: "font-medium", children: o.label }),
+                    o.description && /* @__PURE__ */ jsx23("div", { className: "mt-0.5 text-xs text-muted-foreground", children: o.description })
+                  ] }),
+                  sel && /* @__PURE__ */ jsx23(Check2, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
+                ]
+              },
+              o.value
+            );
+          })
+        }
+      ),
+      document.body
+    )
+  ] });
+}
+
+// src/utenti/CardOrganigramma.jsx
+import { jsx as jsx24, jsxs as jsxs23 } from "react/jsx-runtime";
+var maiuscola = (r2) => r2.charAt(0).toUpperCase() + r2.slice(1);
+function opzioniRuolo(attore, attuale) {
+  const ammessi = SCALA_INTERNA.filter((r2) => livello(r2) < LIVELLO.admin || attore?.ruolo === "superadmin");
+  if (attuale && !ammessi.includes(attuale)) ammessi.push(attuale);
+  return ammessi.map((r2) => ({ value: r2, label: maiuscola(r2) }));
+}
+function daUtente(u) {
+  return {
+    generale: u.organigramma?.generale || "",
+    aree: Object.fromEntries((u.organigramma?.aree || []).map((a) => [a.area, a.ruolo]))
+  };
+}
+function CardOrganigramma({ utente, aree, puoModificare, attore, client, basePath, onFatto }) {
+  const [bozza, setBozza] = useState15(() => daUtente(utente));
+  const [cambi, setCambi] = useState15(null);
+  const { inCorso, errore, esegui } = useAzione();
+  const nomi = useMemo(() => Object.fromEntries(aree.map((a) => [a.area, a.nome])), [aree]);
+  const iniziale = daUtente(utente);
+  const modificato = JSON.stringify(iniziale) !== JSON.stringify(bozza);
+  const libere = aree.filter((a) => !(a.area in bozza.aree));
+  const cambia = (f) => {
+    setCambi(null);
+    setBozza((b) => f(b));
+  };
+  const corpo = (anteprima) => ({
+    generale: bozza.generale || null,
+    aree: Object.entries(bozza.aree).map(([area, ruolo]) => ({ area, ruolo })),
+    anteprima
+  });
+  const url = `${basePath}/${utente.id}/organigramma`;
+  const rivedi = async () => {
+    const r2 = await esegui(() => client.put(url, corpo(true)));
+    if (r2.ok) setCambi(r2.valore?.cambi || []);
+  };
+  const salva = async () => {
+    const r2 = await esegui(() => client.put(url, corpo(false)));
+    if (r2.ok) {
+      setCambi(null);
+      onFatto?.();
+    }
+  };
+  return /* @__PURE__ */ jsxs23(Card, { collapseId: "utenti-organigramma", children: [
+    /* @__PURE__ */ jsx24(CardHeader, { title: "Organigramma \xB7 vale su tutti i portali" }),
+    /* @__PURE__ */ jsxs23(CardContent, { className: "space-y-4 text-[13px]", children: [
+      !puoModificare && /* @__PURE__ */ jsx24("p", { className: "text-[12px] text-slate-500 dark:text-slate-400", children: "Solo admin e superadmin cambiano l'organigramma." }),
+      /* @__PURE__ */ jsxs23("div", { children: [
+        /* @__PURE__ */ jsx24("span", { className: "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300", children: "Ruolo generale" }),
+        puoModificare ? /* @__PURE__ */ jsx24(
+          SegmentedControl,
+          {
+            "aria-label": "Ruolo generale",
+            value: bozza.generale,
+            onChange: (v) => cambia((b) => ({ ...b, generale: v })),
+            options: [{ value: "", label: "Nessuno" }, ...opzioniRuolo(attore, iniziale.generale)],
+            className: "flex-wrap"
+          }
+        ) : /* @__PURE__ */ jsx24(BadgeRuolo, { ruolo: iniziale.generale })
+      ] }),
+      /* @__PURE__ */ jsxs23("div", { children: [
+        /* @__PURE__ */ jsx24("span", { className: "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300", children: "Ruoli per area" }),
+        /* @__PURE__ */ jsxs23("ul", { className: "space-y-2", children: [
+          Object.entries(bozza.aree).map(([area, ruolo]) => /* @__PURE__ */ jsxs23("li", { className: "rounded-lg border border-slate-200 p-2 dark:border-white/10", children: [
+            /* @__PURE__ */ jsxs23("div", { className: "mb-1.5 flex items-center justify-between gap-2", children: [
+              /* @__PURE__ */ jsx24("span", { className: "font-medium text-slate-800 dark:text-slate-100", children: nomi[area] || area }),
+              puoModificare ? /* @__PURE__ */ jsx24(
+                "button",
+                {
+                  type: "button",
+                  "aria-label": `Togli l'area ${nomi[area] || area}`,
+                  title: "Togli l'area",
+                  className: ICONA_AZIONE,
+                  onClick: () => cambia((b) => ({ ...b, aree: Object.fromEntries(Object.entries(b.aree).filter(([a]) => a !== area)) })),
+                  children: /* @__PURE__ */ jsx24(X2, { className: "h-4 w-4" })
+                }
+              ) : /* @__PURE__ */ jsx24(BadgeRuolo, { ruolo })
+            ] }),
+            puoModificare && /* @__PURE__ */ jsx24(
+              SegmentedControl,
+              {
+                "aria-label": `Ruolo in ${nomi[area] || area}`,
+                value: ruolo,
+                onChange: (v) => cambia((b) => ({ ...b, aree: { ...b.aree, [area]: v } })),
+                options: opzioniRuolo(attore, iniziale.aree[area]),
+                className: "flex-wrap"
+              }
+            )
+          ] }, area)),
+          Object.keys(bozza.aree).length === 0 && /* @__PURE__ */ jsx24("li", { className: "text-[12px] text-slate-500", children: "Nessuna area." })
+        ] }),
+        puoModificare && libere.length > 0 && /* @__PURE__ */ jsx24(
+          Select,
+          {
+            "aria-label": "Aggiungi un'area",
+            placeholder: "Aggiungi un'area\u2026",
+            value: null,
+            onChange: (v) => v && cambia((b) => ({ ...b, aree: { ...b.aree, [v]: "viewer" } })),
+            options: libere.map((a) => ({ value: a.area, label: a.nome })),
+            className: "mt-2"
+          }
+        )
+      ] }),
+      errore && /* @__PURE__ */ jsx24("p", { role: "alert", className: "text-[12px] text-red-600 dark:text-red-400", children: errore }),
+      puoModificare && modificato && !cambi && /* @__PURE__ */ jsxs23("div", { className: "flex gap-2", children: [
+        /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.primario, disabled: inCorso, onClick: rivedi, children: "Rivedi e salva" }),
+        /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.secondario, onClick: () => cambia(() => iniziale), children: "Annulla" })
+      ] }),
+      cambi && /* @__PURE__ */ jsxs23("div", { role: "status", className: "space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200", children: [
+        /* @__PURE__ */ jsx24("p", { className: "font-medium", children: cambi.length ? "Cambia l'accesso su questi portali:" : "Nessun portale cambia accesso." }),
+        cambi.length > 0 && /* @__PURE__ */ jsx24("ul", { className: "list-inside list-disc", children: cambi.map((c) => /* @__PURE__ */ jsx24("li", { children: `${etichettaPortale(c.portale)}: ${c.prima || "nessuno"} \u2192 ${c.dopo || "nessuno"}` }, c.portale)) }),
+        /* @__PURE__ */ jsxs23("div", { className: "flex gap-2", children: [
+          /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.primario, disabled: inCorso, onClick: salva, children: "Conferma" }),
+          /* @__PURE__ */ jsx24("button", { type: "button", className: BOTTONE.secondario, onClick: () => setCambi(null), children: "Indietro" })
+        ] })
+      ] })
+    ] })
+  ] });
+}
+
+// src/utenti/CardPortali.jsx
+import { useState as useState16 } from "react";
+import { jsx as jsx25, jsxs as jsxs24 } from "react/jsx-runtime";
+var LINK = "inline-flex min-h-[32px] items-center rounded-md px-2 py-1 text-[12px] font-medium";
+function Riga({ nome, ruolo, origine, children }) {
+  const aMano = origine?.fonte === "manual";
+  return /* @__PURE__ */ jsxs24("li", { className: "py-2.5", children: [
+    /* @__PURE__ */ jsxs24("div", { className: "flex items-start justify-between gap-2", children: [
+      /* @__PURE__ */ jsxs24("div", { children: [
+        /* @__PURE__ */ jsx25("div", { className: "font-medium text-slate-800 dark:text-slate-100", children: nome }),
+        testoRegola(origine, ruolo, nome) && /* @__PURE__ */ jsx25("div", { className: "text-[11px] text-slate-500 dark:text-slate-400", children: testoRegola(origine, ruolo, nome) })
+      ] }),
+      /* @__PURE__ */ jsxs24("div", { className: "text-right", children: [
+        /* @__PURE__ */ jsx25(BadgeRuolo, { ruolo }),
+        /* @__PURE__ */ jsx25("div", { className: `mt-0.5 text-[11px] ${aMano ? "font-medium text-brand-700 dark:text-brand-300" : "text-slate-500 dark:text-slate-400"}`, children: testoOrigine(origine, true) })
+      ] })
+    ] }),
+    children
+  ] });
+}
+function CardPortali({ utente, portale, nomePortale, attore, client, basePath, onNega, onFatto }) {
+  const [aperto, setAperto] = useState16(false);
+  const { inCorso, errore, esegui } = useAzione();
+  const io = utente.id === attore?.id;
+  const aMano = utente.origine?.a_mano;
+  const fatto = (r2) => {
+    if (r2.ok) {
+      setAperto(false);
+      onFatto?.();
+    }
+  };
+  const imposta = async (ruolo) => fatto(await esegui(() => client.put(`${basePath}/${utente.id}`, { ruolo })));
+  const calcolo = async () => fatto(await esegui(() => client.del(`${basePath}/${utente.id}/a-mano`)));
+  const altri = utente.altri_portali || [];
+  return /* @__PURE__ */ jsxs24(Card, { collapseId: "utenti-ruoli-portali", children: [
+    /* @__PURE__ */ jsx25(CardHeader, { title: "Ruolo effettivo per portale" }),
+    /* @__PURE__ */ jsxs24(CardContent, { className: "text-[13px]", children: [
+      /* @__PURE__ */ jsxs24("ul", { className: "divide-y divide-slate-100 dark:divide-white/[0.06]", children: [
+        /* @__PURE__ */ jsxs24(Riga, { nome: nomePortale || etichettaPortale(portale), ruolo: utente.ruolo, origine: utente.origine, children: [
+          !io && aperto && /* @__PURE__ */ jsxs24("div", { className: "mt-2 flex flex-wrap items-center gap-2", children: [
+            /* @__PURE__ */ jsx25(
+              SegmentedControl,
+              {
+                "aria-label": `Ruolo a mano su ${nomePortale}`,
+                value: aMano && aMano !== "none" ? aMano : null,
+                onChange: imposta,
+                options: ruoliAssegnabili(attore?.ruolo).map((r2) => ({ value: r2, label: etichettaRuolo(r2) })),
+                className: "flex-wrap capitalize"
+              }
+            ),
+            /* @__PURE__ */ jsx25("button", { type: "button", className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: () => setAperto(false), children: "Fatto" })
+          ] }),
+          !io && !aperto && /* @__PURE__ */ jsxs24("div", { className: "mt-1.5 flex flex-wrap gap-1", children: [
+            /* @__PURE__ */ jsx25("button", { type: "button", disabled: inCorso, className: `${LINK} text-brand-700 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10`, onClick: () => setAperto(true), children: aMano && aMano !== "none" ? "Cambia a mano" : "Imposta a mano" }),
+            aMano !== "none" && /* @__PURE__ */ jsx25("button", { type: "button", disabled: inCorso, className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: onNega, children: "Nessun accesso qui" }),
+            aMano && /* @__PURE__ */ jsx25("button", { type: "button", disabled: inCorso, className: `${LINK} text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]`, onClick: calcolo, children: "Torna al calcolo" })
+          ] }),
+          errore && /* @__PURE__ */ jsx25("p", { role: "alert", className: "mt-1 text-[12px] text-red-600 dark:text-red-400", children: errore })
+        ] }),
+        altri.map((p) => /* @__PURE__ */ jsx25(Riga, { nome: etichettaPortale(p.portale), ruolo: p.ruolo, origine: p.origine }, p.portale))
+      ] }),
+      /* @__PURE__ */ jsx25("p", { className: "mt-2 text-[11.5px] text-slate-500 dark:text-slate-400", children: "A mano vince sempre, anche \xABnessun accesso\xBB; altrimenti la regola del portale sul ruolo generale o d'area, la pi\xF9 alta; altrimenti nessun accesso. Gli accessi a mano degli altri portali li cambia il loro admin." })
+    ] })
+  ] });
+}
+
+// src/utenti/useAree.js
+import { useEffect as useEffect9, useState as useState17 } from "react";
+function useAree({ client, basePath }) {
+  const [stato, setStato] = useState17({ aree: [], puoModificare: false, errore: null });
+  useEffect9(() => {
+    let vivo = true;
+    client.get(`${basePath}/aree`).then((d) => vivo && setStato({ aree: d?.aree || [], puoModificare: !!d?.puo_modificare, errore: null })).catch((e) => vivo && setStato({ aree: [], puoModificare: false, errore: e?.message || "Aree non disponibili" }));
+    return () => {
+      vivo = false;
+    };
+  }, [client, basePath]);
+  return stato;
+}
+
+// src/utenti/PannelloRuoli.jsx
+import { jsx as jsx26, jsxs as jsxs25 } from "react/jsx-runtime";
+function PannelloRuoli({ utente, onChiudi, ...comuni }) {
+  const { aree, puoModificare, errore } = useAree(comuni);
+  return /* @__PURE__ */ jsx26(
+    SidePanel_default,
+    {
+      collapseId: "utenti-pannello-ruoli",
+      title: `Ruoli e accessi \u2014 ${nomeCompleto(utente)}`,
+      className: "w-full lg:w-[440px]",
+      actions: /* @__PURE__ */ jsx26("button", { type: "button", "aria-label": "Chiudi il pannello", title: "Chiudi", className: ICONA_AZIONE, onClick: onChiudi, children: /* @__PURE__ */ jsx26(X3, { className: "h-4 w-4" }) }),
+      children: /* @__PURE__ */ jsxs25("div", { className: "space-y-4", children: [
+        errore && /* @__PURE__ */ jsx26("p", { role: "alert", className: "text-[12px] text-red-600 dark:text-red-400", children: errore }),
+        /* @__PURE__ */ jsx26(
+          CardOrganigramma,
+          {
+            utente,
+            aree,
+            puoModificare,
+            ...comuni
+          },
+          `${utente.id}-${JSON.stringify(utente.organigramma)}`
+        ),
+        /* @__PURE__ */ jsx26(CardPortali, { utente, ...comuni })
+      ] })
+    }
+  );
+}
+
 // src/utenti/useUtenti.js
-import { useCallback as useCallback3, useEffect as useEffect7, useRef as useRef5, useState as useState12 } from "react";
+import { useCallback as useCallback5, useEffect as useEffect10, useRef as useRef7, useState as useState18 } from "react";
 function useUtenti({ client, basePath = "/api/utenti", includiDisattivati = false }) {
-  const [utenti, setUtenti] = useState12([]);
-  const [caricando, setCaricando] = useState12(true);
-  const [errore, setErrore] = useState12(null);
-  const ultima = useRef5(0);
-  const ricarica = useCallback3(async () => {
+  const [utenti, setUtenti] = useState18([]);
+  const [caricando, setCaricando] = useState18(true);
+  const [errore, setErrore] = useState18(null);
+  const ultima = useRef7(0);
+  const ricarica = useCallback5(async () => {
     const numero = ++ultima.current;
     setCaricando(true);
     try {
@@ -3812,14 +4787,38 @@ function useUtenti({ client, basePath = "/api/utenti", includiDisattivati = fals
       if (numero === ultima.current) setCaricando(false);
     }
   }, [client, basePath, includiDisattivati]);
-  useEffect7(() => {
+  useEffect10(() => {
     ricarica();
   }, [ricarica]);
   return { utenti, caricando, errore, ricarica };
 }
 
+// src/utenti/useUtenteUrl.js
+import { useCallback as useCallback6, useEffect as useEffect11, useState as useState19 } from "react";
+var PARAM = "utente";
+function leggi() {
+  const v = new URLSearchParams(window.location.search).get(PARAM);
+  return v && /^\d+$/.test(v) ? Number(v) : null;
+}
+function useUtenteUrl() {
+  const [id, setId] = useState19(leggi);
+  useEffect11(() => {
+    const segui = () => setId(leggi());
+    window.addEventListener("popstate", segui);
+    return () => window.removeEventListener("popstate", segui);
+  }, []);
+  const imposta = useCallback6((nuovo) => {
+    const url = new URL(window.location.href);
+    if (nuovo == null) url.searchParams.delete(PARAM);
+    else url.searchParams.set(PARAM, String(nuovo));
+    window.history.replaceState(window.history.state, "", url);
+    setId(nuovo ?? null);
+  }, []);
+  return [id, imposta];
+}
+
 // src/utenti/GestioneUtenti.jsx
-import { jsx as jsx17, jsxs as jsxs17 } from "react/jsx-runtime";
+import { jsx as jsx27, jsxs as jsxs26 } from "react/jsx-runtime";
 var NOTA_SESSIONI2 = "La persona verr\xE0 disconnessa da tutti i portali e dovr\xE0 rifare il login.";
 function corrisponde(u, filtro) {
   if (!filtro) return true;
@@ -3830,7 +4829,7 @@ function conferme({ client, basePath, nomePortale }) {
   return {
     togli: (u) => ({
       titolo: "Togli accesso",
-      messaggio: `${nomeCompleto(u)} (${u.username}) non potr\xE0 pi\xF9 entrare in ${nomePortale}. L'account resta attivo sugli altri portali.`,
+      messaggio: `${nomeCompleto(u)} (${u.username}) non potr\xE0 pi\xF9 entrare in ${nomePortale}, anche se la sua area gli darebbe accesso: \xE8 un \xABno\xBB a mano, si toglie con \xABTorna al calcolo\xBB. L'account resta attivo sugli altri portali.`,
       nota: NOTA_SESSIONI2,
       etichettaConferma: "Togli accesso",
       pericolo: true,
@@ -3873,16 +4872,17 @@ function GestioneUtenti({
   basePath = "/api/utenti",
   SezioneExtra
 }) {
-  const [mostraDisattivati, setMostraDisattivati] = useState13(false);
-  const [filtro, setFiltro] = useState13("");
-  const [finestra, setFinestra] = useState13(null);
+  const [mostraDisattivati, setMostraDisattivati] = useState20(false);
+  const [filtro, setFiltro] = useState20("");
+  const [finestra, setFinestra] = useState20(null);
+  const [apertoId, setApertoId] = useUtenteUrl();
   const { utenti, caricando, errore, ricarica } = useUtenti({ client, basePath, includiDisattivati: mostraDisattivati });
-  const visibili = useMemo(() => {
+  const visibili = useMemo2(() => {
     const f = filtro.trim().toLowerCase();
     return utenti.filter((u) => corrisponde(u, f));
   }, [utenti, filtro]);
-  const [gestore, setGestore] = useState13({ caricato: false, utente: null });
-  const caricaGestore = useCallback4(async () => {
+  const [gestore, setGestore] = useState20({ caricato: false, utente: null });
+  const caricaGestore = useCallback7(async () => {
     try {
       const dati = await client.get(`${basePath}/gestore`);
       setGestore({ caricato: true, utente: dati?.gestore ?? null });
@@ -3890,42 +4890,44 @@ function GestioneUtenti({
       setGestore({ caricato: false, utente: null });
     }
   }, [client, basePath]);
-  useEffect8(() => {
+  useEffect12(() => {
     caricaGestore();
   }, [caricaGestore]);
   const nome = nomePortale || portale;
   const chiudi = () => setFinestra(null);
   const comuni = { client, basePath, attore, nomePortale: nome, onChiudi: chiudi, onFatto: ricarica };
   const conferma = finestra && conferme({ client, basePath, nomePortale: nome })[finestra.tipo];
-  return /* @__PURE__ */ jsxs17("div", { className: "space-y-4", children: [
-    /* @__PURE__ */ jsxs17("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
-      /* @__PURE__ */ jsxs17("h1", { className: "flex items-center gap-2 text-[18px] font-semibold text-slate-800 dark:text-slate-100", children: [
-        /* @__PURE__ */ jsx17(Users, { className: "h-5 w-5 text-brand-600 dark:text-brand-400" }),
+  const aperto = utenti.find((u) => u.id === apertoId);
+  const onAzione = (tipo, utente) => tipo === "ruoli" ? setApertoId(utente.id) : setFinestra({ tipo, utente });
+  return /* @__PURE__ */ jsxs26("div", { className: "space-y-4", children: [
+    /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs26("h1", { className: "flex items-center gap-2 text-[18px] font-semibold text-slate-800 dark:text-slate-100", children: [
+        /* @__PURE__ */ jsx27(Users, { className: "h-5 w-5 text-brand-600 dark:text-brand-400" }),
         `Utenti \u2014 ${nome}`
       ] }),
-      /* @__PURE__ */ jsxs17("div", { className: "flex flex-wrap gap-2", children: [
-        /* @__PURE__ */ jsxs17("button", { type: "button", onClick: () => setFinestra({ tipo: "aggiungi" }), className: BOTTONE.secondario, children: [
-          /* @__PURE__ */ jsx17(Search2, { className: "h-4 w-4" }),
+      /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsxs26("button", { type: "button", onClick: () => setFinestra({ tipo: "aggiungi" }), className: BOTTONE.secondario, children: [
+          /* @__PURE__ */ jsx27(Search2, { className: "h-4 w-4" }),
           "Aggiungi utente esistente"
         ] }),
-        /* @__PURE__ */ jsxs17("button", { type: "button", onClick: () => setFinestra({ tipo: "nuovo" }), className: BOTTONE.primario, children: [
-          /* @__PURE__ */ jsx17(UserPlus, { className: "h-4 w-4" }),
+        /* @__PURE__ */ jsxs26("button", { type: "button", onClick: () => setFinestra({ tipo: "nuovo" }), className: BOTTONE.primario, children: [
+          /* @__PURE__ */ jsx27(UserPlus, { className: "h-4 w-4" }),
           "Nuovo utente"
         ] })
       ] })
     ] }),
-    gestore.caricato && /* @__PURE__ */ jsxs17("p", { className: "flex flex-wrap items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300", children: [
-      /* @__PURE__ */ jsxs17("span", { children: [
+    gestore.caricato && /* @__PURE__ */ jsxs26("p", { className: "flex flex-wrap items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300", children: [
+      /* @__PURE__ */ jsxs26("span", { children: [
         "Gestore del portale:",
         " ",
-        /* @__PURE__ */ jsx17("strong", { className: "font-semibold text-slate-800 dark:text-slate-100", children: gestore.utente ? nomeCompleto(gestore.utente) : "nessuno (le richieste vanno a tutti gli admin)" })
+        /* @__PURE__ */ jsx27("strong", { className: "font-semibold text-slate-800 dark:text-slate-100", children: gestore.utente ? nomeCompleto(gestore.utente) : "nessuno (le richieste vanno a tutti gli admin)" })
       ] }),
-      ["admin", "superadmin"].includes(attore?.ruolo) && /* @__PURE__ */ jsx17("button", { type: "button", onClick: () => setFinestra({ tipo: "gestore" }), className: "text-brand-600 underline-offset-2 hover:underline dark:text-brand-400", children: "Cambia" })
+      ["admin", "superadmin"].includes(attore?.ruolo) && /* @__PURE__ */ jsx27("button", { type: "button", onClick: () => setFinestra({ tipo: "gestore" }), className: "text-brand-600 underline-offset-2 hover:underline dark:text-brand-400", children: "Cambia" })
     ] }),
-    /* @__PURE__ */ jsxs17("div", { className: "flex flex-wrap items-center gap-4", children: [
-      /* @__PURE__ */ jsxs17("div", { className: "relative w-full max-w-xs", children: [
-        /* @__PURE__ */ jsx17(Search2, { className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" }),
-        /* @__PURE__ */ jsx17(
+    /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-4", children: [
+      /* @__PURE__ */ jsxs26("div", { className: "relative w-full max-w-xs", children: [
+        /* @__PURE__ */ jsx27(Search2, { className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" }),
+        /* @__PURE__ */ jsx27(
           "input",
           {
             type: "search",
@@ -3937,9 +4939,9 @@ function GestioneUtenti({
           }
         )
       ] }),
-      /* @__PURE__ */ jsx17(Interruttore, { attivo: mostraDisattivati, onCambia: setMostraDisattivati, etichetta: "Mostra disattivati" })
+      /* @__PURE__ */ jsx27(Interruttore, { attivo: mostraDisattivati, onCambia: setMostraDisattivati, etichetta: "Mostra disattivati" })
     ] }),
-    /* @__PURE__ */ jsx17(
+    /* @__PURE__ */ jsx27(
       RichiesteAccesso,
       {
         client,
@@ -3948,21 +4950,37 @@ function GestioneUtenti({
         onCrea: (r2) => setFinestra({ tipo: "nuovo", iniziale: { email: r2.email, username: r2.email.split("@")[0], nome: r2.nome, cognome: r2.cognome } })
       }
     ),
-    errore && /* @__PURE__ */ jsxs17("div", { role: "alert", className: "flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300", children: [
-      /* @__PURE__ */ jsxs17("span", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ jsx17(AlertCircle2, { className: "h-4 w-4" }),
+    errore && /* @__PURE__ */ jsxs26("div", { role: "alert", className: "flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300", children: [
+      /* @__PURE__ */ jsxs26("span", { className: "flex items-center gap-2", children: [
+        /* @__PURE__ */ jsx27(AlertCircle2, { className: "h-4 w-4" }),
         errore
       ] }),
-      /* @__PURE__ */ jsx17("button", { type: "button", onClick: ricarica, className: BOTTONE.secondario, children: "Riprova" })
+      /* @__PURE__ */ jsx27("button", { type: "button", onClick: ricarica, className: BOTTONE.secondario, children: "Riprova" })
     ] }),
-    !errore && /* @__PURE__ */ jsx17(TabellaUtenti, { utenti: visibili, caricando, attore, onAzione: (tipo, utente) => setFinestra({ tipo, utente }) }),
-    !errore && !caricando && visibili.length === 0 && /* @__PURE__ */ jsx17("p", { className: "py-8 text-center text-[13px] text-slate-500 dark:text-slate-400", children: filtro.trim() ? "Nessun utente corrisponde al filtro." : `Nessun utente ha accesso a ${nome}.` }),
-    finestra?.tipo === "nuovo" && /* @__PURE__ */ jsx17(FinestraNuovoUtente, { ...comuni, iniziale: finestra.iniziale }),
-    finestra?.tipo === "gestore" && /* @__PURE__ */ jsx17(FinestraGestore, { ...comuni, utenti, gestore: gestore.utente, onFatto: caricaGestore }),
-    finestra?.tipo === "aggiungi" && /* @__PURE__ */ jsx17(FinestraAggiungiEsistente, { ...comuni }),
-    finestra?.tipo === "modifica" && /* @__PURE__ */ jsx17(FinestraModifica, { ...comuni, utente: finestra.utente, SezioneExtra }),
-    finestra?.tipo === "elimina" && /* @__PURE__ */ jsx17(FinestraElimina, { ...comuni, utente: finestra.utente }),
-    conferma && /* @__PURE__ */ jsx17(FinestraConferma, { ...conferma(finestra.utente), onChiudi: chiudi, onFatto: ricarica })
+    !errore && /* @__PURE__ */ jsxs26("div", { className: "flex flex-col-reverse gap-4 lg:flex-row lg:items-start", children: [
+      /* @__PURE__ */ jsx27("div", { className: "min-w-0 flex-1", children: /* @__PURE__ */ jsx27(TabellaUtenti, { utenti: visibili, caricando, attore, apertoId: aperto?.id, onAzione }) }),
+      aperto && /* @__PURE__ */ jsx27(
+        PannelloRuoli,
+        {
+          utente: aperto,
+          portale,
+          nomePortale: nome,
+          attore,
+          client,
+          basePath,
+          onChiudi: () => setApertoId(null),
+          onNega: () => setFinestra({ tipo: "togli", utente: aperto }),
+          onFatto: ricarica
+        }
+      )
+    ] }),
+    !errore && !caricando && visibili.length === 0 && /* @__PURE__ */ jsx27("p", { className: "py-8 text-center text-[13px] text-slate-500 dark:text-slate-400", children: filtro.trim() ? "Nessun utente corrisponde al filtro." : `Nessun utente ha accesso a ${nome}.` }),
+    finestra?.tipo === "nuovo" && /* @__PURE__ */ jsx27(FinestraNuovoUtente, { ...comuni, iniziale: finestra.iniziale }),
+    finestra?.tipo === "gestore" && /* @__PURE__ */ jsx27(FinestraGestore, { ...comuni, utenti, gestore: gestore.utente, onFatto: caricaGestore }),
+    finestra?.tipo === "aggiungi" && /* @__PURE__ */ jsx27(FinestraAggiungiEsistente, { ...comuni }),
+    finestra?.tipo === "modifica" && /* @__PURE__ */ jsx27(FinestraModifica, { ...comuni, utente: finestra.utente, SezioneExtra }),
+    finestra?.tipo === "elimina" && /* @__PURE__ */ jsx27(FinestraElimina, { ...comuni, utente: finestra.utente }),
+    conferma && /* @__PURE__ */ jsx27(FinestraConferma, { ...conferma(finestra.utente), onChiudi: chiudi, onFatto: ricarica })
   ] });
 }
 export {
@@ -3971,6 +4989,7 @@ export {
   GestioneUtenti,
   LIVELLO,
   RUOLI,
+  SCALA_INTERNA,
   eLaterale,
   etichettaRuolo,
   livello,

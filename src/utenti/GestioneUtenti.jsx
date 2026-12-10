@@ -9,9 +9,11 @@ import RichiesteAccesso from "./RichiesteAccesso.jsx";
 import FinestraElimina from "./FinestraElimina.jsx";
 import FinestraConferma from "./FinestraConferma.jsx";
 import FinestraGestore from "./FinestraGestore.jsx";
+import PannelloRuoli from "./PannelloRuoli.jsx";
 import { BOTTONE, INPUT } from "./stili.js";
 import { nomeCompleto } from "./formato.js";
 import { useUtenti } from "./useUtenti.js";
+import { useUtenteUrl } from "./useUtenteUrl.js";
 
 const NOTA_SESSIONI = "La persona verrà disconnessa da tutti i portali e dovrà rifare il login.";
 
@@ -26,7 +28,7 @@ function conferme({ client, basePath, nomePortale }) {
   return {
     togli: (u) => ({
       titolo: "Togli accesso",
-      messaggio: `${nomeCompleto(u)} (${u.username}) non potrà più entrare in ${nomePortale}. L'account resta attivo sugli altri portali.`,
+      messaggio: `${nomeCompleto(u)} (${u.username}) non potrà più entrare in ${nomePortale}, anche se la sua area gli darebbe accesso: è un «no» a mano, si toglie con «Torna al calcolo». L'account resta attivo sugli altri portali.`,
       nota: NOTA_SESSIONI,
       etichettaConferma: "Togli accesso",
       pericolo: true,
@@ -79,6 +81,7 @@ export default function GestioneUtenti({
   const [mostraDisattivati, setMostraDisattivati] = useState(false);
   const [filtro, setFiltro] = useState("");
   const [finestra, setFinestra] = useState(null); // { tipo, utente? }
+  const [apertoId, setApertoId] = useUtenteUrl(); // roles panel, in the URL
   const { utenti, caricando, errore, ricarica } = useUtenti({ client, basePath, includiDisattivati: mostraDisattivati });
 
   const visibili = useMemo(() => {
@@ -105,6 +108,8 @@ export default function GestioneUtenti({
   const chiudi = () => setFinestra(null);
   const comuni = { client, basePath, attore, nomePortale: nome, onChiudi: chiudi, onFatto: ricarica };
   const conferma = finestra && conferme({ client, basePath, nomePortale: nome })[finestra.tipo];
+  const aperto = utenti.find((u) => u.id === apertoId);
+  const onAzione = (tipo, utente) => (tipo === "ruoli" ? setApertoId(utente.id) : setFinestra({ tipo, utente }));
 
   return (
     <div className="space-y-4">
@@ -173,7 +178,24 @@ export default function GestioneUtenti({
       )}
 
       {!errore && (
-        <TabellaUtenti utenti={visibili} caricando={caricando} attore={attore} onAzione={(tipo, utente) => setFinestra({ tipo, utente })} />
+        <div className="flex flex-col-reverse gap-4 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            <TabellaUtenti utenti={visibili} caricando={caricando} attore={attore} apertoId={aperto?.id} onAzione={onAzione} />
+          </div>
+          {aperto && (
+            <PannelloRuoli
+              utente={aperto}
+              portale={portale}
+              nomePortale={nome}
+              attore={attore}
+              client={client}
+              basePath={basePath}
+              onChiudi={() => setApertoId(null)}
+              onNega={() => setFinestra({ tipo: "togli", utente: aperto })}
+              onFatto={ricarica}
+            />
+          )}
+        </div>
       )}
       {!errore && !caricando && visibili.length === 0 && (
         <p className="py-8 text-center text-[13px] text-slate-500 dark:text-slate-400">

@@ -38,6 +38,13 @@ function Delta({ delta }) {
 /**
  * A KPI tile. Folds like every Card (the label stays); `collapseId` remembers
  * it per page, `notCollapsible` = the reason it must never fold.
+ * Dashboard tile (life-private#522 #2, owner feedback 08/12/2026): `grafico` =
+ * a chart under the value, full card width (MiniLinea, MiniBarre, TortaQuote);
+ * `hint` and `delta` then sit on the value line, the icon is not drawn, and
+ * `value` may be left out when the chart writes its own numbers (TortaQuote);
+ * `dettaglio` = a line under the value (gas and luce split); the chart sits at
+ * the bottom, so tiles in a row line their charts up;
+ * `attenzione` = the one tile that needs a look (alert border and value).
  */
 export default function KpiCard({
   label,
@@ -46,6 +53,9 @@ export default function KpiCard({
   delta,
   tone = "neutral",
   icon: Icon,
+  grafico,
+  dettaglio,
+  attenzione = false,
   loading = false,
   help,
   segnala,
@@ -60,7 +70,7 @@ export default function KpiCard({
       : value;
   return (
     <Card
-      className={className}
+      className={cn(grafico && "flex flex-col", attenzione && "border-destructive/40", className)}
       collapseId={collapseId}
       notCollapsible={notCollapsible}
       {...segnalaAttr(segnala)}
@@ -73,33 +83,55 @@ export default function KpiCard({
           {help && <InfoTip>{help}</InfoTip>}
         </div>
       </CardHeader>
-      <CardContent className="pt-1">
-        <div className="flex items-start justify-between gap-3">
-          {loading ? (
-            <Skeleton className="mt-1 h-8 w-24" />
-          ) : (
-            <p className="text-3xl font-bold tabular-nums tracking-tight">
-              {mostrato}
-            </p>
-          )}
-          {Icon && (
-            <span
-              className={cn(
-                "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-                TINTE[tone] ?? TINTE.neutral,
-              )}
-            >
-              <Icon className="h-5 w-5" aria-hidden />
-            </span>
-          )}
-        </div>
-        {!loading && (delta || hint) && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {delta && <Delta delta={delta} />}
-            {hint && (
-              <span className="text-xs text-muted-foreground">{hint}</span>
+      <CardContent className={cn("pt-1", grafico && "flex flex-1 flex-col")}>
+        {grafico ? (
+          <>
+            {loading ? (
+              <Skeleton className="mt-1 h-8 w-24" />
+            ) : value === undefined ? null : (
+              <p className="flex flex-wrap items-baseline gap-x-2 text-3xl font-bold tabular-nums tracking-tight">
+                <span className={cn(attenzione && TESTO.danger)}>{mostrato}</span>
+                {delta && <Delta delta={delta} />}
+                {hint && (
+                  <span className="text-base font-medium tracking-normal text-muted-foreground">
+                    {hint}
+                  </span>
+                )}
+              </p>
             )}
-          </div>
+            {!loading && dettaglio && (
+              <div className="text-sm text-muted-foreground">{dettaglio}</div>
+            )}
+            {!loading && <div className="mt-auto pt-3">{grafico}</div>}
+          </>
+        ) : (
+          <>
+            <div className="flex items-start justify-between gap-3">
+              {loading ? (
+                <Skeleton className="mt-1 h-8 w-24" />
+              ) : (
+                <p className={cn("text-3xl font-bold tabular-nums tracking-tight", attenzione && TESTO.danger)}>
+                  {mostrato}
+                </p>
+              )}
+              {Icon && (
+                <span
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
+                    TINTE[tone] ?? TINTE.neutral,
+                  )}
+                >
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+              )}
+            </div>
+            {!loading && (delta || hint) && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {delta && <Delta delta={delta} />}
+                {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+              </div>
+            )}
+          </>
         )}
       </CardContent>
     </Card>

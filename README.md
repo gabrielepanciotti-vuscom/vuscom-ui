@@ -364,6 +364,14 @@ backend manda un link) e nessuna password passa più dalla UI. In cima, se prese
 parte locale dell'email) e «Rifiuta» (`POST {basePath}/richieste/{id}/rifiuta`). La pagina non fa gating per
 ruolo: «solo admin» lo decide il portale (rotta/menu), come prima.
 
+Dalla 1.37.0 (backend vuscom-auth ≥ 2.4.0, DB con `upr_denied_20261205`) **ruoli per area**: la colonna Ruolo
+mostra il ruolo effettivo con la fonte sotto («a mano», «da <area>», «da ruolo generale», «nessun accesso, a
+mano»), la colonna Aree l'organigramma (generale + aree). L'azione «Ruoli e accessi» apre un pannello laterale
+compattabile (`?utente=<id>` nell'URL): organigramma modificabile solo da admin/superadmin, con anteprima dei
+portali toccati prima di salvare (`PUT {basePath}/{id}/organigramma`), e ruolo effettivo per portale con la regola
+che lo produce. Sul portale corrente: «Imposta a mano», «Nessun accesso qui» (un «no» a mano che vince sull'area)
+e «Torna al calcolo» (`DELETE {basePath}/{id}/a-mano`). `operator` entra nella scala (viewer < operator < manager).
+
 Le regole di permesso le applica il backend; la pagina nasconde solo ciò che
 l'attore non potrebbe mai fare (Disattiva/Riattiva/Elimina sotto admin, le
 azioni distruttive sulla propria riga). Niente `<select>`, checkbox o radio
@@ -453,6 +461,59 @@ Barre impilate (`impilate={false}` affiancate), legenda cliccabile, tooltip con 
 delle serie visibili, asterisco sui periodi parziali. I colori vengono dai token `--chart-1…8` (una serie può
 fissarne uno con `tono: 1…8`) e seguono il tema chiaro/scuro dal vivo. `configGraficoBarre` è la
 configurazione Chart.js pura, `coloriTema()` legge i token.
+
+### Kit dashboard (life-private#522)
+
+Regola: grigio per tutto, rosso (`destructive`) solo sull'anomalia, `primary` per «oggi» e per le linee degli stock.
+Gas arancione (`--gas`, `bg-gas`) e luce gialla (`--luce`, `bg-luce`) solo dove gas e luce stanno affiancati
+(torta, legende, quadratini `Campione`, bande dell'andamento). I grafici stanno sempre a destra o sotto i numeri.
+Regole delle dashboard (skill `ui-mockup-review`, `usability-check`, `dev-task`; change set `2026-12-08-dashboards` e
+`2026-12-09-dashboards`): prima la decisione che la dashboard aiuta a prendere; in cima ciò che richiede un intervento; i
+pulsanti di una riga stanno a destra della riga, anche sul telefono (il testo va a capo nella sua colonna: `RigaProblema`
+lo fa); ogni numero ha la sua ⓘ `Provenienza` ed è controllato a campione sul database prima del rilascio; per i flussi con
+entrate e uscite il saldo per mese (`SaldoPerPeriodo`) con le viste Completo / Luce / Gas.
+Ogni segno (barra, punto, spicchio) mostra il dato al passaggio, col tasto Tab e al tocco: un solo tooltip
+(`SuggerimentoDato`), aperto uno alla volta. Stock (clienti, forniture) → linea; flussi del mese → barre con la media 12 mesi tratteggiata.
+Catalogo: `npm run catalogo`, poi `/?kit` (numeri inventati del mockup del Cruscotto, v9).
+
+| Componente | Entry | Cosa fa |
+|---|---|---|
+| `MetricaPrincipale` | principale | numero in testa, chip `variazione` col paragone obbligatorio, `resta` (testo o blocco), `secondo` numero affiancato se c'è spazio, `grafico` grande a destra, ⓘ `provenienza` |
+| `EntrateUscite` | principale | sotto un saldo: entrate (freccia verde) e uscite (freccia rossa), totale e voci per tipo, mai a capo |
+| `KpiCard` `grafico=` `dettaglio=` `attenzione` | principale | riquadro: confronto sulla riga del valore, `dettaglio` sotto, grafico in basso a tutta larghezza |
+| `SuggerimentoDato`, `useSuggerimentoDato` | principale | il tooltip del kit: titolo, righe etichetta/valore, sottotitoli («Per processo») |
+| `Campione` | principale | quadratino gas/luce prima di un'etichetta |
+| `RigaProblema` | principale | frase + azione pronta (`azione.risultato` rotola al passaggio) + «Traccia la causa» |
+| `Provenienza` | principale | ⓘ → fonte, ora, dati inclusi, interrogazione; Esc chiude |
+| `VisteGrafico` | principale | selettore a parole fra viste dello stesso dato, `chiaveHash` → `#chiave=vista` |
+| `CardHeader`/`Section` `riassunto=` | principale | chip a destra solo da chiusi (`tono` gas/luce), al posto delle azioni |
+| `Button` `risultato=` | principale | l'etichetta rotola a ciò che si ottiene (hover e focus; movimento ridotto: niente spostamento) |
+| `TabellaGrafico`, `TabellaDati` | principale | «Mostra la tabella» sotto ogni grafico |
+| `GraficoPeriodo` | grafici | chart.js: pieni i periodi chiusi, tratteggiata la stima, «oggi», media tratteggiata, anomalia; tooltip del kit (`dettaglio`, `parole.valore`/`scarto`); ← →; valori negativi sotto lo zero, `tono` luce/gas, `p.attenzione` in rosso, `riferimento.allarme: false` per una media che non allarma |
+| `SaldoPerPeriodo` | grafici | saldo per mese = entrate − uscite, barre sopra e sotto lo zero, media degli ultimi `mediaSu` mesi tratteggiata, viste a parole (Completo / Luce / Gas, `tono` per vista), `chiaveHash` nell'URL, tooltip con entrate e uscite; `saldoPeriodi()` per i soli calcoli |
+| `BandeAndamento` | grafici | andamento in testa: totale, gas, luce in bande impilate, ognuna con la sua scala e il valore finale |
+| `MiniLinea` | grafici | stock: linea, ogni periodo scritto sotto, valore attuale sul punto finale |
+| `MiniBarre` | grafici | flusso del mese: barre grigie, rosso su `anomale`, `media` tratteggiata scritta, mesi sotto |
+| `TortaQuote` | grafici | quote gas/luce: conteggio grande, «gas · 78%» sotto, torta a destra; `compatta` per la testa |
+| `RighePerVoce`, `Imbuto` | grafici | righe per voce (SVG), imbuto (HTML) |
+| `MiniCiambella`, `Sparkline adatta` | grafici | grafici piccoli (fuori dal kit del Cruscotto) |
+
+```jsx
+<VisteGrafico titolo="Uscite per mese" chiaveHash="uscite"
+  viste={[{ value: "colonne", label: "Colonne", render: () => (
+    <GraficoPeriodo periodi={[{ label: "nov", valore: 452 }, { label: "dic", valore: 470, stima: true }]}
+      riferimento={{ valore: 375, label: "media 12 mesi" }} oggi={{ dopo: "nov", label: "oggi" }}
+      anomalia={{ da: "nov", testo: "sopra la media" }} titolo="Uscite per mese" />) }]}
+  sotto={<RigaProblema messaggio="…" azione={{ label: "Apri le uscite", risultato: "310 forniture" }} onTraccia={() => {}} />}
+/>
+
+<SaldoPerPeriodo titolo="Saldo per mese" chiaveHash="saldo" oggi={{ dopo: "nov", label: "oggi" }}
+  viste={[
+    { value: "completo", label: "Completo", periodi: [{ label: "ott", entrate: 610, uscite: 420 }, { label: "nov", entrate: 642, uscite: 452 }] },
+    { value: "luce", label: "Luce", tono: "luce", periodi: [/* … */] },
+    { value: "gas", label: "Gas", tono: "gas", periodi: [/* … */] },
+  ]} />
+```
 
 ### `PaginaReportCampagna` (dalla 1.15.0)
 

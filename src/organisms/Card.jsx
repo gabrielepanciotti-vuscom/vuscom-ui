@@ -10,6 +10,7 @@ import {
 } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn.js";
+import ChipRiassunto from "../molecules/ChipRiassunto.jsx";
 import {
   CARD_COLLAPSE_LABELS,
   localCollapseStore,
@@ -138,10 +139,12 @@ export const Card = forwardRef(function Card(
   );
 });
 
+/** `riassunto` = [{ label, attenzione? }]: chips shown only while folded, in place of `actions`. */
 export function CardHeader({
   title,
   description,
   actions,
+  riassunto,
   className,
   children,
 }) {
@@ -149,6 +152,7 @@ export function CardHeader({
   // A strip: the toggle on top, the title read sideways below it. Same tree as
   // open (only classes change), so the toggle keeps focus.
   const striscia = c?.compatta && c.orientamento === "horizontal";
+  const chip = c?.compatta && !striscia && riassunto?.length > 0;
   return (
     <div
       className={cn(
@@ -173,13 +177,15 @@ export function CardHeader({
         )}
         {children}
       </div>
-      {(actions || c) && (
+      {(actions || c || chip) && (
         <div className="flex shrink-0 items-center gap-2">
-          {actions && (
+          {/* Folded with a summary: the chips take the place of the actions. */}
+          {actions && !chip && (
             <div className={cn("flex items-center gap-2", striscia && "hidden")}>
               {actions}
             </div>
           )}
+          {chip && <ChipRiassunto voci={riassunto} className="max-sm:hidden" />}
           {c && (
             <CollapseToggle
               compatta={c.compatta}

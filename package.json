@@ -1,6 +1,6 @@
 {
   "name": "@vuscom/ui",
-  "version": "2.0.0-rc.2",
+  "version": "2.0.0-rc.3",
   "description": "Design system VUS COM: token, componenti e struttura delle pagine",
   "license": "UNLICENSED",
   "type": "module",
@@ -43,6 +43,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
+    "version": "node build.mjs && git add dist",
     "test": "vitest run",
     "catalogo": "vite catalogo",
     "notifica": "node scripts/rilascia-e-notifica.mjs",
