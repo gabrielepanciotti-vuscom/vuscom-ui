@@ -19,8 +19,8 @@ var COLORI_PORTALE = Object.freeze({
   // bordeaux
   configuratore: "#1b3a69",
   // navy: it has public pages, and public is always the original navy
-  dataapi: "#4c1d95",
-  // violet (Data API admin, vuscom-db#89)
+  dataapi: "#57534e",
+  // stone grey (Data API admin, vuscom-db#89); never violet (Gabriele 11/12/2026)
   braineditor: "#b45309"
   // amber (Brain Editor, BrainEditor#1)
 });
@@ -830,7 +830,7 @@ function collectGroupIds(nodes = []) {
   return ids;
 }
 
-// node_modules/clsx/dist/clsx.mjs
+// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -845,7 +845,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);

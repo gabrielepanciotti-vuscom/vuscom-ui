@@ -6,7 +6,7 @@ import { Eye, Monitor, Pencil, Send, Smartphone } from "lucide-react";
 import { forwardRef } from "react";
 import { Loader2 } from "lucide-react";
 
-// node_modules/clsx/dist/clsx.mjs
+// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -21,7 +21,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2917,8 +2917,8 @@ function BlockBody({ block, onPatch, catalog, preview, sourceLabel }) {
   if (type === "data") {
     const info = catalog?.dataBlocks?.find((d) => d.name === block.ref);
     const part = preview?.parts?.[block.id];
-    return /* @__PURE__ */ jsxs3("div", { className: "relative rounded-r-md border-l-[3px] border-violet-500 bg-violet-50 px-2 py-1.5", children: [
-      /* @__PURE__ */ jsxs3("span", { className: "absolute right-1.5 top-1 inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 text-[10.5px] text-violet-700", children: [
+    return /* @__PURE__ */ jsxs3("div", { className: "relative rounded-r-md border-l-[3px] border-teal-500 bg-teal-50 px-2 py-1.5", children: [
+      /* @__PURE__ */ jsxs3("span", { className: "absolute right-1.5 top-1 inline-flex items-center gap-1 rounded-full bg-teal-100 px-2 text-[10.5px] text-teal-700", children: [
         /* @__PURE__ */ jsx5(Database, { className: "h-3 w-3", "aria-hidden": true }),
         "Calcolato da ",
         sourceLabel,
@@ -3200,9 +3200,9 @@ function Palette({ catalog, onAdd, onInsertVariable }) {
         {
           type: "button",
           onClick: () => onAdd("data", { ref: d.name }),
-          className: cn(TILE, "hover:border-violet-500 hover:bg-violet-500/10"),
+          className: cn(TILE, "hover:border-teal-500 hover:bg-teal-500/10"),
           children: [
-            /* @__PURE__ */ jsx8(Database2, { className: "h-4 w-4 shrink-0 text-violet-600 dark:text-violet-300", "aria-hidden": true }),
+            /* @__PURE__ */ jsx8(Database2, { className: "h-4 w-4 shrink-0 text-teal-600 dark:text-teal-300", "aria-hidden": true }),
             /* @__PURE__ */ jsxs6("span", { className: "min-w-0", children: [
               d.label,
               d.description && /* @__PURE__ */ jsx8("small", { className: "block text-[11.5px] font-normal leading-tight text-muted-foreground", children: d.description })
