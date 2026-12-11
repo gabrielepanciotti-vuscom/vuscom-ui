@@ -18,7 +18,7 @@ export const COLORI_PORTALE = Object.freeze({
   cruscotto: "#0f5c55", // petrol green
   outbound: "#7f1d1d", // bordeaux
   configuratore: "#1b3a69", // navy: it has public pages, and public is always the original navy
-  dataapi: "#4c1d95", // violet (Data API admin, vuscom-db#89)
+  dataapi: "#57534e", // stone grey (Data API admin, vuscom-db#89); never violet (Gabriele 11/12/2026)
   braineditor: "#b45309", // amber (Brain Editor, BrainEditor#1)
 });
 

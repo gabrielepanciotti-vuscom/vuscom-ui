@@ -36,9 +36,9 @@ export default function Palette({ catalog, onAdd, onInsertVariable }) {
                 key={d.name}
                 type="button"
                 onClick={() => onAdd("data", { ref: d.name })}
-                className={cn(TILE, "hover:border-violet-500 hover:bg-violet-500/10")}
+                className={cn(TILE, "hover:border-teal-500 hover:bg-teal-500/10")}
               >
-                <Database className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-300" aria-hidden />
+                <Database className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-300" aria-hidden />
                 <span className="min-w-0">
                   {d.label}
                   {d.description && <small className="block text-[11.5px] font-normal leading-tight text-muted-foreground">{d.description}</small>}

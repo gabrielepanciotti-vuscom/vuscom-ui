@@ -192,7 +192,7 @@ scheda, così i portali si distinguono a colpo d'occhio (`TESSERE_PORTALE`, imma
 | Cruscotto | `cruscotto` | verde petrolio `#0f5c55` |
 | Outbound | `outbound` | bordeaux `#7f1d1d` |
 | Configuratore | `configuratore` | navy `#1b3a69`, il riquadro originale |
-| Admin Data API | `dataapi` | viola `#4c1d95` |
+| Admin Data API | `dataapi` | grigio pietra `#57534e` |
 | Brain Editor | `braineditor` | ambra `#b45309` |
 
 - Il portale passa `iconaPortale` nelle props della sidebar di `AppShell`. `LoginPage` accetta

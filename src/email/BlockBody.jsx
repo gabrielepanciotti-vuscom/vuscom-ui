@@ -101,8 +101,8 @@ export default function BlockBody({ block, onPatch, catalog, preview, sourceLabe
     const info = catalog?.dataBlocks?.find((d) => d.name === block.ref);
     const part = preview?.parts?.[block.id];
     return (
-      <div className="relative rounded-r-md border-l-[3px] border-violet-500 bg-violet-50 px-2 py-1.5">
-        <span className="absolute right-1.5 top-1 inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 text-[10.5px] text-violet-700">
+      <div className="relative rounded-r-md border-l-[3px] border-teal-500 bg-teal-50 px-2 py-1.5">
+        <span className="absolute right-1.5 top-1 inline-flex items-center gap-1 rounded-full bg-teal-100 px-2 text-[10.5px] text-teal-700">
           <Database className="h-3 w-3" aria-hidden />
           Calcolato da {sourceLabel} · {info?.label ?? block.ref}
         </span>
