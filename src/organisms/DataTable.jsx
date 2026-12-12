@@ -12,6 +12,7 @@ import BarraInline, { massimiBarre, valoreBarra } from "./BarraInline.jsx";
 import Alert from "./Alert.jsx";
 import DataTableCards from "./DataTableCards.jsx";
 import { segnalaAttr } from "../segnalazioni/segnalaAttr.js";
+import { BarraModifica, CellaModificabile } from "./DataTableModifica.jsx";
 
 // Clicks on these (or inside them) belong to the control, not to the row.
 const INTERATTIVI =
@@ -37,6 +38,11 @@ function SortIcon({ dir }) {
   );
 }
 
+/**
+ * Editing: columns with `editable: true` (optional `editValue(row)`, the text
+ * to edit, and `editType: "number"`) plus `onCellSave({ row, key, value })`
+ * show one «Modifica tabella» button; cells stay locked until it is pressed.
+ */
 export default function DataTable({
   columns,
   rows,
@@ -53,7 +59,11 @@ export default function DataTable({
   segnala,
   className,
   mobileCards = false,
+  onCellSave,
 }) {
+  const modificabile = Boolean(onCellSave) && columns.some((c) => c.editable);
+  const [inModifica, setInModifica] = useState(false);
+  const [esito, setEsito] = useState(null);
   useEffect(() => {
     if (
       !caption &&
@@ -122,6 +132,16 @@ export default function DataTable({
         body
       ) : (
         <>
+          {modificabile && (
+            <BarraModifica
+              attiva={inModifica}
+              esito={esito}
+              onToggle={() => {
+                setInModifica((v) => !v);
+                setEsito(null);
+              }}
+            />
+          )}
           <TopScrollX
             ariaLabel={caption}
             className={mobileCards ? "hidden sm:block" : undefined}
@@ -181,7 +201,7 @@ export default function DataTable({
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {visibili.map((row) => (
+                {visibili.map((row, ri) => (
                   <tr
                     key={rowKey(row)}
                     tabIndex={onRowClick ? 0 : undefined}
@@ -208,35 +228,44 @@ export default function DataTable({
                         "cursor-pointer focus-visible:outline-none focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                     )}
                   >
-                    {columns.map((c) => (
-                      <td
-                        key={c.key}
-                        {...segnalaAttr(c.segnala)}
-                        className={cn(
-                          pad,
-                          ALIGN[c.align] || ALIGN.left,
-                          c.className,
-                        )}
-                      >
-                        {c.bar ? (
-                          <BarraInline
-                            value={valoreBarra(c, row)}
-                            max={massimi[c.key]}
-                          >
-                            {c.cell ? c.cell(row) : (row[c.key] ?? "")}
-                          </BarraInline>
-                        ) : c.cell ? (
-                          c.cell(row)
-                        ) : (
-                          (row[c.key] ?? "")
-                        )}
-                      </td>
-                    ))}
+                    {columns.map((c, ci) => {
+                      const classe = cn(pad, ALIGN[c.align] || ALIGN.left, c.className);
+                      const testo = c.cell ? c.cell(row) : (row[c.key] ?? "");
+                      const dentro = c.bar ? (
+                        <BarraInline value={valoreBarra(c, row)} max={massimi[c.key]}>
+                          {testo}
+                        </BarraInline>
+                      ) : (
+                        testo
+                      );
+                      return modificabile && c.editable ? (
+                        <CellaModificabile
+                          key={c.key}
+                          {...segnalaAttr(c.segnala)}
+                          attiva={inModifica}
+                          riga={ri}
+                          col={ci}
+                          valore={c.editValue ? c.editValue(row) : row[c.key]}
+                          etichetta={`${typeof c.header === "string" ? c.header : c.key}, riga ${ri + 1}`}
+                          numerico={c.editType === "number"}
+                          className={classe}
+                          onSave={(value) => onCellSave({ row, key: c.key, value })}
+                          onEsito={(testoEsito, errore) => setEsito({ testo: testoEsito, errore })}
+                        >
+                          {dentro}
+                        </CellaModificabile>
+                      ) : (
+                        <td key={c.key} {...segnalaAttr(c.segnala)} className={classe}>
+                          {dentro}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </TopScrollX>
+          {/* shortcut: the mobile cards stay read-only; edit there when a portal asks for it. */}
           {mobileCards && (
             <DataTableCards
               columns={columns}

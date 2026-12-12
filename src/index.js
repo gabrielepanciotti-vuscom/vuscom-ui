@@ -18,6 +18,7 @@ export { default as ProgressBar } from "./atoms/ProgressBar.jsx";
 export { default as Kbd } from "./atoms/Kbd.jsx";
 export { default as Field } from "./molecules/Field.jsx";
 export { default as AlertStack } from "./molecules/AlertStack.jsx";
+export { default as InlineEditRow } from "./molecules/InlineEditRow.jsx";
 export { default as Select } from "./molecules/Select.jsx";
 export { default as Toggle } from "./molecules/Toggle.jsx";
 export { default as FileDrop } from "./molecules/FileDrop.jsx";

@@ -10,6 +10,7 @@ import {
   CardTitle,
   DataOra,
   DataTable,
+  InlineEditRow,
   TopScrollX,
   EmptyState,
   KpiCard,
@@ -42,6 +43,83 @@ const COLONNE = [
   },
   { key: "lead", header: "Lead", align: "right", sortable: true },
 ];
+
+const FORNITURE = [
+  { id: 1, cliente: "Panificio Marrone Srl", cod: "IT001E48213907", consumo: 18400, ref: "Elisa Marrone" },
+  { id: 2, cliente: "Officine Bianchi & Figli", cod: "00881200004521", consumo: 96200, ref: "Paolo Bianchi" },
+  { id: 3, cliente: "Hotel Fonte Chiara", cod: "IT001E77120455", consumo: 142000, ref: "Marta Leoni" },
+];
+const COLONNE_FORNITURE = [
+  { key: "cliente", header: "Cliente", editable: true },
+  { key: "cod", header: "POD / PDR", className: "font-mono text-xs text-muted-foreground" },
+  {
+    key: "consumo",
+    header: "Consumo annuo",
+    align: "right",
+    editable: true,
+    editType: "number",
+    cell: (r) => r.consumo.toLocaleString("it-IT"),
+  },
+  { key: "ref", header: "Referente", editable: true },
+  {
+    key: "azioni",
+    header: "Azioni",
+    srOnly: true,
+    align: "right",
+    cell: () => (
+      <Button variant="ghost" size="sm">
+        Apri scheda
+      </Button>
+    ),
+  },
+];
+const attesa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+function DemoModifica() {
+  const [righe, setRighe] = useState(FORNITURE);
+  const [email, setEmail] = useState("avvisi.forniture@esempio.it");
+  const [soglia, setSoglia] = useState("300");
+  // The portal validates and saves; a throw keeps the old value and shows the reason.
+  const salvaCella = async ({ row, key, value }) => {
+    await attesa(450);
+    let v = value;
+    if (key === "consumo") {
+      v = Number(value.replace(/\./g, "").replace(",", "."));
+      if (value === "" || Number.isNaN(v) || v < 0) throw new Error("valore non valido");
+    } else if (value === "") throw new Error("campo vuoto");
+    setRighe((l) => l.map((r) => (r.id === row.id ? { ...r, [key]: v } : r)));
+  };
+  return (
+    <>
+      <DataTable
+        columns={COLONNE_FORNITURE}
+        rows={righe}
+        rowKey={(r) => r.id}
+        caption="Forniture: Cliente, Consumo annuo e Referente si modificano nella cella"
+        onCellSave={salvaCella}
+      />
+      <div className="max-w-xl divide-y rounded-xl border bg-card px-4">
+        <InlineEditRow
+          label="Email avvisi"
+          type="email"
+          value={email}
+          onSave={async (v) => {
+            await attesa(600);
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error();
+            setEmail(v);
+          }}
+        />
+        <InlineEditRow
+          label="Soglia consumo anomalo"
+          value={soglia}
+          suffix=" % della media"
+          inputMode="numeric"
+          onSave={setSoglia}
+        />
+      </div>
+    </>
+  );
+}
 
 export default function Dati() {
   const [page, setPage] = useState(1);
@@ -109,6 +187,12 @@ export default function Dati() {
           loading
           caption="In caricamento"
         />
+      </Section>
+      <Section
+        title="Modifica nella tabella e InlineEditRow"
+        description="Un solo pulsante «Modifica tabella» sblocca le celle delle colonne dichiarate; «Fine» le richiude. Per le impostazioni, righe etichetta e valore (prova un'email senza @)."
+      >
+        <DemoModifica />
       </Section>
       <Section title="Card, EmptyState, Skeleton">
         <div className="grid gap-4 md:grid-cols-2">
