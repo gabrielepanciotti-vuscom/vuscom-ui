@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Send } from "lucide-react";
 import {
   Alert,
+  AlertStack,
   Button,
   ConfirmDialog,
   Dialog,
@@ -11,15 +12,41 @@ import {
 } from "../../src/index.js";
 
 const TONI = ["info", "success", "warning", "danger"];
+const AVVISI = [
+  { id: 1, tone: "info", title: "Flussi di novembre in arrivo", body: "Le letture gas arrivano entro le 14:00." },
+  { id: 2, tone: "success", title: "Import completato", body: "1.248 letture luce caricate." },
+  { id: 3, tone: "warning", title: "12 POD senza lettura", body: "Mancano le letture di novembre." },
+  { id: 4, tone: "danger", title: "Consumo anomalo", body: "PDR 00881200004521: quattro volte la media." },
+];
 
 export default function Feedback() {
   const { toast } = useToast();
+  const [avvisi, setAvvisi] = useState(AVVISI);
   const [dlg, setDlg] = useState(false);
   const [conf, setConf] = useState(false);
   const [dng, setDng] = useState(false);
   return (
     <>
-      <Section title="Alert">
+      <Section
+        title="AlertStack"
+        description="I messaggi della pagina, uno sotto l'altro, sfondo pastello per tono; ognuno si chiude."
+      >
+        <div className="max-w-2xl space-y-3">
+          <AlertStack
+            items={avvisi}
+            onDismiss={(id) => setAvvisi((l) => l.filter((a) => a.id !== id))}
+          />
+          {avvisi.length < AVVISI.length && (
+            <Button variant="ghost" size="sm" onClick={() => setAvvisi(AVVISI)}>
+              Rimetti gli avvisi
+            </Button>
+          )}
+        </div>
+      </Section>
+      <Section
+        title="Alert (deprecato)"
+        description="Stessa API di prima, stessa grafica della pila: per i messaggi nuovi si usa AlertStack."
+      >
         <div className="space-y-3">
           {TONI.map((t) => (
             <Alert
