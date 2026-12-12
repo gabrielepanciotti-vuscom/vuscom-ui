@@ -25,6 +25,7 @@ const OPZIONI = [
 
 export default function Moduli() {
   const [sel, setSel] = useState("a");
+  const [vuota, setVuota] = useState(null);
   const [on, setOn] = useState(true);
   const [chk, setChk] = useState(true);
   const [tab, setTab] = useState("uno");
@@ -32,7 +33,10 @@ export default function Moduli() {
   const [seg, setSeg] = useState("m");
   return (
     <>
-      <Section title="Campi" description="Input, Textarea, Field, Select.">
+      <Section
+        title="Campi"
+        description="Field mette l'etichetta dentro il campo: sale con il fuoco, con un valore o con la compilazione automatica. labelPosition=&quot;above&quot; la tiene sopra."
+      >
         <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
           <Field label="Nome" hint="Come compare nel portale" required>
             <Input placeholder="Mario Rossi" />
@@ -45,6 +49,12 @@ export default function Moduli() {
           </Field>
           <Field label="Note">
             <Textarea placeholder="Scrivi qui" />
+          </Field>
+          <Field label="Fornitura" hint="Etichetta dentro anche nel menu">
+            <Select value={vuota} onChange={setVuota} options={OPZIONI} allowClear />
+          </Field>
+          <Field label="Etichetta sopra" labelPosition="above">
+            <Input placeholder="labelPosition=&quot;above&quot;" />
           </Field>
           <Select
             value={sel}

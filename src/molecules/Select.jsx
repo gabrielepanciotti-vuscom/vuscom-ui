@@ -158,6 +158,8 @@ export default function Select({
         aria-controls={open ? `${uid}-list` : undefined}
         aria-activedescendant={open && active >= 0 ? optId(active) : undefined}
         aria-invalid={invalid ? "true" : undefined}
+        // Lets a floating label (Field) know there is no value to sit above.
+        data-placeholder={selected ? undefined : ""}
         onClick={(e) => {
           onClickProp?.(e);
           if (!e.defaultPrevented) open ? setOpen(false) : apri();
