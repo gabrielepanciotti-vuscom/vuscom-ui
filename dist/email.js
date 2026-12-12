@@ -1,10 +1,10 @@
 // src/email/EmailTemplateEditor.jsx
-import { useEffect as useEffect3, useMemo, useRef as useRef5, useState as useState5 } from "react";
+import { useEffect as useEffect4, useMemo, useRef as useRef6, useState as useState6 } from "react";
 import { Eye, Monitor, Pencil, Send, Smartphone } from "lucide-react";
 
 // src/atoms/Button.jsx
 import { forwardRef } from "react";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2, XCircle } from "lucide-react";
 
 // ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
 function r(e) {
@@ -2486,8 +2486,66 @@ function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+// src/lib/useAsyncAction.js
+import { useCallback, useEffect, useRef, useState } from "react";
+function useAsyncAction({ action, resetAfter = 1800, onError }) {
+  const [status, setStatus] = useState("idle");
+  const phase = useRef("idle");
+  const runId = useRef(0);
+  const timer = useRef(null);
+  const alive = useRef(true);
+  const act = useRef(action);
+  const fail = useRef(onError);
+  useEffect(() => {
+    act.current = action;
+    fail.current = onError;
+  });
+  const clear = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  const reset = useCallback(() => {
+    runId.current += 1;
+    clear();
+    phase.current = "idle";
+    setStatus("idle");
+  }, [clear]);
+  const run = useCallback(() => {
+    if (phase.current === "pending") return;
+    clear();
+    const id = ++runId.current;
+    phase.current = "pending";
+    setStatus("pending");
+    const settle = (next) => {
+      if (!alive.current || id !== runId.current) return;
+      phase.current = next;
+      setStatus(next);
+      timer.current = setTimeout(() => {
+        if (!alive.current || id !== runId.current) return;
+        phase.current = "idle";
+        setStatus("idle");
+      }, resetAfter);
+    };
+    Promise.resolve().then(() => act.current()).then(
+      () => settle("success"),
+      (error) => {
+        fail.current?.(error);
+        settle("error");
+      }
+    );
+  }, [clear, resetAfter]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      clear();
+    };
+  }, [clear]);
+  return { status, run, reset, pending: status === "pending" };
+}
+
 // src/atoms/Button.jsx
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var VARIANTI = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
@@ -2534,6 +2592,42 @@ function Rotolo({ risultato, children }) {
     )
   ] });
 }
+var ETICHETTE = { success: "Fatto", error: "Riprova" };
+var ESITO = {
+  success: "!border-transparent !bg-success !text-success-foreground",
+  error: "!border-transparent !bg-destructive !text-destructive-foreground"
+};
+var ICONA_ESITO = { success: Check, error: XCircle };
+var niente = () => {
+};
+function Avanzamento({ valore }) {
+  const noto = typeof valore === "number";
+  const pct = noto ? Math.round(Math.min(100, Math.max(0, valore))) : void 0;
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    noto && /* @__PURE__ */ jsxs("span", { className: "min-w-8 font-mono text-xs tabular-nums opacity-70", children: [
+      pct,
+      "%"
+    ] }),
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        role: "progressbar",
+        "aria-label": "Avanzamento",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": pct,
+        className: "absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
+        children: noto ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "absolute inset-0 origin-left bg-current transition-transform duration-150 ease-linear",
+            style: { transform: `scaleX(${pct / 100})` }
+          }
+        ) : /* @__PURE__ */ jsx("span", { className: "absolute inset-y-0 w-1/3 animate-indet bg-current" })
+      }
+    )
+  ] });
+}
 var Button = forwardRef(function Button2({
   variant = "primary",
   size = "md",
@@ -2546,27 +2640,56 @@ var Button = forwardRef(function Button2({
   type = "button",
   disabled,
   risultato,
+  onAction,
+  actionLabels,
+  resetAfter,
+  onActionError,
+  progress,
+  onClick,
   ...props
 }, ref) {
-  const rotola = risultato !== void 0 && risultato !== null;
+  const ciclo = useAsyncAction({
+    action: onAction ?? niente,
+    resetAfter,
+    onError: onActionError
+  });
+  const stato = onAction ? ciclo.status : "idle";
+  const etichette = { ...ETICHETTE, ...actionLabels };
+  const haProgress = progress !== void 0 && progress !== null && progress !== false;
+  const barra = haProgress && (onAction ? stato === "pending" : true);
+  const occupato = loading || stato === "pending" || barra;
+  const rotola = risultato !== void 0 && risultato !== null && stato === "idle" && !occupato;
+  const IconaEsito = ICONA_ESITO[stato];
+  const testo = stato === "pending" ? etichette.pending ?? children : etichette[stato] ?? children;
   return /* @__PURE__ */ jsxs(
     "button",
     {
       ref,
       type,
       ...props,
-      disabled: disabled || loading,
-      "aria-busy": loading || void 0,
+      disabled: disabled || occupato,
+      "aria-busy": occupato || void 0,
+      "data-state": onAction ? stato : void 0,
+      onClick: (e) => {
+        onClick?.(e);
+        if (onAction && !e.defaultPrevented) ciclo.run();
+      },
       className: cn(
         buttonClasses(variant, size),
         fullWidth && "w-full",
         rotola && "group/risultato",
+        barra && "relative overflow-hidden",
+        ESITO[stato],
         className
       ),
       children: [
-        loading ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
-        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : children,
-        !loading && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
+        barra ? null : occupato ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : IconaEsito ? /* @__PURE__ */ jsx(IconaEsito, { className: "h-4 w-4 animate-fade-in", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
+        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : onAction ? (
+          // Live region present from the start, so the outcome is announced.
+          /* @__PURE__ */ jsx("span", { "aria-live": "polite", children: testo })
+        ) : children,
+        barra && /* @__PURE__ */ jsx(Avanzamento, { valore: progress }),
+        !occupato && stato === "idle" && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
       ]
     }
   );
@@ -2574,7 +2697,7 @@ var Button = forwardRef(function Button2({
 var Button_default = Button;
 
 // src/molecules/SegmentedControl.jsx
-import { useRef } from "react";
+import { useRef as useRef2 } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var SIZE = {
   sm: "h-7 max-sm:min-h-11 px-3 text-xs",
@@ -2588,7 +2711,7 @@ function SegmentedControl({
   "aria-label": ariaLabel,
   className
 }) {
-  const refs = useRef([]);
+  const refs = useRef2([]);
   const vai = (i) => {
     const n = (i + options.length) % options.length;
     onChange?.(options[n].value);
@@ -2648,14 +2771,14 @@ function SegmentedControl({
 }
 
 // src/email/Canvas.jsx
-import { useRef as useRef3, useState } from "react";
+import { useRef as useRef4, useState as useState2 } from "react";
 import { Plus } from "lucide-react";
 
 // src/email/BlockView.jsx
 import { ChevronDown, ChevronUp, Copy, GripVertical, Trash2 } from "lucide-react";
 
 // src/atoms/IconButton.jsx
-import { forwardRef as forwardRef2, useEffect } from "react";
+import { forwardRef as forwardRef2, useEffect as useEffect2 } from "react";
 import { jsx as jsx3 } from "react/jsx-runtime";
 var QUADRATI = {
   sm: "h-8 w-8 max-sm:min-h-11 max-sm:min-w-11",
@@ -2674,7 +2797,7 @@ var IconButton = forwardRef2(function IconButton2({
   type = "button",
   ...props
 }, ref) {
-  useEffect(() => {
+  useEffect2(() => {
     if (!label && !ariaLabel && !haAvvisatoSenzaEtichetta && ambienteNode && ambienteNode.NODE_ENV !== "production") {
       console.warn("IconButton richiede label o aria-label per essere accessibile.");
       haAvvisatoSenzaEtichetta = true;
@@ -2703,7 +2826,7 @@ var IconButton_default = IconButton;
 import { Database } from "lucide-react";
 
 // src/email/Editable.jsx
-import { useLayoutEffect, useRef as useRef2 } from "react";
+import { useLayoutEffect, useRef as useRef3 } from "react";
 
 // src/email/context.js
 import { createContext, useContext } from "react";
@@ -2826,7 +2949,7 @@ function Editable({
   ...rest
 }) {
   const { labels } = useEditorContext();
-  const ref = useRef2(null);
+  const ref = useRef3(null);
   const read = () => rich ? fromEditable(ref.current) : fromEditablePlain(ref.current);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -3121,9 +3244,9 @@ function Canvas({
   onSubject,
   onAddText
 }) {
-  const [armed, setArmed] = useState(null);
-  const [over, setOver] = useState(null);
-  const dragged = useRef3(null);
+  const [armed, setArmed] = useState2(null);
+  const [over, setOver] = useState2(null);
+  const dragged = useRef4(null);
   const { blocks } = template;
   const labelOf = (name) => catalog?.variables?.find((v) => v.name === name)?.label ?? catalog?.dataBlocks?.find((d) => d.name === name)?.label ?? name;
   const dnd = {
@@ -3295,18 +3418,18 @@ var Textarea = forwardRef4(function Textarea2({ invalid, className, rows = 3, ..
 var Textarea_default = Textarea;
 
 // src/molecules/Select.jsx
-import { useEffect as useEffect2, useId, useRef as useRef4, useState as useState3 } from "react";
+import { useEffect as useEffect3, useId, useRef as useRef5, useState as useState4 } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown as ChevronDown2 } from "lucide-react";
+import { Check as Check2, ChevronDown as ChevronDown2 } from "lucide-react";
 
 // src/molecules/useFloatingList.js
-import { useCallback, useLayoutEffect as useLayoutEffect2, useState as useState2 } from "react";
+import { useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useState as useState3 } from "react";
 var GAP = 4;
 var MAX_HEIGHT = 256;
 var MARGIN = 8;
 function useFloatingList(triggerRef, open) {
-  const [style, setStyle] = useState2(null);
-  const misura = useCallback(() => {
+  const [style, setStyle] = useState3(null);
+  const misura = useCallback2(() => {
     const el = triggerRef.current;
     if (!el) return;
     const r2 = el.getBoundingClientRect();
@@ -3360,13 +3483,13 @@ function Select({
   onClick: onClickProp,
   ...rest
 }) {
-  const [open, setOpen] = useState3(false);
-  const [active, setActive] = useState3(-1);
-  const rootRef = useRef4(null);
-  const triggerRef = useRef4(null);
-  const listRef = useRef4(null);
-  const buffer = useRef4("");
-  const bufferTimer = useRef4(null);
+  const [open, setOpen] = useState4(false);
+  const [active, setActive] = useState4(-1);
+  const rootRef = useRef5(null);
+  const triggerRef = useRef5(null);
+  const listRef = useRef5(null);
+  const buffer = useRef5("");
+  const bufferTimer = useRef5(null);
   const uid = useId();
   const triggerId = rest.id ?? `${uid}-trigger`;
   const listStyle = useFloatingList(triggerRef, open);
@@ -3376,7 +3499,7 @@ function Select({
   ];
   const selected = options.find((o) => o.value === value);
   const optId = (i) => `${uid}-opt-${i}`;
-  useEffect2(() => {
+  useEffect3(() => {
     if (!open) return void 0;
     const fuori = (e) => {
       const dentro = rootRef.current?.contains(e.target) || listRef.current?.contains(e.target);
@@ -3385,7 +3508,7 @@ function Select({
     document.addEventListener("mousedown", fuori);
     return () => document.removeEventListener("mousedown", fuori);
   }, [open]);
-  useEffect2(() => () => clearTimeout(bufferTimer.current), []);
+  useEffect3(() => () => clearTimeout(bufferTimer.current), []);
   const apri = () => {
     if (disabled) return;
     const i = entries.findIndex(
@@ -3470,6 +3593,7 @@ function Select({
         "aria-controls": open ? `${uid}-list` : void 0,
         "aria-activedescendant": open && active >= 0 ? optId(active) : void 0,
         "aria-invalid": invalid ? "true" : void 0,
+        "data-placeholder": selected ? void 0 : "",
         onClick: (e) => {
           onClickProp?.(e);
           if (!e.defaultPrevented) open ? setOpen(false) : apri();
@@ -3533,7 +3657,7 @@ function Select({
                     /* @__PURE__ */ jsx11("div", { className: "font-medium", children: o.label }),
                     o.description && /* @__PURE__ */ jsx11("div", { className: "mt-0.5 text-xs text-muted-foreground", children: o.description })
                   ] }),
-                  sel && /* @__PURE__ */ jsx11(Check, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
+                  sel && /* @__PURE__ */ jsx11(Check2, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
                 ]
               },
               o.value
@@ -3547,12 +3671,12 @@ function Select({
 }
 
 // src/email/FormatBar.jsx
-import { useState as useState4 } from "react";
+import { useState as useState5 } from "react";
 import { Bold, Italic, Link as LinkIcon } from "lucide-react";
 import { jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
 function FormatBar({ caret }) {
-  const [asking, setAsking] = useState4(false);
-  const [url, setUrl] = useState4("");
+  const [asking, setAsking] = useState5(false);
+  const [url, setUrl] = useState5("");
   const keep = (e) => e.preventDefault();
   const run = (cmd, arg) => caret.current && applyFormat(caret.current, cmd, arg);
   return /* @__PURE__ */ jsxs9("div", { className: "space-y-2", children: [
@@ -3584,7 +3708,7 @@ function FormatBar({ caret }) {
 }
 
 // src/email/PropertiesPanel.jsx
-import { Fragment, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
 var Row = ({ label, children, hint }) => /* @__PURE__ */ jsxs10("div", { className: "grid gap-1.5", children: [
   /* @__PURE__ */ jsx13("span", { className: "text-xs font-semibold", children: label }),
   children,
@@ -3625,13 +3749,13 @@ function PropertiesPanel({ block, catalog, caret, onPatch, mode, preview }) {
       /* @__PURE__ */ jsx13(Button_default, { variant: "outline", size: "sm", icon: Plus2, onClick: () => onPatch({ columns: [...block.columns, "Nuova"], rows: block.rows.map((r2) => [...r2, ""]) }), children: "Colonna" }),
       /* @__PURE__ */ jsx13(Button_default, { variant: "outline", size: "sm", disabled: block.rows.length < 2, onClick: () => onPatch({ rows: block.rows.slice(0, -1) }), children: "Togli riga" })
     ] }) }),
-    block.type === "button" && /* @__PURE__ */ jsxs10(Fragment, { children: [
+    block.type === "button" && /* @__PURE__ */ jsxs10(Fragment2, { children: [
       /* @__PURE__ */ jsx13(Row, { label: "Testo del pulsante", children: /* @__PURE__ */ jsx13(Input_default, { "aria-label": "Testo del pulsante", value: block.label, onChange: (e) => onPatch({ label: e.target.value }) }) }),
       /* @__PURE__ */ jsx13(Row, { label: "Link", hint: "Accetta variabili, es. {{link_pratica}}.", children: /* @__PURE__ */ jsx13(Input_default, { "aria-label": "Link del pulsante", value: block.url, onChange: (e) => onPatch({ url: e.target.value }) }) }),
       /* @__PURE__ */ jsx13(Row, { label: "Stile", children: /* @__PURE__ */ jsx13(SegmentedControl, { "aria-label": "Stile", value: block.style, onChange: (style) => onPatch({ style }), options: [{ value: "primary", label: "Pieno" }, { value: "secondary", label: "Contorno" }] }) })
     ] }),
     block.type === "image" && /* @__PURE__ */ jsx13(Row, { label: "Larghezza", hint: "Immagini da vuscom-email-assets, mai caricate a mano.", children: /* @__PURE__ */ jsx13(SegmentedControl, { "aria-label": "Larghezza", value: block.width, onChange: (width) => onPatch({ width }), options: [{ value: 120, label: "Piccolo" }, { value: 160, label: "Medio" }, { value: 220, label: "Grande" }] }) }),
-    block.type === "data" && /* @__PURE__ */ jsxs10(Fragment, { children: [
+    block.type === "data" && /* @__PURE__ */ jsxs10(Fragment2, { children: [
       /* @__PURE__ */ jsxs10("div", { className: "rounded-lg border border-border bg-muted p-2.5 text-[12.5px]", children: [
         /* @__PURE__ */ jsx13("b", { className: "block", children: info?.label ?? block.ref }),
         info?.description,
@@ -3655,8 +3779,8 @@ var WIDTHS = [
   { value: "phone", label: /* @__PURE__ */ jsx14("span", { className: "sr-only", children: "Telefono" }), icon: Smartphone }
 ];
 function useCaret(rootRef) {
-  const last = useRef5(null);
-  useEffect3(() => {
+  const last = useRef6(null);
+  useEffect4(() => {
     const onChange = () => {
       const s = document.getSelection();
       if (!s?.rangeCount) return;
@@ -3678,10 +3802,10 @@ function EmailTemplateEditor({
   onSendTest,
   sourceLabel = "progetto"
 }) {
-  const [mode, setMode] = useState5("edit");
-  const [width, setWidth] = useState5("desk");
-  const [selectedId, setSelectedId] = useState5(null);
-  const rootRef = useRef5(null);
+  const [mode, setMode] = useState6("edit");
+  const [width, setWidth] = useState6("desk");
+  const [selectedId, setSelectedId] = useState6(null);
+  const rootRef = useRef6(null);
   const caret = useCaret(rootRef);
   const blocks = value.blocks;
   const labels = useMemo(

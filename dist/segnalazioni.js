@@ -1,17 +1,17 @@
 // src/segnalazioni/SegnalazioniProvider.jsx
-import { useCallback as useCallback2, useEffect as useEffect8, useMemo as useMemo3, useRef as useRef7, useState as useState4 } from "react";
+import { useCallback as useCallback4, useEffect as useEffect10, useMemo as useMemo3, useRef as useRef9, useState as useState8 } from "react";
 
 // src/organisms/Toast.jsx
 import {
   createContext,
-  useCallback,
+  useCallback as useCallback2,
   useContext,
-  useEffect as useEffect2,
+  useEffect as useEffect3,
   useMemo,
-  useRef,
-  useState
+  useRef as useRef2,
+  useState as useState2
 } from "react";
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle as XCircle2 } from "lucide-react";
 
 // ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
 function r(e) {
@@ -2494,12 +2494,72 @@ function cn(...inputs) {
 }
 
 // src/atoms/IconButton.jsx
-import { forwardRef as forwardRef2, useEffect } from "react";
+import { forwardRef as forwardRef2, useEffect as useEffect2 } from "react";
 
 // src/atoms/Button.jsx
 import { forwardRef } from "react";
-import { Loader2 } from "lucide-react";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Check, Loader2, XCircle } from "lucide-react";
+
+// src/lib/useAsyncAction.js
+import { useCallback, useEffect, useRef, useState } from "react";
+function useAsyncAction({ action, resetAfter = 1800, onError }) {
+  const [status, setStatus] = useState("idle");
+  const phase = useRef("idle");
+  const runId = useRef(0);
+  const timer = useRef(null);
+  const alive = useRef(true);
+  const act = useRef(action);
+  const fail = useRef(onError);
+  useEffect(() => {
+    act.current = action;
+    fail.current = onError;
+  });
+  const clear = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  const reset = useCallback(() => {
+    runId.current += 1;
+    clear();
+    phase.current = "idle";
+    setStatus("idle");
+  }, [clear]);
+  const run = useCallback(() => {
+    if (phase.current === "pending") return;
+    clear();
+    const id = ++runId.current;
+    phase.current = "pending";
+    setStatus("pending");
+    const settle = (next) => {
+      if (!alive.current || id !== runId.current) return;
+      phase.current = next;
+      setStatus(next);
+      timer.current = setTimeout(() => {
+        if (!alive.current || id !== runId.current) return;
+        phase.current = "idle";
+        setStatus("idle");
+      }, resetAfter);
+    };
+    Promise.resolve().then(() => act.current()).then(
+      () => settle("success"),
+      (error) => {
+        fail.current?.(error);
+        settle("error");
+      }
+    );
+  }, [clear, resetAfter]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      clear();
+    };
+  }, [clear]);
+  return { status, run, reset, pending: status === "pending" };
+}
+
+// src/atoms/Button.jsx
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var VARIANTI = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
@@ -2546,6 +2606,42 @@ function Rotolo({ risultato, children }) {
     )
   ] });
 }
+var ETICHETTE = { success: "Fatto", error: "Riprova" };
+var ESITO = {
+  success: "!border-transparent !bg-success !text-success-foreground",
+  error: "!border-transparent !bg-destructive !text-destructive-foreground"
+};
+var ICONA_ESITO = { success: Check, error: XCircle };
+var niente = () => {
+};
+function Avanzamento({ valore }) {
+  const noto = typeof valore === "number";
+  const pct = noto ? Math.round(Math.min(100, Math.max(0, valore))) : void 0;
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    noto && /* @__PURE__ */ jsxs("span", { className: "min-w-8 font-mono text-xs tabular-nums opacity-70", children: [
+      pct,
+      "%"
+    ] }),
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        role: "progressbar",
+        "aria-label": "Avanzamento",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": pct,
+        className: "absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
+        children: noto ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "absolute inset-0 origin-left bg-current transition-transform duration-150 ease-linear",
+            style: { transform: `scaleX(${pct / 100})` }
+          }
+        ) : /* @__PURE__ */ jsx("span", { className: "absolute inset-y-0 w-1/3 animate-indet bg-current" })
+      }
+    )
+  ] });
+}
 var Button = forwardRef(function Button2({
   variant = "primary",
   size = "md",
@@ -2558,27 +2654,56 @@ var Button = forwardRef(function Button2({
   type = "button",
   disabled,
   risultato,
+  onAction,
+  actionLabels,
+  resetAfter,
+  onActionError,
+  progress,
+  onClick,
   ...props
 }, ref) {
-  const rotola = risultato !== void 0 && risultato !== null;
+  const ciclo = useAsyncAction({
+    action: onAction ?? niente,
+    resetAfter,
+    onError: onActionError
+  });
+  const stato = onAction ? ciclo.status : "idle";
+  const etichette = { ...ETICHETTE, ...actionLabels };
+  const haProgress = progress !== void 0 && progress !== null && progress !== false;
+  const barra = haProgress && (onAction ? stato === "pending" : true);
+  const occupato = loading || stato === "pending" || barra;
+  const rotola = risultato !== void 0 && risultato !== null && stato === "idle" && !occupato;
+  const IconaEsito = ICONA_ESITO[stato];
+  const testo = stato === "pending" ? etichette.pending ?? children : etichette[stato] ?? children;
   return /* @__PURE__ */ jsxs(
     "button",
     {
       ref,
       type,
       ...props,
-      disabled: disabled || loading,
-      "aria-busy": loading || void 0,
+      disabled: disabled || occupato,
+      "aria-busy": occupato || void 0,
+      "data-state": onAction ? stato : void 0,
+      onClick: (e) => {
+        onClick?.(e);
+        if (onAction && !e.defaultPrevented) ciclo.run();
+      },
       className: cn(
         buttonClasses(variant, size),
         fullWidth && "w-full",
         rotola && "group/risultato",
+        barra && "relative overflow-hidden",
+        ESITO[stato],
         className
       ),
       children: [
-        loading ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
-        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : children,
-        !loading && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
+        barra ? null : occupato ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : IconaEsito ? /* @__PURE__ */ jsx(IconaEsito, { className: "h-4 w-4 animate-fade-in", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
+        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : onAction ? (
+          // Live region present from the start, so the outcome is announced.
+          /* @__PURE__ */ jsx("span", { "aria-live": "polite", children: testo })
+        ) : children,
+        barra && /* @__PURE__ */ jsx(Avanzamento, { valore: progress }),
+        !occupato && stato === "idle" && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
       ]
     }
   );
@@ -2604,7 +2729,7 @@ var IconButton = forwardRef2(function IconButton2({
   type = "button",
   ...props
 }, ref) {
-  useEffect(() => {
+  useEffect2(() => {
     if (!label && !ariaLabel && !haAvvisatoSenzaEtichetta && ambienteNode && ambienteNode.NODE_ENV !== "production") {
       console.warn("IconButton richiede label o aria-label per essere accessibile.");
       haAvvisatoSenzaEtichetta = true;
@@ -2660,7 +2785,7 @@ var TONI = {
     icon: TESTO.success
   },
   danger: {
-    Icona: XCircle,
+    Icona: XCircle2,
     accent: "border-l-destructive",
     icon: TESTO.danger
   },
@@ -2707,15 +2832,15 @@ function ToastItem({ t, onDismiss, onPause, onResume }) {
   );
 }
 function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([]);
-  const timers = useRef(/* @__PURE__ */ new Map());
-  const seq = useRef(0);
-  const dismiss = useCallback((id) => {
+  const [toasts, setToasts] = useState2([]);
+  const timers = useRef2(/* @__PURE__ */ new Map());
+  const seq = useRef2(0);
+  const dismiss = useCallback2((id) => {
     setToasts((l) => l.filter((t) => t.id !== id));
     clearTimeout(timers.current.get(id)?.timer);
     timers.current.delete(id);
   }, []);
-  const avviaTimer = useCallback(
+  const avviaTimer = useCallback2(
     (id) => {
       const timer = timers.current.get(id);
       if (!timer || timer.timer || timer.remaining <= 0) return;
@@ -2724,14 +2849,14 @@ function ToastProvider({ children }) {
     },
     [dismiss]
   );
-  const pausaTimer = useCallback((id) => {
+  const pausaTimer = useCallback2((id) => {
     const timer = timers.current.get(id);
     if (!timer?.timer) return;
     clearTimeout(timer.timer);
     timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt));
     timer.timer = null;
   }, []);
-  const toast = useCallback(
+  const toast = useCallback2(
     ({ title, description, tone = "success", duration }) => {
       const id = ++seq.current;
       setToasts((l) => [...l, { id, title, description, tone }]);
@@ -2744,7 +2869,7 @@ function ToastProvider({ children }) {
     },
     [avviaTimer]
   );
-  useEffect2(() => {
+  useEffect3(() => {
     const attivi = timers.current;
     return () => {
       attivi.forEach((timer) => clearTimeout(timer.timer));
@@ -2987,7 +3112,7 @@ function useSegnalazioni() {
 }
 
 // src/segnalazioni/useRegistrazione.js
-import { useEffect as useEffect3, useRef as useRef2 } from "react";
+import { useEffect as useEffect4, useRef as useRef3 } from "react";
 var EVENTO_META = 4;
 var CHECKOUT_MS = 1e4;
 var TUTTI_GLI_INPUT = Object.fromEntries(
@@ -3043,8 +3168,8 @@ function troncaVideo(eventi, maxByte) {
   return resto.length > 0 ? resto : null;
 }
 function useRegistrazione(attivo, durataSec) {
-  const finestra = useRef2(null);
-  useEffect3(() => {
+  const finestra = useRef3(null);
+  useEffect4(() => {
     if (!attivo || typeof window === "undefined") return void 0;
     let ferma = null;
     let annullato = false;
@@ -3068,7 +3193,7 @@ function useRegistrazione(attivo, durataSec) {
       finestra.current = null;
     };
   }, [attivo, durataSec]);
-  const api = useRef2({ eventi: () => finestra.current?.estrai() ?? [] });
+  const api = useRef3({ eventi: () => finestra.current?.estrai() ?? [] });
   return api.current;
 }
 
@@ -3202,7 +3327,7 @@ async function inviaSegnalazione({
 }
 
 // src/segnalazioni/ModaleSegnalazione.jsx
-import { useEffect as useEffect5, useMemo as useMemo2, useRef as useRef5, useState as useState2 } from "react";
+import { useEffect as useEffect7, useMemo as useMemo2, useRef as useRef7, useState as useState6 } from "react";
 import {
   Bug as Bug2,
   ImageOff,
@@ -3276,7 +3401,7 @@ var Textarea_default = Textarea;
 
 // src/molecules/Checkbox.jsx
 import { useId } from "react";
-import { Check, Minus } from "lucide-react";
+import { Check as Check2, Minus } from "lucide-react";
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 function Checkbox({
   checked,
@@ -3311,7 +3436,7 @@ function Checkbox({
           "active:scale-90 disabled:cursor-not-allowed disabled:opacity-50",
           on ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-input bg-background hover:border-ring/60"
         ),
-        children: indeterminate ? /* @__PURE__ */ jsx6(Minus, { className: "h-3 w-3", strokeWidth: 3, "aria-hidden": true }) : checked && /* @__PURE__ */ jsx6(Check, { className: "h-3 w-3", strokeWidth: 3, "aria-hidden": true })
+        children: indeterminate ? /* @__PURE__ */ jsx6(Minus, { className: "h-3 w-3", strokeWidth: 3, "aria-hidden": true }) : checked && /* @__PURE__ */ jsx6(Check2, { className: "h-3 w-3", strokeWidth: 3, "aria-hidden": true })
       }
     ),
     label && /* @__PURE__ */ jsx6(
@@ -3331,7 +3456,7 @@ function Checkbox({
 }
 
 // src/molecules/SegmentedControl.jsx
-import { useRef as useRef3 } from "react";
+import { useRef as useRef4 } from "react";
 import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 var SIZE = {
   sm: "h-7 max-sm:min-h-11 px-3 text-xs",
@@ -3345,7 +3470,7 @@ function SegmentedControl({
   "aria-label": ariaLabel,
   className
 }) {
-  const refs = useRef3([]);
+  const refs = useRef4([]);
   const vai = (i) => {
     const n = (i + options.length) % options.length;
     onChange?.(options[n].value);
@@ -3405,100 +3530,372 @@ function SegmentedControl({
 }
 
 // src/molecules/Field.jsx
-import { Children, cloneElement, isValidElement, useId as useId2 } from "react";
+import { Children, cloneElement, isValidElement, useId as useId3 } from "react";
+
+// src/molecules/Select.jsx
+import { useEffect as useEffect5, useId as useId2, useRef as useRef5, useState as useState4 } from "react";
+import { createPortal } from "react-dom";
+import { Check as Check3, ChevronDown } from "lucide-react";
+
+// src/molecules/useFloatingList.js
+import { useCallback as useCallback3, useLayoutEffect, useState as useState3 } from "react";
+var GAP = 4;
+var MAX_HEIGHT = 256;
+var MARGIN = 8;
+function useFloatingList(triggerRef, open) {
+  const [style, setStyle] = useState3(null);
+  const misura2 = useCallback3(() => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const r2 = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const sotto = vh - r2.bottom - GAP - MARGIN;
+    const sopra = r2.top - GAP - MARGIN;
+    const suSu = sotto < MAX_HEIGHT && sopra > sotto;
+    const spazio = Math.max(suSu ? sopra : sotto, 0);
+    setStyle({
+      position: "fixed",
+      left: r2.left,
+      width: r2.width,
+      maxHeight: Math.min(MAX_HEIGHT, spazio) || MAX_HEIGHT,
+      ...suSu ? { bottom: vh - r2.top + GAP } : { top: r2.bottom + GAP }
+    });
+  }, [triggerRef]);
+  useLayoutEffect(() => {
+    if (!open) return void 0;
+    misura2();
+    const suScroll = (e) => {
+      const t = e.target;
+      if (!(t instanceof Element) || t.contains(triggerRef.current))
+        misura2();
+    };
+    window.addEventListener("scroll", suScroll, true);
+    window.addEventListener("resize", misura2);
+    return () => {
+      window.removeEventListener("scroll", suScroll, true);
+      window.removeEventListener("resize", misura2);
+    };
+  }, [open, misura2, triggerRef]);
+  return style;
+}
+
+// src/molecules/Select.jsx
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
+var CLEAR = "__clear__";
+var BUFFER_MS = 500;
+function Select({
+  value,
+  onChange,
+  options = [],
+  placeholder = "Seleziona\u2026",
+  allowClear = false,
+  disabled = false,
+  invalid,
+  "aria-label": ariaLabel,
+  className,
+  onKeyDown: onKeyDownProp,
+  onKeyUp: onKeyUpProp,
+  onClick: onClickProp,
+  ...rest
+}) {
+  const [open, setOpen] = useState4(false);
+  const [active, setActive] = useState4(-1);
+  const rootRef = useRef5(null);
+  const triggerRef = useRef5(null);
+  const listRef = useRef5(null);
+  const buffer = useRef5("");
+  const bufferTimer = useRef5(null);
+  const uid = useId2();
+  const triggerId = rest.id ?? `${uid}-trigger`;
+  const listStyle = useFloatingList(triggerRef, open);
+  const entries = [
+    ...allowClear ? [{ value: CLEAR, label: "Nessuno", clear: true }] : [],
+    ...options
+  ];
+  const selected = options.find((o) => o.value === value);
+  const optId = (i) => `${uid}-opt-${i}`;
+  useEffect5(() => {
+    if (!open) return void 0;
+    const fuori = (e) => {
+      const dentro = rootRef.current?.contains(e.target) || listRef.current?.contains(e.target);
+      if (!dentro) setOpen(false);
+    };
+    document.addEventListener("mousedown", fuori);
+    return () => document.removeEventListener("mousedown", fuori);
+  }, [open]);
+  useEffect5(() => () => clearTimeout(bufferTimer.current), []);
+  const apri = () => {
+    if (disabled) return;
+    const i = entries.findIndex(
+      (o) => !o.clear && o.value === value && !o.disabled
+    );
+    setActive(i >= 0 ? i : entries.findIndex((o) => !o.disabled));
+    setOpen(true);
+  };
+  const scegli = (o) => {
+    if (!o || o.disabled) return;
+    onChange?.(o.clear ? null : o.value);
+    setOpen(false);
+  };
+  const muovi = (dir) => {
+    let i = active;
+    for (let n = 0; n < entries.length; n += 1) {
+      i = (i + dir + entries.length) % entries.length;
+      if (!entries[i].disabled) {
+        setActive(i);
+        return;
+      }
+    }
+  };
+  const estremo = (dir) => {
+    const abilitate = entries.map((o, i) => o.disabled ? -1 : i).filter((i) => i >= 0);
+    return dir > 0 ? abilitate[abilitate.length - 1] : abilitate[0];
+  };
+  const vaiA = (i) => {
+    if (i === void 0) return;
+    setActive(i);
+    setOpen(true);
+  };
+  const cerca = (carattere) => {
+    clearTimeout(bufferTimer.current);
+    buffer.current += carattere.toLowerCase();
+    bufferTimer.current = setTimeout(() => {
+      buffer.current = "";
+    }, BUFFER_MS);
+    const i = entries.findIndex(
+      (o) => !o.disabled && typeof o.label === "string" && o.label.toLowerCase().startsWith(buffer.current)
+    );
+    if (i >= 0) vaiA(i);
+  };
+  const onKeyDown = (e) => {
+    onKeyDownProp?.(e);
+    if (disabled || e.defaultPrevented) return;
+    const stampabile = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== " " || buffer.current !== "");
+    if (stampabile) {
+      e.preventDefault();
+      cerca(e.key);
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      vaiA(estremo(e.key === "End" ? 1 : -1));
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) apri();
+      else muovi(e.key === "ArrowDown" ? 1 : -1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!open) apri();
+      else scegli(entries[active]);
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      setOpen(false);
+    } else if (e.key === "Tab") {
+      setOpen(false);
+    }
+  };
+  return /* @__PURE__ */ jsxs6("div", { ref: rootRef, className: cn("relative", className), children: [
+    /* @__PURE__ */ jsxs6(
+      "button",
+      {
+        ...rest,
+        ref: triggerRef,
+        id: triggerId,
+        type: "button",
+        role: "combobox",
+        disabled,
+        "aria-label": ariaLabel,
+        "aria-haspopup": "listbox",
+        "aria-expanded": open,
+        "aria-controls": open ? `${uid}-list` : void 0,
+        "aria-activedescendant": open && active >= 0 ? optId(active) : void 0,
+        "aria-invalid": invalid ? "true" : void 0,
+        "data-placeholder": selected ? void 0 : "",
+        onClick: (e) => {
+          onClickProp?.(e);
+          if (!e.defaultPrevented) open ? setOpen(false) : apri();
+        },
+        onKeyDown,
+        onKeyUp: (e) => {
+          onKeyUpProp?.(e);
+          if (e.key === " ") e.preventDefault();
+        },
+        className: cn(
+          campoClasses(invalid),
+          "flex h-10 max-sm:min-h-11 items-center justify-between gap-2 px-3 text-left"
+        ),
+        children: [
+          /* @__PURE__ */ jsx8("span", { className: cn("truncate", !selected && "text-muted-foreground"), children: selected ? selected.label : placeholder }),
+          /* @__PURE__ */ jsx8(
+            ChevronDown,
+            {
+              className: cn(
+                "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+                open && "rotate-180"
+              ),
+              "aria-hidden": true
+            }
+          )
+        ]
+      }
+    ),
+    open && createPortal(
+      /* @__PURE__ */ jsx8(
+        "ul",
+        {
+          ref: listRef,
+          id: `${uid}-list`,
+          role: "listbox",
+          "aria-labelledby": triggerId,
+          "aria-label": ariaLabel,
+          style: listStyle ?? { position: "fixed" },
+          onMouseDown: (e) => e.preventDefault(),
+          className: "z-[70] max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
+          children: entries.map((o, i) => {
+            const sel = !o.clear && o.value === value;
+            return /* @__PURE__ */ jsxs6(
+              "li",
+              {
+                id: optId(i),
+                role: "option",
+                "aria-selected": sel,
+                "aria-disabled": o.disabled || void 0,
+                onMouseEnter: () => !o.disabled && setActive(i),
+                onClick: () => scegli(o),
+                className: cn(
+                  "flex cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors",
+                  o.disabled && "cursor-not-allowed opacity-50",
+                  i === active && "bg-muted",
+                  sel ? "text-primary" : "text-foreground",
+                  o.clear && "italic text-muted-foreground"
+                ),
+                children: [
+                  /* @__PURE__ */ jsxs6("div", { className: "min-w-0 flex-1", children: [
+                    /* @__PURE__ */ jsx8("div", { className: "font-medium", children: o.label }),
+                    o.description && /* @__PURE__ */ jsx8("div", { className: "mt-0.5 text-xs text-muted-foreground", children: o.description })
+                  ] }),
+                  sel && /* @__PURE__ */ jsx8(Check3, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
+                ]
+              },
+              o.value
+            );
+          })
+        }
+      ),
+      document.body
+    )
+  ] });
+}
+
+// src/molecules/Field.jsx
+import { Fragment as Fragment2, jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
+var NON_TESTO = /* @__PURE__ */ new Set(["file", "checkbox", "radio", "range", "color", "hidden"]);
+function puoStareDentro(child) {
+  if (!isValidElement(child)) return false;
+  if (child.type === Input_default || child.type === "input")
+    return !NON_TESTO.has(child.props.type);
+  return child.type === Textarea_default || child.type === "textarea" || child.type === Select;
+}
 function Field({
   label,
   hint,
   error,
   required,
   id,
+  labelPosition = "inside",
   className,
   children
 }) {
-  const auto = useId2();
+  const auto = useId3();
   const child = Children.only(children);
   const fieldId = id || child.props?.id || auto;
   const hintId = hint && !error ? `${fieldId}-hint` : null;
   const errorId = error ? `${fieldId}-error` : null;
   const describedBy = [child.props?.["aria-describedby"], hintId, errorId].filter(Boolean).join(" ") || void 0;
+  const dentro = Boolean(label) && labelPosition !== "above" && puoStareDentro(child);
   const control = isValidElement(child) ? cloneElement(child, {
     id: fieldId,
     "aria-describedby": describedBy,
-    ...error ? { "aria-invalid": "true" } : {}
+    ...error ? { "aria-invalid": "true" } : {},
+    // :placeholder-shown tells an empty field from a filled one.
+    ...dentro && child.type !== Select && !child.props.placeholder ? { placeholder: " " } : {}
   }) : child;
-  return /* @__PURE__ */ jsxs6("div", { className: cn("flex flex-col gap-1.5", className), children: [
-    label && /* @__PURE__ */ jsxs6(
-      "label",
+  const etichetta = label && /* @__PURE__ */ jsxs7(
+    "label",
+    {
+      htmlFor: fieldId,
+      className: dentro ? void 0 : "text-sm font-medium text-foreground",
+      children: [
+        label,
+        required && /* @__PURE__ */ jsx9("span", { className: cn("ml-0.5", TESTO.danger), "aria-hidden": true, children: "*" })
+      ]
+    }
+  );
+  return /* @__PURE__ */ jsxs7("div", { className: cn("flex flex-col gap-1.5", className), children: [
+    dentro ? /* @__PURE__ */ jsxs7(
+      "div",
       {
-        htmlFor: fieldId,
-        className: "text-sm font-medium text-foreground",
+        className: "vui-float",
+        style: child.props.icon ? { "--vui-float-left": "2.25rem" } : void 0,
         children: [
-          label,
-          required && /* @__PURE__ */ jsx8("span", { className: cn("ml-0.5", TESTO.danger), "aria-hidden": true, children: "*" })
+          control,
+          etichetta
         ]
       }
-    ),
-    control,
-    hint && !error && /* @__PURE__ */ jsx8("p", { id: hintId, className: "text-xs text-muted-foreground", children: hint }),
-    error && /* @__PURE__ */ jsx8("p", { id: errorId, role: "alert", className: cn("text-xs", TESTO.danger), children: error })
+    ) : /* @__PURE__ */ jsxs7(Fragment2, { children: [
+      etichetta,
+      control
+    ] }),
+    hint && !error && /* @__PURE__ */ jsx9("p", { id: hintId, className: "text-xs text-muted-foreground", children: hint }),
+    error && /* @__PURE__ */ jsx9("p", { id: errorId, role: "alert", className: cn("text-xs", TESTO.danger), children: error })
   ] });
 }
 
-// src/organisms/Alert.jsx
-import { AlertTriangle as AlertTriangle2, CheckCircle2 as CheckCircle22, Info as Info2, X as X2, XCircle as XCircle2 } from "lucide-react";
-import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
+// src/molecules/AlertStack.jsx
+import { useState as useState5 } from "react";
+import { AlertTriangle as AlertTriangle2, CheckCircle2 as CheckCircle22, Info as Info2, X as X2, XCircle as XCircle3 } from "lucide-react";
+import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
 var TONI2 = {
-  info: {
-    box: "border-info/30 bg-info/10 text-sky-900 dark:text-sky-100",
-    icon: "text-info",
-    Icona: Info2
-  },
+  info: { box: "border-border bg-muted", icon: "text-muted-foreground", Icona: Info2 },
   success: {
-    box: "border-success/30 bg-success/10 text-green-900 dark:text-green-100",
-    icon: "text-success",
+    box: "border-success/35 bg-success/10",
+    icon: "text-green-700 dark:text-success",
     Icona: CheckCircle22
   },
   warning: {
-    box: "border-warning/40 bg-warning/10 text-amber-900 dark:text-amber-100",
-    icon: "text-warning",
+    box: "border-warning/40 bg-warning/[0.12]",
+    icon: "text-amber-600 dark:text-warning",
     Icona: AlertTriangle2
   },
   danger: {
-    box: "border-destructive/30 bg-destructive/10 text-red-900 dark:text-red-100",
-    icon: "text-destructive",
-    Icona: XCircle2
+    box: "border-destructive/35 bg-destructive/[0.08]",
+    icon: "text-red-600 dark:text-red-400",
+    Icona: XCircle3
   }
 };
-function Alert({
-  tone = "info",
-  title,
-  children,
-  onClose,
-  className
-}) {
+function Avviso({ tone = "info", title, children, onClose, className }) {
   const t = TONI2[tone] ?? TONI2.info;
   const urgente = tone === "danger" || tone === "warning";
-  return /* @__PURE__ */ jsxs7(
+  return /* @__PURE__ */ jsxs8(
     "div",
     {
       role: urgente ? "alert" : "status",
+      "data-avviso": tone,
       className: cn(
-        "flex gap-3 rounded-lg border p-4 text-sm",
+        "flex animate-fade-in items-start gap-3 rounded-xl border p-4 text-sm text-foreground",
         t.box,
         className
       ),
       children: [
-        /* @__PURE__ */ jsx9(t.Icona, { className: cn("mt-0.5 h-5 w-5 shrink-0", t.icon), "aria-hidden": true }),
-        /* @__PURE__ */ jsxs7("div", { className: "min-w-0 flex-1", children: [
-          title && /* @__PURE__ */ jsx9("p", { className: "font-semibold", children: title }),
-          children && /* @__PURE__ */ jsx9("div", { className: cn(title && "mt-0.5"), children })
+        /* @__PURE__ */ jsx10(t.Icona, { className: cn("mt-0.5 h-5 w-5 shrink-0", t.icon), "aria-hidden": true }),
+        /* @__PURE__ */ jsxs8("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
+          title && /* @__PURE__ */ jsx10("p", { className: "font-semibold", children: title }),
+          children && // Under a title the body is secondary; alone it is the message.
+          /* @__PURE__ */ jsx10("div", { className: cn(title && "text-xs text-muted-foreground"), children })
         ] }),
-        onClose && /* @__PURE__ */ jsx9(
+        onClose && /* @__PURE__ */ jsx10(
           IconButton_default,
           {
             icon: X2,
-            label: "Chiudi",
+            label: typeof title === "string" ? `Chiudi: ${title}` : "Chiudi",
             size: "sm",
             onClick: onClose,
             className: "-my-1 -mr-1 shrink-0"
@@ -3509,11 +3906,17 @@ function Alert({
   );
 }
 
+// src/organisms/Alert.jsx
+import { jsx as jsx11 } from "react/jsx-runtime";
+function Alert(props) {
+  return /* @__PURE__ */ jsx11(Avviso, { ...props });
+}
+
 // src/organisms/Dialog.jsx
-import { useEffect as useEffect4, useId as useId3, useRef as useRef4 } from "react";
-import { createPortal } from "react-dom";
+import { useEffect as useEffect6, useId as useId4, useRef as useRef6 } from "react";
+import { createPortal as createPortal2 } from "react-dom";
 import { X as X3 } from "lucide-react";
-import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
+import { jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
 var SIZES = {
   sm: "max-w-sm",
   md: "max-w-md",
@@ -3541,12 +3944,12 @@ function Dialog({
   closeDisabled = false,
   className
 }) {
-  const titleId = useId3();
-  const descId = useId3();
-  const panelRef = useRef4(null);
-  const onCloseRef = useRef4(onClose);
+  const titleId = useId4();
+  const descId = useId4();
+  const panelRef = useRef6(null);
+  const onCloseRef = useRef6(onClose);
   onCloseRef.current = onClose;
-  useEffect4(() => {
+  useEffect6(() => {
     if (!open) return void 0;
     const opener = document.activeElement;
     const token = {};
@@ -3597,9 +4000,9 @@ function Dialog({
     };
   }, [open]);
   if (!open) return null;
-  return createPortal(
-    /* @__PURE__ */ jsxs8("div", { className: "fixed inset-0 z-50 overflow-y-auto", children: [
-      /* @__PURE__ */ jsx10(
+  return createPortal2(
+    /* @__PURE__ */ jsxs9("div", { className: "fixed inset-0 z-50 overflow-y-auto", children: [
+      /* @__PURE__ */ jsx12(
         "div",
         {
           "data-testid": "dialog-backdrop",
@@ -3607,7 +4010,7 @@ function Dialog({
           onClick: closeOnBackdrop ? () => onClose?.() : void 0
         }
       ),
-      /* @__PURE__ */ jsx10("div", { className: "flex min-h-full items-start justify-center p-3 sm:items-center sm:p-6", children: /* @__PURE__ */ jsxs8(
+      /* @__PURE__ */ jsx12("div", { className: "flex min-h-full items-start justify-center p-3 sm:items-center sm:p-6", children: /* @__PURE__ */ jsxs9(
         "div",
         {
           ref: panelRef,
@@ -3622,10 +4025,10 @@ function Dialog({
             className
           ),
           children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3 border-b border-border px-6 py-4", children: [
-              Icon && /* @__PURE__ */ jsx10("div", { className: "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15", children: /* @__PURE__ */ jsx10(Icon, { className: "h-5 w-5 text-primary", "aria-hidden": true }) }),
-              /* @__PURE__ */ jsxs8("div", { className: "min-w-0 flex-1", children: [
-                /* @__PURE__ */ jsx10(
+            /* @__PURE__ */ jsxs9("div", { className: "flex items-start gap-3 border-b border-border px-6 py-4", children: [
+              Icon && /* @__PURE__ */ jsx12("div", { className: "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15", children: /* @__PURE__ */ jsx12(Icon, { className: "h-5 w-5 text-primary", "aria-hidden": true }) }),
+              /* @__PURE__ */ jsxs9("div", { className: "min-w-0 flex-1", children: [
+                /* @__PURE__ */ jsx12(
                   "h2",
                   {
                     id: titleId,
@@ -3633,9 +4036,9 @@ function Dialog({
                     children: title
                   }
                 ),
-                description && /* @__PURE__ */ jsx10("p", { id: descId, className: "mt-0.5 text-sm text-muted-foreground", children: description })
+                description && /* @__PURE__ */ jsx12("p", { id: descId, className: "mt-0.5 text-sm text-muted-foreground", children: description })
               ] }),
-              /* @__PURE__ */ jsx10(
+              /* @__PURE__ */ jsx12(
                 IconButton_default,
                 {
                   icon: X3,
@@ -3648,8 +4051,8 @@ function Dialog({
                 }
               )
             ] }),
-            /* @__PURE__ */ jsx10("div", { "data-dialog-body": true, className: "flex-1 overflow-y-auto px-6 py-5", children }),
-            footer && /* @__PURE__ */ jsx10(
+            /* @__PURE__ */ jsx12("div", { "data-dialog-body": true, className: "flex-1 overflow-y-auto px-6 py-5", children }),
+            footer && /* @__PURE__ */ jsx12(
               "div",
               {
                 "data-dialog-footer": true,
@@ -3666,7 +4069,7 @@ function Dialog({
 }
 
 // src/segnalazioni/CampiAnonimi.jsx
-import { Fragment, jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
 var EMAIL_VALIDA = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function CampiAnonimi({
   email,
@@ -3677,15 +4080,15 @@ function CampiAnonimi({
   website,
   onWebsite
 }) {
-  return /* @__PURE__ */ jsxs9(Fragment, { children: [
-    /* @__PURE__ */ jsx11(
+  return /* @__PURE__ */ jsxs10(Fragment3, { children: [
+    /* @__PURE__ */ jsx13(
       Field,
       {
         label: "La tua email",
         required: true,
         hint: "ti rispondiamo qui",
         error: email && !emailOk ? "Inserisci un indirizzo email valido" : void 0,
-        children: /* @__PURE__ */ jsx11(
+        children: /* @__PURE__ */ jsx13(
           Input_default,
           {
             "data-autofocus": true,
@@ -3699,7 +4102,7 @@ function CampiAnonimi({
         )
       }
     ),
-    /* @__PURE__ */ jsx11(Field, { label: "Il tuo nome", hint: "facoltativo", children: /* @__PURE__ */ jsx11(
+    /* @__PURE__ */ jsx13(Field, { label: "Il tuo nome", hint: "facoltativo", children: /* @__PURE__ */ jsx13(
       Input_default,
       {
         autoComplete: "name",
@@ -3708,14 +4111,14 @@ function CampiAnonimi({
         onChange: (e) => onNome(e.target.value)
       }
     ) }),
-    /* @__PURE__ */ jsx11(
+    /* @__PURE__ */ jsx13(
       "div",
       {
         "aria-hidden": true,
         className: "absolute -left-[9999px] h-0 w-0 overflow-hidden",
-        children: /* @__PURE__ */ jsxs9("label", { children: [
+        children: /* @__PURE__ */ jsxs10("label", { children: [
           "Sito web",
-          /* @__PURE__ */ jsx11(
+          /* @__PURE__ */ jsx13(
             "input",
             {
               type: "text",
@@ -3758,7 +4161,7 @@ function nomeElemento(elemento) {
 }
 
 // src/segnalazioni/ModaleSegnalazione.jsx
-import { Fragment as Fragment2, jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
 var MIN_COMMENTO = 10;
 var MAX_COMMENTO = 5e3;
 function useAnteprima(blob) {
@@ -3766,7 +4169,7 @@ function useAnteprima(blob) {
     if (!blob || typeof URL?.createObjectURL !== "function") return null;
     return URL.createObjectURL(blob);
   }, [blob]);
-  useEffect5(
+  useEffect7(
     () => () => {
       if (url) URL.revokeObjectURL?.(url);
     },
@@ -3783,10 +4186,10 @@ function ModaleSegnalazione({
   pubblico = false
 }) {
   const { toast } = useToast();
-  const [natura, setNatura] = useState2("problema");
-  const [email, setEmail] = useState2("");
-  const [nomeUtente, setNomeUtente] = useState2("");
-  const [website, setWebsite] = useState2("");
+  const [natura, setNatura] = useState6("problema");
+  const [email, setEmail] = useState6("");
+  const [nomeUtente, setNomeUtente] = useState6("");
+  const [website, setWebsite] = useState6("");
   const emailOk = EMAIL_VALIDA.test(email.trim());
   const base = NATURE[natura];
   const testo = pubblico && natura === "problema" ? {
@@ -3794,12 +4197,12 @@ function ModaleSegnalazione({
     description: "Arriva a chi segue il portale, con uno screenshot della pagina se vuoi.",
     placeholder: "Es. non mi arriva il codice di accesso via email"
   } : base;
-  const [commento, setCommento] = useState2("");
-  const [screenshot, setScreenshot] = useState2(true);
-  const [video, setVideo] = useState2(false);
-  const [maschera2, setMaschera] = useState2(mascheraDefault);
-  const [esito, setEsito] = useState2({ stato: "pronto" });
-  const inCorso = useRef5(false);
+  const [commento, setCommento] = useState6("");
+  const [screenshot, setScreenshot] = useState6(true);
+  const [video, setVideo] = useState6(false);
+  const [maschera2, setMaschera] = useState6(mascheraDefault);
+  const [esito, setEsito] = useState6({ stato: "pronto" });
+  const inCorso = useRef7(false);
   const anteprima = useAnteprima(
     bozza.catture ? maschera2 ? bozza.catture.mascherato : bozza.catture.privato : null
   );
@@ -3829,7 +4232,7 @@ function ModaleSegnalazione({
     if (r2.esito === "inviata") {
       toast({
         title: `Segnalazione #${r2.ticket_id} inviata`,
-        description: r2.url ? /* @__PURE__ */ jsx12(
+        description: r2.url ? /* @__PURE__ */ jsx14(
           "a",
           {
             href: r2.url,
@@ -3848,9 +4251,9 @@ function ModaleSegnalazione({
     setEsito({ stato: r2.esito, messaggio: r2.messaggio });
   };
   const invio = esito.stato === "invio";
-  const footer = /* @__PURE__ */ jsxs10(Fragment2, { children: [
-    /* @__PURE__ */ jsx12(Button_default, { variant: "outline", onClick: onChiudi, disabled: invio, children: "Annulla" }),
-    esito.stato === "riprova" ? /* @__PURE__ */ jsx12(Button_default, { icon: RotateCw, onClick: invia, disabled: vuoto, children: "Riprova" }) : /* @__PURE__ */ jsx12(
+  const footer = /* @__PURE__ */ jsxs11(Fragment4, { children: [
+    /* @__PURE__ */ jsx14(Button_default, { variant: "outline", onClick: onChiudi, disabled: invio, children: "Annulla" }),
+    esito.stato === "riprova" ? /* @__PURE__ */ jsx14(Button_default, { icon: RotateCw, onClick: invia, disabled: vuoto, children: "Riprova" }) : /* @__PURE__ */ jsx14(
       Button_default,
       {
         icon: Send,
@@ -3861,7 +4264,7 @@ function ModaleSegnalazione({
       }
     )
   ] });
-  return /* @__PURE__ */ jsx12(
+  return /* @__PURE__ */ jsx14(
     Dialog,
     {
       open: true,
@@ -3873,8 +4276,8 @@ function ModaleSegnalazione({
       icon: testo.icon,
       size: "lg",
       footer,
-      children: /* @__PURE__ */ jsxs10("div", { className: "space-y-5", children: [
-        pubblico ? /* @__PURE__ */ jsx12(Fragment2, { children: /* @__PURE__ */ jsx12(
+      children: /* @__PURE__ */ jsxs11("div", { className: "space-y-5", children: [
+        pubblico ? /* @__PURE__ */ jsx14(Fragment4, { children: /* @__PURE__ */ jsx14(
           CampiAnonimi,
           {
             email,
@@ -3885,7 +4288,7 @@ function ModaleSegnalazione({
             website,
             onWebsite: setWebsite
           }
-        ) }) : /* @__PURE__ */ jsx12(
+        ) }) : /* @__PURE__ */ jsx14(
           SegmentedControl,
           {
             "aria-label": "Tipo di segnalazione",
@@ -3898,17 +4301,17 @@ function ModaleSegnalazione({
             ]
           }
         ),
-        !pubblico && /* @__PURE__ */ jsxs10("div", { className: "flex items-start gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2.5", children: [
-          /* @__PURE__ */ jsx12(
+        !pubblico && /* @__PURE__ */ jsxs11("div", { className: "flex items-start gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2.5", children: [
+          /* @__PURE__ */ jsx14(
             MousePointerClick,
             {
               className: "mt-0.5 h-4 w-4 shrink-0 text-primary",
               "aria-hidden": true
             }
           ),
-          /* @__PURE__ */ jsxs10("div", { className: "min-w-0 text-sm", children: [
-            /* @__PURE__ */ jsx12("p", { className: "text-xs font-medium uppercase tracking-wide text-muted-foreground", children: "Elemento" }),
-            /* @__PURE__ */ jsx12(
+          /* @__PURE__ */ jsxs11("div", { className: "min-w-0 text-sm", children: [
+            /* @__PURE__ */ jsx14("p", { className: "text-xs font-medium uppercase tracking-wide text-muted-foreground", children: "Elemento" }),
+            /* @__PURE__ */ jsx14(
               "p",
               {
                 className: cn(
@@ -3920,13 +4323,13 @@ function ModaleSegnalazione({
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsx12(
+        /* @__PURE__ */ jsx14(
           Field,
           {
             label: testo.label,
             required: true,
             hint: `${mancano > 0 ? `ancora ${mancano} ${mancano === 1 ? "carattere" : "caratteri"}` : `${commento.length}/${MAX_COMMENTO}`} \xB7 ${testo.hint}`,
-            children: /* @__PURE__ */ jsx12(
+            children: /* @__PURE__ */ jsx14(
               Textarea_default,
               {
                 "data-autofocus": pubblico ? void 0 : true,
@@ -3939,8 +4342,8 @@ function ModaleSegnalazione({
             )
           }
         ),
-        /* @__PURE__ */ jsxs10("div", { className: "space-y-2.5", children: [
-          /* @__PURE__ */ jsx12(
+        /* @__PURE__ */ jsxs11("div", { className: "space-y-2.5", children: [
+          /* @__PURE__ */ jsx14(
             Checkbox,
             {
               checked: screenshot,
@@ -3948,8 +4351,8 @@ function ModaleSegnalazione({
               label: "Allega lo screenshot della pagina"
             }
           ),
-          !pubblico && /* @__PURE__ */ jsxs10(Fragment2, { children: [
-            /* @__PURE__ */ jsx12(
+          !pubblico && /* @__PURE__ */ jsxs11(Fragment4, { children: [
+            /* @__PURE__ */ jsx14(
               Checkbox,
               {
                 checked: video,
@@ -3957,7 +4360,7 @@ function ModaleSegnalazione({
                 label: "Allega il video delle ultime azioni"
               }
             ),
-            /* @__PURE__ */ jsx12(
+            /* @__PURE__ */ jsx14(
               Checkbox,
               {
                 checked: maschera2,
@@ -3966,27 +4369,27 @@ function ModaleSegnalazione({
               }
             )
           ] }),
-          /* @__PURE__ */ jsx12("p", { className: "pl-6 text-xs text-muted-foreground", children: "Password e campi riservati sono sempre nascosti, anche con la casella spenta." })
+          /* @__PURE__ */ jsx14("p", { className: "pl-6 text-xs text-muted-foreground", children: "Password e campi riservati sono sempre nascosti, anche con la casella spenta." })
         ] }),
-        screenshot && /* @__PURE__ */ jsxs10("figure", { className: "overflow-hidden rounded-lg border border-border bg-muted/30", children: [
-          anteprima ? /* @__PURE__ */ jsx12(
+        screenshot && /* @__PURE__ */ jsxs11("figure", { className: "overflow-hidden rounded-lg border border-border bg-muted/30", children: [
+          anteprima ? /* @__PURE__ */ jsx14(
             "img",
             {
               src: anteprima,
               alt: "Anteprima dello screenshot",
               className: "max-h-56 w-full object-contain object-top"
             }
-          ) : /* @__PURE__ */ jsxs10("div", { className: "flex h-24 items-center justify-center gap-2 text-sm text-muted-foreground", children: [
-            /* @__PURE__ */ jsx12(ImageOff, { className: "h-4 w-4", "aria-hidden": true }),
+          ) : /* @__PURE__ */ jsxs11("div", { className: "flex h-24 items-center justify-center gap-2 text-sm text-muted-foreground", children: [
+            /* @__PURE__ */ jsx14(ImageOff, { className: "h-4 w-4", "aria-hidden": true }),
             bozza.catture ? "Anteprima non disponibile" : "Screenshot non disponibile"
           ] }),
-          /* @__PURE__ */ jsxs10("figcaption", { className: "border-t border-border px-3 py-1.5 text-xs text-muted-foreground", children: [
+          /* @__PURE__ */ jsxs11("figcaption", { className: "border-t border-border px-3 py-1.5 text-xs text-muted-foreground", children: [
             "Screenshot",
             " ",
             maschera2 ? "con i dati mascherati" : "con i dati visibili"
           ] })
         ] }),
-        (esito.stato === "riprova" || esito.stato === "non_disponibile" || esito.stato === "errore") && /* @__PURE__ */ jsx12(
+        (esito.stato === "riprova" || esito.stato === "non_disponibile" || esito.stato === "errore") && /* @__PURE__ */ jsx14(
           Alert,
           {
             tone: esito.stato === "non_disponibile" ? "warning" : "danger",
@@ -3999,14 +4402,14 @@ function ModaleSegnalazione({
 }
 
 // src/segnalazioni/SelettoreElemento.jsx
-import { useEffect as useEffect6, useState as useState3 } from "react";
-import { createPortal as createPortal2 } from "react-dom";
+import { useEffect as useEffect8, useState as useState7 } from "react";
+import { createPortal as createPortal3 } from "react-dom";
 import { Crosshair } from "lucide-react";
 
 // src/atoms/Kbd.jsx
-import { jsx as jsx13 } from "react/jsx-runtime";
+import { jsx as jsx15 } from "react/jsx-runtime";
 function Kbd({ children, className }) {
-  return /* @__PURE__ */ jsx13(
+  return /* @__PURE__ */ jsx15(
     "kbd",
     {
       className: cn(
@@ -4041,7 +4444,7 @@ function leggiSegnala(valore) {
 }
 
 // src/segnalazioni/SelettoreElemento.jsx
-import { jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx16, jsxs as jsxs12 } from "react/jsx-runtime";
 var MAX_TESTO = 200;
 var MAX_LIVELLI = 8;
 var CLASSE_SEMPLICE = /^[a-zA-Z][\w-]*$/;
@@ -4100,8 +4503,8 @@ function descriviElemento(el) {
 var bersaglioDi = (el) => el.closest("[data-segnala]") || el;
 var elementoDi = (nodo) => nodo?.nodeType === 1 ? nodo : nodo?.parentElement ?? null;
 function SelettoreElemento({ onScegli, onAnnulla }) {
-  const [riquadro, setRiquadro] = useState3(null);
-  useEffect6(() => {
+  const [riquadro, setRiquadro] = useState7(null);
+  useEffect8(() => {
     const radice = document.documentElement;
     const cursore = radice.style.cursor;
     radice.style.cursor = "crosshair";
@@ -4155,9 +4558,9 @@ function SelettoreElemento({ onScegli, onAnnulla }) {
       radice.style.cursor = cursore;
     };
   }, [onScegli, onAnnulla]);
-  return createPortal2(
-    /* @__PURE__ */ jsxs11("div", { "data-segnala-ignora": true, children: [
-      riquadro && /* @__PURE__ */ jsx14(
+  return createPortal3(
+    /* @__PURE__ */ jsxs12("div", { "data-segnala-ignora": true, children: [
+      riquadro && /* @__PURE__ */ jsx16(
         "div",
         {
           "aria-hidden": true,
@@ -4170,24 +4573,24 @@ function SelettoreElemento({ onScegli, onAnnulla }) {
           }
         }
       ),
-      /* @__PURE__ */ jsxs11(
+      /* @__PURE__ */ jsxs12(
         "div",
         {
           role: "toolbar",
           "aria-label": "Scegli l'elemento da segnalare",
           className: "fixed bottom-6 left-1/2 z-[71] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-sm text-card-foreground shadow-2xl ring-1 ring-black/5 animate-fade-in dark:ring-white/10",
           children: [
-            /* @__PURE__ */ jsxs11("span", { className: "flex items-center gap-2 font-medium", children: [
-              /* @__PURE__ */ jsx14(Crosshair, { className: "h-4 w-4 text-primary", "aria-hidden": true }),
+            /* @__PURE__ */ jsxs12("span", { className: "flex items-center gap-2 font-medium", children: [
+              /* @__PURE__ */ jsx16(Crosshair, { className: "h-4 w-4 text-primary", "aria-hidden": true }),
               "Clicca l'elemento che non va"
             ] }),
-            /* @__PURE__ */ jsxs11("span", { className: "hidden items-center gap-1 text-xs text-muted-foreground sm:flex", children: [
-              /* @__PURE__ */ jsx14(Kbd, { children: "Esc" }),
+            /* @__PURE__ */ jsxs12("span", { className: "hidden items-center gap-1 text-xs text-muted-foreground sm:flex", children: [
+              /* @__PURE__ */ jsx16(Kbd, { children: "Esc" }),
               " per annullare"
             ] }),
-            /* @__PURE__ */ jsxs11("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsx14(Button_default, { variant: "secondary", size: "sm", onClick: () => onScegli(null), children: "Segnala senza elemento" }),
-              /* @__PURE__ */ jsx14(Button_default, { variant: "ghost", size: "sm", onClick: onAnnulla, children: "Annulla" })
+            /* @__PURE__ */ jsxs12("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx16(Button_default, { variant: "secondary", size: "sm", onClick: () => onScegli(null), children: "Segnala senza elemento" }),
+              /* @__PURE__ */ jsx16(Button_default, { variant: "ghost", size: "sm", onClick: onAnnulla, children: "Annulla" })
             ] })
           ]
         }
@@ -4198,7 +4601,7 @@ function SelettoreElemento({ onScegli, onAnnulla }) {
 }
 
 // src/segnalazioni/useRegistroAzioni.js
-import { useEffect as useEffect7, useRef as useRef6 } from "react";
+import { useEffect as useEffect9, useRef as useRef8 } from "react";
 var MAX_AZIONI = 200;
 var MAX_MESSAGGIO = 500;
 var MAX_ETICHETTA = 80;
@@ -4413,9 +4816,9 @@ function creaRegistroAzioni(win, { max = MAX_AZIONI, ignoraUrl = [] } = {}) {
   };
 }
 function useRegistroAzioni(attivo, { ignoraUrl = [] } = {}) {
-  const registro = useRef6(null);
+  const registro = useRef8(null);
   const chiaveIgnora = ignoraUrl.join("|");
-  useEffect7(() => {
+  useEffect9(() => {
     if (!attivo || typeof window === "undefined") return void 0;
     const r2 = creaRegistroAzioni(window, {
       ignoraUrl: chiaveIgnora.split("|")
@@ -4426,12 +4829,12 @@ function useRegistroAzioni(attivo, { ignoraUrl = [] } = {}) {
       registro.current = null;
     };
   }, [attivo, chiaveIgnora]);
-  const api = useRef6({ azioni: () => registro.current?.azioni() ?? [] });
+  const api = useRef8({ azioni: () => registro.current?.azioni() ?? [] });
   return api.current;
 }
 
 // src/segnalazioni/SegnalazioniProvider.jsx
-import { jsx as jsx15, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx17, jsxs as jsxs13 } from "react/jsx-runtime";
 var fetchPredefinito = (...args) => globalThis.fetch(...args);
 function SegnalazioniProvider({
   endpoint = "/api/segnalazioni",
@@ -4443,21 +4846,21 @@ function SegnalazioniProvider({
   fetchImpl = fetchPredefinito,
   children
 }) {
-  const [config, setConfig] = useState4(null);
-  const [stato, setStato] = useState4("inattivo");
-  const [bozza, setBozza] = useState4(null);
-  const baseRef = useRef7(fetchImpl);
+  const [config, setConfig] = useState8(null);
+  const [stato, setStato] = useState8("inattivo");
+  const [bozza, setBozza] = useState8(null);
+  const baseRef = useRef9(fetchImpl);
   baseRef.current = fetchImpl;
-  const tokenRef = useRef7(getToken);
+  const tokenRef = useRef9(getToken);
   tokenRef.current = getToken;
-  const fetchRef = useRef7((url, opzioni = {}) => {
+  const fetchRef = useRef9((url, opzioni = {}) => {
     const token = pubblico ? null : tokenRef.current?.();
     if (!token) return baseRef.current(url, opzioni);
     const headers = new Headers(opzioni.headers);
     headers.set("Authorization", `Bearer ${token}`);
     return baseRef.current(url, { ...opzioni, headers });
   });
-  useEffect8(() => {
+  useEffect10(() => {
     let annullato = false;
     (async () => {
       try {
@@ -4488,8 +4891,8 @@ function SegnalazioniProvider({
     ignoraUrl: [endpoint, configEndpoint]
   });
   const registrazione = useRegistrazione(abilitato && !pubblico, durata);
-  const annulla = useCallback2(() => setStato("inattivo"), []);
-  const scegli = useCallback2(
+  const annulla = useCallback4(() => setStato("inattivo"), []);
+  const scegli = useCallback4(
     async (elemento) => {
       setStato("cattura");
       const azioni = registro.azioni();
@@ -4512,12 +4915,12 @@ function SegnalazioniProvider({
     },
     [registro, registrazione]
   );
-  const apri = useCallback2(() => {
+  const apri = useCallback4(() => {
     if (!abilitato) return;
     if (pubblico) scegli(null);
     else setStato((s) => s === "inattivo" ? "mirino" : s);
   }, [abilitato, pubblico, scegli]);
-  const chiudi = useCallback2(() => {
+  const chiudi = useCallback4(() => {
     setBozza(null);
     setStato("inattivo");
   }, []);
@@ -4525,11 +4928,11 @@ function SegnalazioniProvider({
     () => ({ abilitato, apri, stato }),
     [abilitato, apri, stato]
   );
-  return /* @__PURE__ */ jsxs12(SegnalazioniContext.Provider, { value: valore, children: [
+  return /* @__PURE__ */ jsxs13(SegnalazioniContext.Provider, { value: valore, children: [
     children,
-    abilitato && /* @__PURE__ */ jsxs12(ToastProvider, { children: [
-      stato === "mirino" && /* @__PURE__ */ jsx15(SelettoreElemento, { onScegli: scegli, onAnnulla: annulla }),
-      stato === "cattura" && /* @__PURE__ */ jsx15(
+    abilitato && /* @__PURE__ */ jsxs13(ToastProvider, { children: [
+      stato === "mirino" && /* @__PURE__ */ jsx17(SelettoreElemento, { onScegli: scegli, onAnnulla: annulla }),
+      stato === "cattura" && /* @__PURE__ */ jsx17(
         "div",
         {
           "data-segnala-ignora": true,
@@ -4538,7 +4941,7 @@ function SegnalazioniProvider({
           children: "Preparo lo screenshot\u2026"
         }
       ),
-      stato === "modale" && bozza && /* @__PURE__ */ jsx15(
+      stato === "modale" && bozza && /* @__PURE__ */ jsx17(
         ModaleSegnalazione,
         {
           bozza,
@@ -4555,7 +4958,7 @@ function SegnalazioniProvider({
 
 // src/segnalazioni/PulsanteSegnala.jsx
 import { Bug as Bug3 } from "lucide-react";
-import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
+import { jsx as jsx18, jsxs as jsxs14 } from "react/jsx-runtime";
 var ETICHETTA = "Segnala un problema";
 function PulsanteSegnala({
   compatto = false,
@@ -4566,7 +4969,7 @@ function PulsanteSegnala({
   if (!abilitato) return null;
   const occupato = stato !== "inattivo";
   if (compatto)
-    return /* @__PURE__ */ jsx16("span", { "data-segnala-ignora": true, className: "inline-flex", children: /* @__PURE__ */ jsx16(
+    return /* @__PURE__ */ jsx18("span", { "data-segnala-ignora": true, className: "inline-flex", children: /* @__PURE__ */ jsx18(
       IconButton_default,
       {
         icon: Bug3,
@@ -4579,7 +4982,7 @@ function PulsanteSegnala({
       }
     ) });
   if (riga)
-    return /* @__PURE__ */ jsxs13(
+    return /* @__PURE__ */ jsxs14(
       "button",
       {
         type: "button",
@@ -4591,12 +4994,12 @@ function PulsanteSegnala({
           className
         ),
         children: [
-          /* @__PURE__ */ jsx16(Bug3, { className: "h-3.5 w-3.5", "aria-hidden": true }),
+          /* @__PURE__ */ jsx18(Bug3, { className: "h-3.5 w-3.5", "aria-hidden": true }),
           ETICHETTA
         ]
       }
     );
-  return /* @__PURE__ */ jsx16("span", { "data-segnala-ignora": true, className: "inline-flex", children: /* @__PURE__ */ jsx16(
+  return /* @__PURE__ */ jsx18("span", { "data-segnala-ignora": true, className: "inline-flex", children: /* @__PURE__ */ jsx18(
     Button_default,
     {
       variant: "ghost",
@@ -4610,7 +5013,7 @@ function PulsanteSegnala({
   ) });
 }
 function azioniSegnalazioni({ compressa }) {
-  return compressa ? /* @__PURE__ */ jsx16(PulsanteSegnala, { compatto: true }) : /* @__PURE__ */ jsx16(PulsanteSegnala, { riga: true });
+  return compressa ? /* @__PURE__ */ jsx18(PulsanteSegnala, { compatto: true }) : /* @__PURE__ */ jsx18(PulsanteSegnala, { riga: true });
 }
 export {
   PRIVATO,

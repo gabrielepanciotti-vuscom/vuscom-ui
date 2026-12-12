@@ -152,3 +152,59 @@ body {
   background: hsl(var(--border));
   border-radius: 9999px;
 }
+
+/* Floating label (Field): rests where the text goes, rises on focus, value or autofill.
+   Plain CSS so it does not depend on the consumer's Tailwind version. */
+.vui-float {
+  position: relative;
+}
+.vui-float > label {
+  position: absolute;
+  left: var(--vui-float-left, 0.75rem);
+  top: 1.75rem;
+  transform: translateY(-50%);
+  max-width: calc(100% - 2.75rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+  transition: all 0.15s ease;
+}
+.vui-float :is(input, textarea, [role="combobox"]) {
+  padding-top: 1.5rem;
+  padding-bottom: 0.5rem;
+}
+.vui-float :is(input, [role="combobox"]) {
+  min-height: 3.5rem;
+}
+.vui-float :is(input, textarea)::placeholder {
+  color: transparent;
+}
+.vui-float :is(input, textarea):focus::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.vui-float [role="combobox"][data-placeholder]:not(:focus) > span {
+  color: transparent;
+}
+.vui-float:focus-within > label,
+.vui-float:has(:is(input, textarea):not(:placeholder-shown)) > label,
+.vui-float:has([role="combobox"]:not([data-placeholder])) > label,
+.vui-float:has(:autofill) > label {
+  top: 0.5rem;
+  transform: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+.vui-float:focus-within > label {
+  color: hsl(var(--foreground));
+}
+.vui-float:has([aria-invalid="true"]) > label {
+  color: hsl(var(--destructive));
+}
+.dark .vui-float:has([aria-invalid="true"]) > label {
+  color: hsl(0 91% 71%);
+}

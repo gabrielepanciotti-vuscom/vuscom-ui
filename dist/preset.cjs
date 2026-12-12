@@ -46,11 +46,13 @@ module.exports = {
         "fade-in": { from: { opacity: "0", transform: "translateY(4px)" }, to: { opacity: "1", transform: "translateY(0)" } },
         "slide-in": { from: { opacity: "0", transform: "translateX(16px)" }, to: { opacity: "1", transform: "translateX(0)" } },
         shimmer: { "100%": { transform: "translateX(100%)" } },
+        indet: { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(300%)" } },
       },
       animation: {
         "fade-in": "fade-in 180ms ease-out",
         "slide-in": "slide-in 200ms ease-out",
         shimmer: "shimmer 1.5s infinite",
+        indet: "indet 1.2s ease-in-out infinite",
       },
     },
   },

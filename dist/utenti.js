@@ -4459,6 +4459,7 @@ function Select({
         "aria-controls": open ? `${uid}-list` : void 0,
         "aria-activedescendant": open && active >= 0 ? optId(active) : void 0,
         "aria-invalid": invalid ? "true" : void 0,
+        "data-placeholder": selected ? void 0 : "",
         onClick: (e) => {
           onClickProp?.(e);
           if (!e.defaultPrevented) open ? setOpen(false) : apri();
