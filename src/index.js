@@ -96,6 +96,7 @@ export {
 export { default as PageHeader } from "./templates/PageHeader.jsx";
 export { default as Section } from "./templates/Section.jsx";
 export { default as LoginPage } from "./templates/LoginPage.jsx";
+export { default as LoginCornice } from "./templates/LoginCornice.jsx";
 export { default as ReimpostaPassword } from "./accesso/RecuperoPassword.jsx";
 export { default as RegistrazionePage } from "./accesso/Registrazione.jsx";
 export { default as AccessoMicrosoft } from "./accesso/AccessoMicrosoft.jsx";
