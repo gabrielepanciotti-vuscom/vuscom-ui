@@ -38,3 +38,17 @@ test("leggiPortale gives an unregistered code its automatic colour", () => {
   expect(leggiPortale("vicky")).toEqual({ chiave: "vicky", colore: coloreAutomatico("vicky") });
   expect(leggiPortale("offerte")).toEqual({ chiave: "offerte" });
 });
+
+test("the automatic colour is never violet", () => {
+  const tinta = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    if (!d) return 0;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const codici = ["vicky", "netabot", "backoffice", "segnalatori", "areaclienti", "credito", "vendite",
+    ...Array.from({ length: 300 }, (_, i) => `portale${i}`)];
+  const viola = codici.filter((c) => { const h = tinta(coloreAutomatico(c)); return h >= 250 && h <= 320; });
+  expect(viola).toEqual([]);
+});
