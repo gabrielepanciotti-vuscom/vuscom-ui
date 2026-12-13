@@ -120,3 +120,9 @@ test("tester: 7+ colonne senza TopScrollX avvisa, 6 o con TopScrollX no", () => 
   expect(tester(tabella(6))).toEqual([]);
   expect(tester(tabella(9, 'import { TopScrollX } from "@vuscom/ui";\n'))).toEqual([]);
 });
+
+// Un'intestazione sr-only dentro la tabella è posizionata in assoluto: senza `relative` allarga <main> e aggiunge una barra alla pagina.
+test("il corpo che scorre contiene ciò che è posizionato al suo interno", () => {
+  const { container } = render(<TopScrollX><table><tbody><tr><td>a</td></tr></tbody></table></TopScrollX>);
+  expect(container.querySelector("table").parentElement.className).toMatch(/\brelative\b/);
+});
