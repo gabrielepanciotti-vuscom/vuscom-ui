@@ -62,6 +62,9 @@ function hash(testo) {
   return h;
 }
 
+// Hues never used: no violet anywhere (Gabriele 11/12/2026)
+export const VIOLA = [245, 325]; // a margin over the 250-320 violet band: rounding to #rrggbb moves the hue a little
+
 // Fixed saturation/lightness: dark enough for the white V to stay readable.
 const TONI = [
   [0.62, 0.32],
@@ -82,7 +85,9 @@ export function coloreAutomatico(codice) {
   const partenza = hash(codice) % 360;
   for (const [s, l] of TONI)
     for (let i = 0; i < 360; i++) {
-      const colore = hslHex((partenza + i * 137.508) % 360, s, l);
+      const tinta = (partenza + i * 137.508) % 360;
+      if (tinta >= VIOLA[0] && tinta <= VIOLA[1]) continue;
+      const colore = hslHex(tinta, s, l);
       if (occupati.every((o) => distanzaRgb(colore, o) >= DISTANZA_MINIMA_COLORI)) return colore;
     }
   return null; // unreachable with today's registry; the neutral V is the safe fallback
