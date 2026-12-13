@@ -71,3 +71,10 @@ test("login applies the saved dark theme by itself", () => {
   render(<LoginPage title="X" onSubmit={vi.fn()} />);
   expect(document.documentElement).toHaveClass("dark");
 });
+
+test("the password label sits inside its field, like every other field (rule 1, v1.43)", () => {
+  render(<LoginPage onLogin={() => {}} />);
+  const campo = screen.getByLabelText("Password");
+  expect(campo.closest(".vui-float")).not.toBeNull();
+  expect(screen.getByLabelText("Username o email").closest(".vui-float")).not.toBeNull();
+});
