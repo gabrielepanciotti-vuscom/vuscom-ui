@@ -291,6 +291,11 @@ Una struttura di pagina diversa si dichiara, non si deduce: in `package.json` de
 `"vuscomUi": { "struttura": "propria" }`. Oggi vale solo per il Portale Segnalazioni, e
 salta la sola regola `app-shell`: lo stile resta lo stesso.
 
+## Testo e formattazione (regola di Gabriele, 14/12/2026)
+
+Categoria, stato, tipo, responsabile, priorità e data sono un `Badge` col colore semantico, mai una frase;
+niente paragrafi oltre ~3 righe né elenchi lunghi di righe uguali; il resto va in `Dettagli` (chiuso, si apre al clic).
+
 ## Regole del pacchetto
 
 - Solo presentazione: niente chiamate API, niente stato di dominio, niente segreti.
