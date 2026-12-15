@@ -2699,7 +2699,7 @@ function TopScrollX({
         role: overflow ? "region" : void 0,
         "aria-label": overflow ? ariaLabel : void 0,
         className: cn(
-          "overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           className
         ),
         children

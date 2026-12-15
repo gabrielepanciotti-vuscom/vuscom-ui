@@ -5394,6 +5394,18 @@ function Tabs({
     setPannelloPresente(Boolean(doc?.getElementById(idAttivo)));
   });
   const collega = controllaPannello ?? pannelloPresente;
+  const [altroADestra, setAltroADestra] = useState13(false);
+  const misura = () => {
+    const el = listRef.current;
+    if (el) setAltroADestra(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  };
+  useLayoutEffect2(() => {
+    misura();
+    if (typeof ResizeObserver === "undefined" || !listRef.current) return void 0;
+    const ro = new ResizeObserver(misura);
+    ro.observe(listRef.current);
+    return () => ro.disconnect();
+  }, [items.length]);
   const vai = (i) => {
     const n = (i + items.length) % items.length;
     onChange?.(items[n].id);
@@ -5405,8 +5417,11 @@ function Tabs({
       ref: listRef,
       role: "tablist",
       "aria-label": ariaLabel,
+      onScroll: misura,
+      "data-altro-a-destra": altroADestra || void 0,
       className: cn(
         "flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        altroADestra && "[mask-image:linear-gradient(to_right,black_80%,transparent)]",
         className
       ),
       children: items.map((t, i) => {
@@ -5745,7 +5760,7 @@ function TopScrollX({
         role: overflow ? "region" : void 0,
         "aria-label": overflow ? ariaLabel : void 0,
         className: cn(
-          "overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           className
         ),
         children
