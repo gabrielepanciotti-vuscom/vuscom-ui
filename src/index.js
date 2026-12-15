@@ -27,6 +27,7 @@ export { default as Tabs, useTabIds, tabPanelId } from "./molecules/Tabs.jsx";
 export { default as SegmentedControl } from "./molecules/SegmentedControl.jsx";
 export { default as Tooltip } from "./molecules/Tooltip.jsx";
 export { default as InfoTip } from "./molecules/InfoTip.jsx";
+export { default as Dettagli } from "./molecules/Dettagli.jsx";
 export {
   Card,
   CardHeader,

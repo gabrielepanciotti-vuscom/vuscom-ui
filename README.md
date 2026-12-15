@@ -295,7 +295,7 @@ salta la sola regola `app-shell`: lo stile resta lo stesso.
 
 Vale per tutto il design system (`usability-check` p. 18): categoria, stato, tipo, responsabile, priorità e
 data sono un `Badge` col colore semantico, mai una frase; niente paragrafi oltre ~3 righe né elenchi lunghi di
-righe tutte uguali: si raggruppa per categoria, voci corte con etichetta, il resto in «Dettagli» chiuso.
+righe tutte uguali: si raggruppa per categoria, voci corte con etichetta, il resto in `Dettagli` (chiuso, si apre al clic).
 
 ## Regole del pacchetto
 
