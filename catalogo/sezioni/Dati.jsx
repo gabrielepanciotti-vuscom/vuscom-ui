@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Inbox, Users, Euro, Activity } from "lucide-react";
+import { Inbox, Users, Euro, Activity, ArrowRight } from "lucide-react";
 import {
   Badge,
   Button,
@@ -10,7 +10,10 @@ import {
   CardTitle,
   DataOra,
   DataTable,
+  DenseRow,
+  IconButton,
   InlineEditRow,
+  StatusDot,
   TopScrollX,
   EmptyState,
   KpiCard,
@@ -28,6 +31,11 @@ const RIGHE = [
   { id: 3, nome: "Gamma", stato: "Attivo", lead: 87 },
   { id: 4, nome: "Delta", stato: "Errore", lead: 0 },
   { id: 5, nome: "Epsilon", stato: "Attivo", lead: 5120 },
+];
+const SESSIONI = [
+  { nome: "Madre Life", stato: "Attiva", tono: "success", quando: "2 min" },
+  { nome: "Fatture luce, controllo di dicembre", stato: "In attesa", tono: "warning", quando: "18 min" },
+  { nome: "Portale Progetti", stato: "Ferma", tono: "danger", quando: "ieri" },
 ];
 const TONO = { Attivo: "success", "In pausa": "warning", Errore: "danger" };
 const COLONNE = [
@@ -229,6 +237,44 @@ export default function Dati() {
           <Card id="risultati-demo" className="min-w-0 flex-1">
             <CardHeader title="Risultati" />
             <CardContent>Contenuto accanto al pannello.</CardContent>
+          </Card>
+        </div>
+      </Section>
+      <Section id="denso" title="Pannello fisso, striscia a icone, righe dense">
+        <div className="flex flex-col gap-4 lg:flex-row">
+          <SidePanel
+            id="sessioni-demo"
+            title="Sessioni"
+            className="lg:w-72"
+            sticky
+            rail={SESSIONI.map((s) => (
+              <IconButton key={s.nome} size="sm" label={s.nome} icon={Activity} />
+            ))}
+          >
+            {SESSIONI.map((s, i) => (
+              <DenseRow
+                key={s.nome}
+                selected={i === 0}
+                onOpen={() => {}}
+                status={<StatusDot tone={s.tono} label={s.stato} />}
+                label={s.nome}
+                meta={s.quando}
+                actions={<IconButton size="xs" label={`Apri ${s.nome}`} icon={ArrowRight} />}
+              />
+            ))}
+          </SidePanel>
+          <Card id="coda-demo" className="min-w-0 flex-1">
+            <CardHeader title="Coda" />
+            <CardContent>
+              {SESSIONI.map((s) => (
+                <DenseRow
+                  key={s.nome}
+                  label={s.nome}
+                  meta={<Badge size="sm" tone={s.tono}>{s.stato}</Badge>}
+                  actions={<Button size="xs" variant="outline">Apri</Button>}
+                />
+              ))}
+            </CardContent>
           </Card>
         </div>
       </Section>

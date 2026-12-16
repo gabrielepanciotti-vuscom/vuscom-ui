@@ -139,12 +139,16 @@ export const Card = forwardRef(function Card(
   );
 });
 
-/** `riassunto` = [{ label, attenzione? }]: chips shown only while folded, in place of `actions`. */
+/**
+ * `riassunto` = [{ label, attenzione? }]: chips shown only while folded, in place of `actions`.
+ * `rail`: shown under the toggle of a horizontal strip, in place of the sideways title.
+ */
 export function CardHeader({
   title,
   description,
   actions,
   riassunto,
+  rail,
   className,
   children,
 }) {
@@ -166,7 +170,7 @@ export function CardHeader({
         className={cn(
           "min-w-0 space-y-1",
           c && "flex-1",
-          striscia && "[writing-mode:vertical-rl]",
+          striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]"),
         )}
       >
         {title && <CardTitle>{title}</CardTitle>}
@@ -194,6 +198,12 @@ export function CardHeader({
               idTitolo={c.idTitolo}
             />
           )}
+        </div>
+      )}
+      {/* Last in the tree, so Tab reaches it after the toggle; the strip is column-reverse. */}
+      {striscia && rail && (
+        <div data-side-rail="" className="order-first flex flex-col items-center gap-1">
+          {rail}
         </div>
       )}
     </div>
