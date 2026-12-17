@@ -46,6 +46,8 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 | `Button` | `variant` (`primary` `secondary` `outline` `ghost` `destructive` `link`), `size` (`sm` `md` `lg`), `loading`, `icon`, `iconRight`, `fullWidth`; `onAction` (operazione: se torna una promise il pulsante mostra attesa, poi esito o errore dentro di sé e torna com'era, senza toast), `actionLabels` (`{pending,success,error}`, default «Fatto»/«Riprova»), `resetAfter` (ms), `onActionError(err)`, `progress` (numero 0–100 o `true` = indeterminato: linea sul bordo basso per le operazioni lunghe). Hook `useAsyncAction({action,resetAfter,onError})` per lo stesso ciclo fuori dal pulsante |
 | `IconButton` | `icon`, `label` (obbligatoria, aria), `variant`, `size` |
 | `Input` / `Textarea` | `invalid`, `icon` (solo Input), `rows` (solo Textarea) + props native |
+| `SessionComposer` | Per scrivere a una sessione usa `value`, `onChange(testo)`, `onSend()` (restituisci la promessa per bloccare i doppi invii), `onError`, `disabled`, `loading`, `sendLabel`, `label`, `placeholder`, `rows`. Invio va a capo. Ctrl+Invio o Cmd+Invio su Mac attiva il pulsante. |
+| `useSessionSendShortcut()` | Per moduli personalizzati collega `onKeyDown` al solo campo del messaggio e `buttonRef` al pulsante della sessione con `type="button"`. Mostra `hint` sul pulsante. Mantieni i blocchi di invio sul pulsante. Mai collegare la scorciatoia al pulsante che spedisce una email. |
 | `Badge` | `tone` (`neutral` `primary` `success` `warning` `danger` `info`), `dot` |
 | `StatusDot` | `tone`, `label`, `pulse` |
 | `Spinner` | `size` (`sm` `md` `lg`), `label` |
