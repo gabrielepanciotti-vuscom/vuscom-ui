@@ -4,6 +4,7 @@ import Kbd from "../atoms/Kbd.jsx";
 import Textarea from "../atoms/Textarea.jsx";
 import { cn } from "../lib/cn.js";
 import Field from "./Field.jsx";
+import useAsyncAction from "../lib/useAsyncAction.js";
 
 export function useSessionSendShortcut() {
   const buttonRef = useRef(null);
@@ -46,9 +47,10 @@ export default function SessionComposer({
   className,
 }) {
   const { buttonRef, onKeyDown, hint } = useSessionSendShortcut();
+  const { run, pending } = useAsyncAction({ action: onSend, onError });
   return (
     <div className={cn("grid min-w-0 gap-2", className)}>
-      <Field label={label} labelPosition="above">
+      <Field label={label}>
         <Textarea
           value={value}
           onChange={(event) => onChange(event.target.value)}
@@ -63,9 +65,8 @@ export default function SessionComposer({
         ref={buttonRef}
         className="justify-self-end"
         disabled={disabled || !value.trim()}
-        loading={loading}
-        onAction={onSend}
-        onActionError={onError}
+        loading={loading || pending}
+        onClick={run}
         aria-keyshortcuts="Control+Enter Meta+Enter"
       >
         {sendLabel}

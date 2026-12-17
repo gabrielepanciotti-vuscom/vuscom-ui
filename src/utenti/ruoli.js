@@ -1,17 +1,15 @@
 // Role ladder shared with vuscom_auth.ruoli: unknown roles rank 0.
-export const RUOLI = ["viewer", "operator", "manager", "admin", "superadmin", "supplier"];
+export const RUOLI = ["viewer", "operator", "manager", "billing", "admin", "superadmin"];
 
-export const LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5, supplier: 1 };
+export const LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5, billing: 1 };
 
 // The org chart (general role, role per area) holds only the internal ladder.
 export const SCALA_INTERNA = ["viewer", "operator", "manager", "admin", "superadmin"];
 
 // Lateral roles sit beside the ladder (level 1 for comparisons), neither above nor below manager.
-// Unranked external roles (Bi external scale, vuscom-auth 2.9.0): level 1 for user management
-// only, never on the internal ladder. billing is an area, not a role (owner decision 2026-12-02).
-const RUOLI_LATERALI = ["supplier"];
+const RUOLI_LATERALI = ["billing"];
 
-export const ETICHETTE_RUOLO = { supplier: "Fornitore" };
+export const ETICHETTE_RUOLO = { billing: "Fatturazione" };
 
 export function eLaterale(ruolo) {
   return RUOLI_LATERALI.includes(ruolo);

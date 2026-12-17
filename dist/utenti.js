@@ -10,11 +10,11 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 // src/utenti/ruoli.js
-var RUOLI = ["viewer", "operator", "manager", "admin", "superadmin", "supplier"];
-var LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5, supplier: 1 };
+var RUOLI = ["viewer", "operator", "manager", "billing", "admin", "superadmin"];
+var LIVELLO = { viewer: 1, operator: 2, manager: 3, admin: 4, superadmin: 5, billing: 1 };
 var SCALA_INTERNA = ["viewer", "operator", "manager", "admin", "superadmin"];
-var RUOLI_LATERALI = ["supplier"];
-var ETICHETTE_RUOLO = { supplier: "Fornitore" };
+var RUOLI_LATERALI = ["billing"];
+var ETICHETTE_RUOLO = { billing: "Fatturazione" };
 function eLaterale(ruolo) {
   return RUOLI_LATERALI.includes(ruolo);
 }
@@ -42,10 +42,11 @@ function etichettaPortale(portale) {
 // src/utenti/BadgePortale.jsx
 import { jsx, jsxs } from "react/jsx-runtime";
 var RUOLO_COLORE = {
-  superadmin: "bg-slate-800 text-white ring-slate-800 dark:bg-white dark:text-slate-900 dark:ring-white",
+  superadmin: "bg-purple-50 text-purple-700 ring-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:ring-purple-500/30",
   admin: "bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30",
   manager: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30",
   operator: "bg-cyan-50 text-cyan-700 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-300 dark:ring-cyan-500/30",
+  billing: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30",
   viewer: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10"
 };
 var pillola = "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset";
@@ -77,7 +78,7 @@ function AltriPortali({ portali }) {
         type: "button",
         "aria-expanded": aperto,
         onClick: () => setAperto((a) => !a),
-        className: "inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/10",
+        className: "inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-200/70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/10",
         children: [
           /* @__PURE__ */ jsx(Freccia, { className: "h-3 w-3", "aria-hidden": "true" }),
           portali.length === 1 ? "1 portale" : `${portali.length} portali`
@@ -106,14 +107,14 @@ function testoRegola(o, ruolo, nomePortale) {
 }
 
 // src/utenti/stili.js
-var base = "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]";
+var base = "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-all duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]";
 var BOTTONE = {
-  primario: `${base} bg-brand-600 text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400`,
+  primario: `${base} bg-brand-600 text-white shadow-xs hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400`,
   secondario: `${base} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]`,
-  pericolo: `${base} bg-red-600 text-white shadow-sm hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400`
+  pericolo: `${base} bg-red-600 text-white shadow-xs hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400`
 };
-var ICONA_AZIONE = "inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 dark:text-slate-500 dark:hover:bg-white/[0.06] dark:hover:text-slate-200";
-var INPUT = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400";
+var ICONA_AZIONE = "inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/60 dark:text-slate-500 dark:hover:bg-white/[0.06] dark:hover:text-slate-200";
+var INPUT = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 dark:border-white/10 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400";
 var ETICHETTA = "mb-1 block text-[12px] font-medium text-slate-600 dark:text-slate-300";
 
 // src/utenti/formato.js
@@ -162,7 +163,7 @@ function DataOra({ value, soloData = false }) {
 // src/molecules/TopScrollX.jsx
 import { useEffect, useRef, useState as useState2 } from "react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -177,7 +178,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2699,7 +2700,7 @@ function TopScrollX({
         role: overflow ? "region" : void 0,
         "aria-label": overflow ? ariaLabel : void 0,
         className: cn(
-          "relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "overflow-x-auto focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           className
         ),
         children
@@ -2757,7 +2758,7 @@ function Stato({ utente }) {
   ] });
 }
 function RigaScheletro() {
-  return /* @__PURE__ */ jsx4("tr", { className: "animate-pulse", children: COLONNE.map((c, i) => /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4("div", { className: "h-3.5 rounded bg-slate-100 dark:bg-white/[0.06]", style: { width: `${50 + i * 17 % 40}%` } }) }, i)) });
+  return /* @__PURE__ */ jsx4("tr", { className: "animate-pulse", children: COLONNE.map((c, i) => /* @__PURE__ */ jsx4("td", { className: CELLA, children: /* @__PURE__ */ jsx4("div", { className: "h-3.5 rounded-sm bg-slate-100 dark:bg-white/[0.06]", style: { width: `${50 + i * 17 % 40}%` } }) }, i)) });
 }
 function TabellaUtenti({ utenti, caricando, attore, apertoId, onAzione }) {
   const adminPlus = livello(attore?.ruolo) >= LIVELLO.admin;
@@ -2820,16 +2821,16 @@ function Interruttore({
       "aria-checked": attivo,
       disabled: disabilitato,
       onClick: () => onCambia(!attivo),
-      className: "group inline-flex items-center gap-2 text-[13px] text-slate-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300",
+      className: "group inline-flex items-center gap-2 text-[13px] text-slate-600 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300",
       children: [
         /* @__PURE__ */ jsx5(
           "span",
           {
-            className: `relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-brand-500/60 ${attivo ? "bg-brand-600 dark:bg-brand-500" : "bg-slate-300 dark:bg-white/15"}`,
+            className: `relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 group-focus-visible:ring-2 group-focus-visible:ring-brand-500/60 ${attivo ? "bg-brand-600 dark:bg-brand-500" : "bg-slate-300 dark:bg-white/15"}`,
             children: /* @__PURE__ */ jsx5(
               "span",
               {
-                className: `inline-block h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 ${attivo ? "translate-x-[18px]" : "translate-x-0.5"}`
+                className: `inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${attivo ? "translate-x-[18px]" : "translate-x-0.5"}`
               }
             )
           }
@@ -2907,7 +2908,7 @@ function Finestra({ titolo, onChiudi, children, piede, larghezza = "max-w-lg", b
             "aria-modal": "true",
             "aria-labelledby": idTitolo,
             tabIndex: -1,
-            className: `relative flex max-h-[90vh] w-full ${larghezza} flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl focus:outline-none dark:border-white/10 dark:bg-slate-900`,
+            className: `relative flex max-h-[90vh] w-full ${larghezza} flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl focus:outline-hidden dark:border-white/10 dark:bg-slate-900`,
             children: [
               /* @__PURE__ */ jsxs6("div", { className: "flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-white/[0.06]", children: [
                 /* @__PURE__ */ jsx6("h2", { id: idTitolo, className: "text-[15px] font-semibold text-slate-800 dark:text-slate-100", children: titolo }),
@@ -2965,7 +2966,7 @@ function SelettoreRuolo({ ruoli, valore, onCambia, etichetta = "Ruolo" }) {
               tabIndex: scelto || !valore && i === 0 ? 0 : -1,
               onClick: () => onCambia(r2),
               onKeyDown: (e) => tasto(e, i),
-              className: `rounded-md px-3 py-1.5 text-[12.5px] font-medium capitalize transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 ${scelto ? "bg-white text-brand-700 shadow-sm dark:bg-slate-800 dark:text-brand-300" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`,
+              className: `rounded-md px-3 py-1.5 text-[12.5px] font-medium capitalize transition-all duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/60 ${scelto ? "bg-white text-brand-700 shadow-xs dark:bg-slate-800 dark:text-brand-300" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"}`,
               children: etichettaRuolo(r2)
             },
             r2
@@ -3020,7 +3021,7 @@ function MessaggioErrore({ children }) {
       role: "alert",
       className: "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300",
       children: [
-        /* @__PURE__ */ jsx8(AlertCircle, { className: "mt-0.5 h-4 w-4 flex-shrink-0" }),
+        /* @__PURE__ */ jsx8(AlertCircle, { className: "mt-0.5 h-4 w-4 shrink-0" }),
         /* @__PURE__ */ jsx8("span", { children })
       ]
     }
@@ -3028,7 +3029,7 @@ function MessaggioErrore({ children }) {
 }
 function Nota({ children }) {
   return /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[12px] text-slate-600 dark:bg-white/[0.04] dark:text-slate-400", children: [
-    /* @__PURE__ */ jsx8(Info, { className: "mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-slate-400 dark:text-slate-500" }),
+    /* @__PURE__ */ jsx8(Info, { className: "mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" }),
     /* @__PURE__ */ jsx8("span", { children })
   ] });
 }
@@ -3340,7 +3341,7 @@ function Risultato({ utente, scelto, onScegli }) {
       type: "button",
       "aria-pressed": scelto,
       onClick: onScegli,
-      className: `flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 ${scelto ? "border-brand-400 bg-brand-50 dark:border-brand-400/60 dark:bg-brand-500/10" : "border-slate-200 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/[0.04]"}`,
+      className: `flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-500/60 ${scelto ? "border-brand-400 bg-brand-50 dark:border-brand-400/60 dark:bg-brand-500/10" : "border-slate-200 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/[0.04]"}`,
       children: [
         /* @__PURE__ */ jsxs11("span", { className: "min-w-0 flex-1 space-y-1", children: [
           /* @__PURE__ */ jsx11("span", { className: "block text-[13px] font-medium text-slate-800 dark:text-slate-100", children: nomeCompleto(utente) }),
@@ -3350,7 +3351,7 @@ function Risultato({ utente, scelto, onScegli }) {
           ] }),
           /* @__PURE__ */ jsx11(ElencoPortali, { portali: utente.altri_portali })
         ] }),
-        scelto && /* @__PURE__ */ jsx11(Check, { className: "mt-0.5 h-4 w-4 flex-shrink-0 text-brand-600 dark:text-brand-400" })
+        scelto && /* @__PURE__ */ jsx11(Check, { className: "mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" })
       ]
     }
   ) });
@@ -3990,7 +3991,7 @@ function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo 
       "aria-expanded": !compatta,
       "aria-labelledby": `${idVerbo} ${idTitolo}`,
       "data-card-toggle": "",
-      className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
       children: [
         /* @__PURE__ */ jsx19("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
         /* @__PURE__ */ jsx19(
@@ -4058,12 +4059,12 @@ var Card = forwardRef(function Card2({
       ...props,
       "data-collapsed": ctx ? String(compatta) : void 0,
       className: cn(
-        "rounded-xl border bg-card text-card-foreground shadow-sm",
+        "rounded-xl border bg-card text-card-foreground shadow-xs",
         interactive && "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
         className,
         // Important: a folded strip wins over a caller's width, responsive
         // ones (`lg:w-64`) included, which twMerge cannot drop.
-        compatta && orientamento === "horizontal" && "!w-12 !flex-none"
+        compatta && orientamento === "horizontal" && "w-12! flex-none!"
       ),
       children: ctx ? piega(children, compatta) : children
     }
@@ -4229,9 +4230,9 @@ function SegmentedControl({
             },
             className: cn(
               "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-all",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               SIZE[size] || SIZE.sm,
-              attivo ? "bg-background text-primary shadow" : "text-muted-foreground hover:text-foreground"
+              attivo ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
             ),
             children: [
               Icon && /* @__PURE__ */ jsx21(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
@@ -4253,7 +4254,7 @@ import { Check as Check2, ChevronDown as ChevronDown3 } from "lucide-react";
 // src/atoms/Input.jsx
 import { forwardRef as forwardRef3 } from "react";
 import { jsx as jsx22, jsxs as jsxs21 } from "react/jsx-runtime";
-var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
 var campoClasses = (invalid) => cn(
   CAMPO,
   // Error wired from outside (Field sets aria-invalid) must look invalid without the prop.
@@ -4459,7 +4460,6 @@ function Select({
         "aria-controls": open ? `${uid}-list` : void 0,
         "aria-activedescendant": open && active >= 0 ? optId(active) : void 0,
         "aria-invalid": invalid ? "true" : void 0,
-        "data-placeholder": selected ? void 0 : "",
         onClick: (e) => {
           onClickProp?.(e);
           if (!e.defaultPrevented) open ? setOpen(false) : apri();
@@ -4499,7 +4499,7 @@ function Select({
           "aria-label": ariaLabel,
           style: listStyle ?? { position: "fixed" },
           onMouseDown: (e) => e.preventDefault(),
-          className: "z-[70] max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
+          className: "z-70 max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
           children: entries.map((o, i) => {
             const sel = !o.clear && o.value === value;
             return /* @__PURE__ */ jsxs22(

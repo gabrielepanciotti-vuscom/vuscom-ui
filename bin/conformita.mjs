@@ -234,7 +234,7 @@ const LOOK_CARD = /<[a-z][\w-]*\b[^>]*?className=["'`]([^"'`]*)["'`]/g;
 const eCard = (cls) =>
   /\bborder\b/.test(cls) &&
   /\brounded-(?:lg|xl|2xl)\b/.test(cls) &&
-  /\b(?:bg-card|shadow(?:-sm)?)\b/.test(cls) &&
+  /\b(?:bg-card|shadow(?:-xs|-sm)?)\b/.test(cls) && // -xs: the Tailwind 4 name of the card shadow
   !/\b(?:fixed|absolute)\b/.test(cls); // toasts, popovers, menus: overlays, not cards
 const nonCompattabili = sorgenti.filter(({ p, testo }) => {
   if (/__tests__|\.test\./.test(p) || p.endsWith(".css")) return false;

@@ -1,12 +1,12 @@
 // src/email/EmailTemplateEditor.jsx
-import { useEffect as useEffect4, useMemo, useRef as useRef6, useState as useState6 } from "react";
+import { useEffect as useEffect3, useMemo, useRef as useRef5, useState as useState5 } from "react";
 import { Eye, Monitor, Pencil, Send, Smartphone } from "lucide-react";
 
 // src/atoms/Button.jsx
 import { forwardRef } from "react";
-import { Check, Loader2, XCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -21,7 +21,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2486,72 +2486,14 @@ function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
-// src/lib/useAsyncAction.js
-import { useCallback, useEffect, useRef, useState } from "react";
-function useAsyncAction({ action, resetAfter = 1800, onError }) {
-  const [status, setStatus] = useState("idle");
-  const phase = useRef("idle");
-  const runId = useRef(0);
-  const timer = useRef(null);
-  const alive = useRef(true);
-  const act = useRef(action);
-  const fail = useRef(onError);
-  useEffect(() => {
-    act.current = action;
-    fail.current = onError;
-  });
-  const clear = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  }, []);
-  const reset = useCallback(() => {
-    runId.current += 1;
-    clear();
-    phase.current = "idle";
-    setStatus("idle");
-  }, [clear]);
-  const run = useCallback(() => {
-    if (phase.current === "pending") return;
-    clear();
-    const id = ++runId.current;
-    phase.current = "pending";
-    setStatus("pending");
-    const settle = (next) => {
-      if (!alive.current || id !== runId.current) return;
-      phase.current = next;
-      setStatus(next);
-      timer.current = setTimeout(() => {
-        if (!alive.current || id !== runId.current) return;
-        phase.current = "idle";
-        setStatus("idle");
-      }, resetAfter);
-    };
-    Promise.resolve().then(() => act.current()).then(
-      () => settle("success"),
-      (error) => {
-        fail.current?.(error);
-        settle("error");
-      }
-    );
-  }, [clear, resetAfter]);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-      clear();
-    };
-  }, [clear]);
-  return { status, run, reset, pending: status === "pending" };
-}
-
 // src/atoms/Button.jsx
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 var VARIANTI = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
   outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
   ghost: "hover:bg-accent hover:text-accent-foreground",
-  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-xs",
   link: "text-primary underline-offset-4 hover:underline"
 };
 var TAGLIE = {
@@ -2561,7 +2503,7 @@ var TAGLIE = {
 };
 var buttonClasses = (variant = "primary", size = "md") => cn(
   "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
   VARIANTI[variant],
   TAGLIE[size]
@@ -2592,42 +2534,6 @@ function Rotolo({ risultato, children }) {
     )
   ] });
 }
-var ETICHETTE = { success: "Fatto", error: "Riprova" };
-var ESITO = {
-  success: "!border-transparent !bg-success !text-success-foreground",
-  error: "!border-transparent !bg-destructive !text-destructive-foreground"
-};
-var ICONA_ESITO = { success: Check, error: XCircle };
-var niente = () => {
-};
-function Avanzamento({ valore }) {
-  const noto = typeof valore === "number";
-  const pct = noto ? Math.round(Math.min(100, Math.max(0, valore))) : void 0;
-  return /* @__PURE__ */ jsxs(Fragment, { children: [
-    noto && /* @__PURE__ */ jsxs("span", { className: "min-w-8 font-mono text-xs tabular-nums opacity-70", children: [
-      pct,
-      "%"
-    ] }),
-    /* @__PURE__ */ jsx(
-      "span",
-      {
-        role: "progressbar",
-        "aria-label": "Avanzamento",
-        "aria-valuemin": 0,
-        "aria-valuemax": 100,
-        "aria-valuenow": pct,
-        className: "absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
-        children: noto ? /* @__PURE__ */ jsx(
-          "span",
-          {
-            className: "absolute inset-0 origin-left bg-current transition-transform duration-150 ease-linear",
-            style: { transform: `scaleX(${pct / 100})` }
-          }
-        ) : /* @__PURE__ */ jsx("span", { className: "absolute inset-y-0 w-1/3 animate-indet bg-current" })
-      }
-    )
-  ] });
-}
 var Button = forwardRef(function Button2({
   variant = "primary",
   size = "md",
@@ -2640,56 +2546,27 @@ var Button = forwardRef(function Button2({
   type = "button",
   disabled,
   risultato,
-  onAction,
-  actionLabels,
-  resetAfter,
-  onActionError,
-  progress,
-  onClick,
   ...props
 }, ref) {
-  const ciclo = useAsyncAction({
-    action: onAction ?? niente,
-    resetAfter,
-    onError: onActionError
-  });
-  const stato = onAction ? ciclo.status : "idle";
-  const etichette = { ...ETICHETTE, ...actionLabels };
-  const haProgress = progress !== void 0 && progress !== null && progress !== false;
-  const barra = haProgress && (onAction ? stato === "pending" : true);
-  const occupato = loading || stato === "pending" || barra;
-  const rotola = risultato !== void 0 && risultato !== null && stato === "idle" && !occupato;
-  const IconaEsito = ICONA_ESITO[stato];
-  const testo = stato === "pending" ? etichette.pending ?? children : etichette[stato] ?? children;
+  const rotola = risultato !== void 0 && risultato !== null;
   return /* @__PURE__ */ jsxs(
     "button",
     {
       ref,
       type,
       ...props,
-      disabled: disabled || occupato,
-      "aria-busy": occupato || void 0,
-      "data-state": onAction ? stato : void 0,
-      onClick: (e) => {
-        onClick?.(e);
-        if (onAction && !e.defaultPrevented) ciclo.run();
-      },
+      disabled: disabled || loading,
+      "aria-busy": loading || void 0,
       className: cn(
         buttonClasses(variant, size),
         fullWidth && "w-full",
         rotola && "group/risultato",
-        barra && "relative overflow-hidden",
-        ESITO[stato],
         className
       ),
       children: [
-        barra ? null : occupato ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : IconaEsito ? /* @__PURE__ */ jsx(IconaEsito, { className: "h-4 w-4 animate-fade-in", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
-        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : onAction ? (
-          // Live region present from the start, so the outcome is announced.
-          /* @__PURE__ */ jsx("span", { "aria-live": "polite", children: testo })
-        ) : children,
-        barra && /* @__PURE__ */ jsx(Avanzamento, { valore: progress }),
-        !occupato && stato === "idle" && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
+        loading ? /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx(Icon, { className: "h-4 w-4", "aria-hidden": true }),
+        rotola ? /* @__PURE__ */ jsx(Rotolo, { risultato, children }) : children,
+        !loading && IconRight && /* @__PURE__ */ jsx(IconRight, { className: "h-4 w-4", "aria-hidden": true })
       ]
     }
   );
@@ -2697,7 +2574,7 @@ var Button = forwardRef(function Button2({
 var Button_default = Button;
 
 // src/molecules/SegmentedControl.jsx
-import { useRef as useRef2 } from "react";
+import { useRef } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var SIZE = {
   sm: "h-7 max-sm:min-h-11 px-3 text-xs",
@@ -2711,7 +2588,7 @@ function SegmentedControl({
   "aria-label": ariaLabel,
   className
 }) {
-  const refs = useRef2([]);
+  const refs = useRef([]);
   const vai = (i) => {
     const n = (i + options.length) % options.length;
     onChange?.(options[n].value);
@@ -2754,9 +2631,9 @@ function SegmentedControl({
             },
             className: cn(
               "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-all",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               SIZE[size] || SIZE.sm,
-              attivo ? "bg-background text-primary shadow" : "text-muted-foreground hover:text-foreground"
+              attivo ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
             ),
             children: [
               Icon && /* @__PURE__ */ jsx2(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
@@ -2771,14 +2648,14 @@ function SegmentedControl({
 }
 
 // src/email/Canvas.jsx
-import { useRef as useRef4, useState as useState2 } from "react";
+import { useRef as useRef3, useState } from "react";
 import { Plus } from "lucide-react";
 
 // src/email/BlockView.jsx
 import { ChevronDown, ChevronUp, Copy, GripVertical, Trash2 } from "lucide-react";
 
 // src/atoms/IconButton.jsx
-import { forwardRef as forwardRef2, useEffect as useEffect2 } from "react";
+import { forwardRef as forwardRef2, useEffect } from "react";
 import { jsx as jsx3 } from "react/jsx-runtime";
 var QUADRATI = {
   sm: "h-8 w-8 max-sm:min-h-11 max-sm:min-w-11",
@@ -2797,7 +2674,7 @@ var IconButton = forwardRef2(function IconButton2({
   type = "button",
   ...props
 }, ref) {
-  useEffect2(() => {
+  useEffect(() => {
     if (!label && !ariaLabel && !haAvvisatoSenzaEtichetta && ambienteNode && ambienteNode.NODE_ENV !== "production") {
       console.warn("IconButton richiede label o aria-label per essere accessibile.");
       haAvvisatoSenzaEtichetta = true;
@@ -2826,7 +2703,7 @@ var IconButton_default = IconButton;
 import { Database } from "lucide-react";
 
 // src/email/Editable.jsx
-import { useLayoutEffect, useRef as useRef3 } from "react";
+import { useLayoutEffect, useRef as useRef2 } from "react";
 
 // src/email/context.js
 import { createContext, useContext } from "react";
@@ -2837,7 +2714,7 @@ var useEditorContext = () => useContext(EditorContext);
 var TONES = ["bad", "warn", "muted"];
 var SAFE_HREF = /^(https?:\/\/|mailto:)|^\{\{\s*\w+\s*\}\}$/i;
 var VAR_RE = /\{\{\s*(\w+)\s*\}\}/g;
-var CHIP_CLASS = "mx-0.5 inline-flex items-center rounded bg-blue-100 px-1.5 text-xs font-semibold text-blue-800 select-none";
+var CHIP_CLASS = "mx-0.5 inline-flex items-center rounded-sm bg-blue-100 px-1.5 text-xs font-semibold text-blue-800 select-none";
 var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var escAttr = (s) => esc(s).replace(/"/g, "&quot;");
 var chipHtml = (name, label) => `<span data-var="${escAttr(name)}" contenteditable="false" class="${CHIP_CLASS}">${esc(label || name)}</span>`;
@@ -2949,7 +2826,7 @@ function Editable({
   ...rest
 }) {
   const { labels } = useEditorContext();
-  const ref = useRef3(null);
+  const ref = useRef2(null);
   const read = () => rich ? fromEditable(ref.current) : fromEditablePlain(ref.current);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -2968,7 +2845,7 @@ function Editable({
       contentEditable: !readOnly,
       suppressContentEditableWarning: true,
       spellCheck: false,
-      className: cn("min-h-[1.4em] outline-none focus-visible:ring-2 focus-visible:ring-blue-500", className),
+      className: cn("min-h-[1.4em] outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500", className),
       onInput: () => onChange?.(read()),
       onKeyDown: (e) => {
         if (e.key !== "Enter") return;
@@ -3025,23 +2902,23 @@ function BlockBody({ block, onPatch, catalog, preview, sourceLabel }) {
       "div",
       {
         style: { width: block.width },
-        className: "flex h-11 max-w-full items-center justify-center rounded-md bg-gradient-to-r from-blue-900 to-blue-600 font-bold tracking-widest text-white",
+        className: "flex h-11 max-w-full items-center justify-center rounded-md bg-linear-to-r from-blue-900 to-blue-600 font-bold tracking-widest text-white",
         children: "VUS COM"
       }
     ) });
   if (type === "footer")
-    return /* @__PURE__ */ jsxs3("div", { className: "rounded border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-600", children: [
-      /* @__PURE__ */ jsx5("div", { className: "mb-1.5 inline-block rounded bg-gradient-to-r from-blue-900 to-blue-600 px-2 py-0.5 text-[10px] font-bold tracking-widest text-white", children: "VUS COM" }),
+    return /* @__PURE__ */ jsxs3("div", { className: "rounded-sm border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-600", children: [
+      /* @__PURE__ */ jsx5("div", { className: "mb-1.5 inline-block rounded-sm bg-linear-to-r from-blue-900 to-blue-600 px-2 py-0.5 text-[10px] font-bold tracking-widest text-white", children: "VUS COM" }),
       /* @__PURE__ */ jsx5(Editable, { rich: true, "aria-label": "Pi\xE8 di pagina", value: block.html, onChange: (html) => onPatch({ html }) }),
       block.style !== "short" && /* @__PURE__ */ jsx5("p", { className: "mt-1.5 border-t border-slate-200 pt-1.5 text-[10.5px] text-slate-500", children: "Banner e informativa privacy" })
     ] });
   if (type === "code")
-    return /* @__PURE__ */ jsx5("pre", { className: "my-1 whitespace-pre-wrap break-words rounded border border-slate-200 bg-slate-100 p-2.5 font-mono text-xs text-slate-800", children: block.text || "Dettaglio tecnico (errore, log)" });
+    return /* @__PURE__ */ jsx5("pre", { className: "my-1 whitespace-pre-wrap wrap-break-word rounded-sm border border-slate-200 bg-slate-100 p-2.5 font-mono text-xs text-slate-800", children: block.text || "Dettaglio tecnico (errore, log)" });
   if (type === "data") {
     const info = catalog?.dataBlocks?.find((d) => d.name === block.ref);
     const part = preview?.parts?.[block.id];
-    return /* @__PURE__ */ jsxs3("div", { className: "relative rounded-r-md border-l-[3px] border-teal-500 bg-teal-50 px-2 py-1.5", children: [
-      /* @__PURE__ */ jsxs3("span", { className: "absolute right-1.5 top-1 inline-flex items-center gap-1 rounded-full bg-teal-100 px-2 text-[10.5px] text-teal-700", children: [
+    return /* @__PURE__ */ jsxs3("div", { className: "relative rounded-r-md border-l-[3px] border-violet-500 bg-violet-50 px-2 py-1.5", children: [
+      /* @__PURE__ */ jsxs3("span", { className: "absolute right-1.5 top-1 inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 text-[10.5px] text-violet-700", children: [
         /* @__PURE__ */ jsx5(Database, { className: "h-3 w-3", "aria-hidden": true }),
         "Calcolato da ",
         sourceLabel,
@@ -3054,7 +2931,7 @@ function BlockBody({ block, onPatch, catalog, preview, sourceLabel }) {
   if (type === "html")
     return /* @__PURE__ */ jsxs3("div", { children: [
       /* @__PURE__ */ jsx5("p", { className: "mb-1 text-xs text-amber-700", children: "Blocco HTML da un template vecchio" }),
-      /* @__PURE__ */ jsx5("iframe", { title: "Anteprima del blocco HTML", sandbox: "", srcDoc: block.html, className: "h-40 w-full rounded border border-slate-200 bg-white" })
+      /* @__PURE__ */ jsx5("iframe", { title: "Anteprima del blocco HTML", sandbox: "", srcDoc: block.html, className: "h-40 w-full rounded-sm border border-slate-200 bg-white" })
     ] });
   return /* @__PURE__ */ jsxs3("p", { className: "text-xs text-slate-500", children: [
     "Blocco sconosciuto (",
@@ -3187,7 +3064,7 @@ function BlockView({
       onDrop: (e) => drop(e, block.id),
       onDragEnd: dragEnd,
       className: cn(
-        "group relative -mx-1.5 my-0.5 rounded-md border px-1.5 py-1 outline-none",
+        "group relative -mx-1.5 my-0.5 rounded-md border px-1.5 py-1 outline-hidden",
         "focus-visible:ring-2 focus-visible:ring-blue-500",
         selected ? "border-blue-600 shadow-[0_0_0_3px_rgb(37_99_235/0.15)]" : "border-dashed border-transparent hover:border-slate-300",
         over && "border-t-4 border-t-blue-600"
@@ -3197,7 +3074,7 @@ function BlockView({
           "div",
           {
             className: cn(
-              "absolute -top-4 right-1 z-10 gap-0.5 rounded-md border border-border bg-card p-0.5 text-foreground shadow-sm",
+              "absolute -top-4 right-1 z-10 gap-0.5 rounded-md border border-border bg-card p-0.5 text-foreground shadow-xs",
               selected ? "flex" : "hidden group-focus-within:flex group-hover:flex"
             ),
             children: [
@@ -3244,9 +3121,9 @@ function Canvas({
   onSubject,
   onAddText
 }) {
-  const [armed, setArmed] = useState2(null);
-  const [over, setOver] = useState2(null);
-  const dragged = useRef4(null);
+  const [armed, setArmed] = useState(null);
+  const [over, setOver] = useState(null);
+  const dragged = useRef3(null);
   const { blocks } = template;
   const labelOf = (name) => catalog?.variables?.find((v) => v.name === name)?.label ?? catalog?.dataBlocks?.find((d) => d.name === name)?.label ?? name;
   const dnd = {
@@ -3303,7 +3180,7 @@ function Canvas({
 // src/email/Palette.jsx
 import { Database as Database2 } from "lucide-react";
 import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
-var TILE = "flex items-center gap-2 rounded-lg border border-border bg-card p-2 text-left text-[12.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+var TILE = "flex items-center gap-2 rounded-lg border border-border bg-card p-2 text-left text-[12.5px] font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 var Titolo = ({ children }) => /* @__PURE__ */ jsx8("h3", { className: "mb-2 mt-1 text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground", children });
 function Palette({ catalog, onAdd, onInsertVariable }) {
   const dataBlocks = catalog?.dataBlocks ?? [];
@@ -3323,9 +3200,9 @@ function Palette({ catalog, onAdd, onInsertVariable }) {
         {
           type: "button",
           onClick: () => onAdd("data", { ref: d.name }),
-          className: cn(TILE, "hover:border-teal-500 hover:bg-teal-500/10"),
+          className: cn(TILE, "hover:border-violet-500 hover:bg-violet-500/10"),
           children: [
-            /* @__PURE__ */ jsx8(Database2, { className: "h-4 w-4 shrink-0 text-teal-600 dark:text-teal-300", "aria-hidden": true }),
+            /* @__PURE__ */ jsx8(Database2, { className: "h-4 w-4 shrink-0 text-violet-600 dark:text-violet-300", "aria-hidden": true }),
             /* @__PURE__ */ jsxs6("span", { className: "min-w-0", children: [
               d.label,
               d.description && /* @__PURE__ */ jsx8("small", { className: "block text-[11.5px] font-normal leading-tight text-muted-foreground", children: d.description })
@@ -3344,7 +3221,7 @@ function Palette({ catalog, onAdd, onInsertVariable }) {
           title: `{{${v.name}}}`,
           onMouseDown: (e) => e.preventDefault(),
           onClick: () => onInsertVariable(v.name),
-          className: "rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className: "rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
           children: v.label
         },
         v.name
@@ -3360,7 +3237,7 @@ import { Plus as Plus2 } from "lucide-react";
 // src/atoms/Input.jsx
 import { forwardRef as forwardRef3 } from "react";
 import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
-var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
 var campoClasses = (invalid) => cn(
   CAMPO,
   // Error wired from outside (Field sets aria-invalid) must look invalid without the prop.
@@ -3418,18 +3295,18 @@ var Textarea = forwardRef4(function Textarea2({ invalid, className, rows = 3, ..
 var Textarea_default = Textarea;
 
 // src/molecules/Select.jsx
-import { useEffect as useEffect3, useId, useRef as useRef5, useState as useState4 } from "react";
+import { useEffect as useEffect2, useId, useRef as useRef4, useState as useState3 } from "react";
 import { createPortal } from "react-dom";
-import { Check as Check2, ChevronDown as ChevronDown2 } from "lucide-react";
+import { Check, ChevronDown as ChevronDown2 } from "lucide-react";
 
 // src/molecules/useFloatingList.js
-import { useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useState as useState3 } from "react";
+import { useCallback, useLayoutEffect as useLayoutEffect2, useState as useState2 } from "react";
 var GAP = 4;
 var MAX_HEIGHT = 256;
 var MARGIN = 8;
 function useFloatingList(triggerRef, open) {
-  const [style, setStyle] = useState3(null);
-  const misura = useCallback2(() => {
+  const [style, setStyle] = useState2(null);
+  const misura = useCallback(() => {
     const el = triggerRef.current;
     if (!el) return;
     const r2 = el.getBoundingClientRect();
@@ -3483,13 +3360,13 @@ function Select({
   onClick: onClickProp,
   ...rest
 }) {
-  const [open, setOpen] = useState4(false);
-  const [active, setActive] = useState4(-1);
-  const rootRef = useRef5(null);
-  const triggerRef = useRef5(null);
-  const listRef = useRef5(null);
-  const buffer = useRef5("");
-  const bufferTimer = useRef5(null);
+  const [open, setOpen] = useState3(false);
+  const [active, setActive] = useState3(-1);
+  const rootRef = useRef4(null);
+  const triggerRef = useRef4(null);
+  const listRef = useRef4(null);
+  const buffer = useRef4("");
+  const bufferTimer = useRef4(null);
   const uid = useId();
   const triggerId = rest.id ?? `${uid}-trigger`;
   const listStyle = useFloatingList(triggerRef, open);
@@ -3499,7 +3376,7 @@ function Select({
   ];
   const selected = options.find((o) => o.value === value);
   const optId = (i) => `${uid}-opt-${i}`;
-  useEffect3(() => {
+  useEffect2(() => {
     if (!open) return void 0;
     const fuori = (e) => {
       const dentro = rootRef.current?.contains(e.target) || listRef.current?.contains(e.target);
@@ -3508,7 +3385,7 @@ function Select({
     document.addEventListener("mousedown", fuori);
     return () => document.removeEventListener("mousedown", fuori);
   }, [open]);
-  useEffect3(() => () => clearTimeout(bufferTimer.current), []);
+  useEffect2(() => () => clearTimeout(bufferTimer.current), []);
   const apri = () => {
     if (disabled) return;
     const i = entries.findIndex(
@@ -3593,7 +3470,6 @@ function Select({
         "aria-controls": open ? `${uid}-list` : void 0,
         "aria-activedescendant": open && active >= 0 ? optId(active) : void 0,
         "aria-invalid": invalid ? "true" : void 0,
-        "data-placeholder": selected ? void 0 : "",
         onClick: (e) => {
           onClickProp?.(e);
           if (!e.defaultPrevented) open ? setOpen(false) : apri();
@@ -3633,7 +3509,7 @@ function Select({
           "aria-label": ariaLabel,
           style: listStyle ?? { position: "fixed" },
           onMouseDown: (e) => e.preventDefault(),
-          className: "z-[70] max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
+          className: "z-70 max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg",
           children: entries.map((o, i) => {
             const sel = !o.clear && o.value === value;
             return /* @__PURE__ */ jsxs8(
@@ -3657,7 +3533,7 @@ function Select({
                     /* @__PURE__ */ jsx11("div", { className: "font-medium", children: o.label }),
                     o.description && /* @__PURE__ */ jsx11("div", { className: "mt-0.5 text-xs text-muted-foreground", children: o.description })
                   ] }),
-                  sel && /* @__PURE__ */ jsx11(Check2, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
+                  sel && /* @__PURE__ */ jsx11(Check, { className: "mt-0.5 h-4 w-4 shrink-0", "aria-hidden": true })
                 ]
               },
               o.value
@@ -3671,12 +3547,12 @@ function Select({
 }
 
 // src/email/FormatBar.jsx
-import { useState as useState5 } from "react";
+import { useState as useState4 } from "react";
 import { Bold, Italic, Link as LinkIcon } from "lucide-react";
 import { jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
 function FormatBar({ caret }) {
-  const [asking, setAsking] = useState5(false);
-  const [url, setUrl] = useState5("");
+  const [asking, setAsking] = useState4(false);
+  const [url, setUrl] = useState4("");
   const keep = (e) => e.preventDefault();
   const run = (cmd, arg) => caret.current && applyFormat(caret.current, cmd, arg);
   return /* @__PURE__ */ jsxs9("div", { className: "space-y-2", children: [
@@ -3708,7 +3584,7 @@ function FormatBar({ caret }) {
 }
 
 // src/email/PropertiesPanel.jsx
-import { Fragment as Fragment2, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
 var Row = ({ label, children, hint }) => /* @__PURE__ */ jsxs10("div", { className: "grid gap-1.5", children: [
   /* @__PURE__ */ jsx13("span", { className: "text-xs font-semibold", children: label }),
   children,
@@ -3749,13 +3625,13 @@ function PropertiesPanel({ block, catalog, caret, onPatch, mode, preview }) {
       /* @__PURE__ */ jsx13(Button_default, { variant: "outline", size: "sm", icon: Plus2, onClick: () => onPatch({ columns: [...block.columns, "Nuova"], rows: block.rows.map((r2) => [...r2, ""]) }), children: "Colonna" }),
       /* @__PURE__ */ jsx13(Button_default, { variant: "outline", size: "sm", disabled: block.rows.length < 2, onClick: () => onPatch({ rows: block.rows.slice(0, -1) }), children: "Togli riga" })
     ] }) }),
-    block.type === "button" && /* @__PURE__ */ jsxs10(Fragment2, { children: [
+    block.type === "button" && /* @__PURE__ */ jsxs10(Fragment, { children: [
       /* @__PURE__ */ jsx13(Row, { label: "Testo del pulsante", children: /* @__PURE__ */ jsx13(Input_default, { "aria-label": "Testo del pulsante", value: block.label, onChange: (e) => onPatch({ label: e.target.value }) }) }),
       /* @__PURE__ */ jsx13(Row, { label: "Link", hint: "Accetta variabili, es. {{link_pratica}}.", children: /* @__PURE__ */ jsx13(Input_default, { "aria-label": "Link del pulsante", value: block.url, onChange: (e) => onPatch({ url: e.target.value }) }) }),
       /* @__PURE__ */ jsx13(Row, { label: "Stile", children: /* @__PURE__ */ jsx13(SegmentedControl, { "aria-label": "Stile", value: block.style, onChange: (style) => onPatch({ style }), options: [{ value: "primary", label: "Pieno" }, { value: "secondary", label: "Contorno" }] }) })
     ] }),
     block.type === "image" && /* @__PURE__ */ jsx13(Row, { label: "Larghezza", hint: "Immagini da vuscom-email-assets, mai caricate a mano.", children: /* @__PURE__ */ jsx13(SegmentedControl, { "aria-label": "Larghezza", value: block.width, onChange: (width) => onPatch({ width }), options: [{ value: 120, label: "Piccolo" }, { value: 160, label: "Medio" }, { value: 220, label: "Grande" }] }) }),
-    block.type === "data" && /* @__PURE__ */ jsxs10(Fragment2, { children: [
+    block.type === "data" && /* @__PURE__ */ jsxs10(Fragment, { children: [
       /* @__PURE__ */ jsxs10("div", { className: "rounded-lg border border-border bg-muted p-2.5 text-[12.5px]", children: [
         /* @__PURE__ */ jsx13("b", { className: "block", children: info?.label ?? block.ref }),
         info?.description,
@@ -3779,8 +3655,8 @@ var WIDTHS = [
   { value: "phone", label: /* @__PURE__ */ jsx14("span", { className: "sr-only", children: "Telefono" }), icon: Smartphone }
 ];
 function useCaret(rootRef) {
-  const last = useRef6(null);
-  useEffect4(() => {
+  const last = useRef5(null);
+  useEffect3(() => {
     const onChange = () => {
       const s = document.getSelection();
       if (!s?.rangeCount) return;
@@ -3802,10 +3678,10 @@ function EmailTemplateEditor({
   onSendTest,
   sourceLabel = "progetto"
 }) {
-  const [mode, setMode] = useState6("edit");
-  const [width, setWidth] = useState6("desk");
-  const [selectedId, setSelectedId] = useState6(null);
-  const rootRef = useRef6(null);
+  const [mode, setMode] = useState5("edit");
+  const [width, setWidth] = useState5("desk");
+  const [selectedId, setSelectedId] = useState5(null);
+  const rootRef = useRef5(null);
   const caret = useCaret(rootRef);
   const blocks = value.blocks;
   const labels = useMemo(

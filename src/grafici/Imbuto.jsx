@@ -45,9 +45,9 @@ export default function Imbuto({
                   <span className="w-12 text-right text-xs text-muted-foreground">{pct(quota)}</span>
                 </span>
               </div>
-              <div className="h-5 w-full overflow-hidden rounded-sm bg-muted">
+              <div className="h-5 w-full overflow-hidden rounded-xs bg-muted">
                 <div
-                  className={cn("h-full rounded-sm", s.attenzione ? "bg-destructive" : "bg-muted-foreground/75")}
+                  className={cn("h-full rounded-xs", s.attenzione ? "bg-destructive" : "bg-muted-foreground/75")}
                   style={{ width: `${quota * 100}%` }}
                 />
               </div>

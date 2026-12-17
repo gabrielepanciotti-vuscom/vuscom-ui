@@ -69,7 +69,7 @@ export default function MiniLinea({
                 r={fine ? 4 : 3}
                 strokeWidth="1.5"
                 className={cn(
-                  "cursor-pointer stroke-primary outline-none focus-visible:stroke-foreground focus-visible:[stroke-width:3]",
+                  "cursor-pointer stroke-primary outline-hidden focus-visible:stroke-foreground focus-visible:[stroke-width:3]",
                   fine ? "fill-primary" : "fill-card",
                 )}
               />

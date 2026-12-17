@@ -43,7 +43,7 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 ### Atomi
 | Componente | Props principali |
 |---|---|
-| `Button` | `variant` (`primary` `secondary` `outline` `ghost` `destructive` `link`), `size` (`sm` `md` `lg`), `loading`, `icon`, `iconRight`, `fullWidth`; `onAction` (operazione: se torna una promise il pulsante mostra attesa, poi esito o errore dentro di sé e torna com'era, senza toast), `actionLabels` (`{pending,success,error}`, default «Fatto»/«Riprova»), `resetAfter` (ms), `onActionError(err)`, `progress` (numero 0–100 o `true` = indeterminato: linea sul bordo basso per le operazioni lunghe). Hook `useAsyncAction({action,resetAfter,onError})` per lo stesso ciclo fuori dal pulsante |
+| `Button` | `variant` (`primary` `secondary` `outline` `ghost` `destructive` `link`), `size` (`sm` `md` `lg`), `loading`, `icon`, `iconRight`, `fullWidth` |
 | `IconButton` | `icon`, `label` (obbligatoria, aria), `variant`, `size` |
 | `Input` / `Textarea` | `invalid`, `icon` (solo Input), `rows` (solo Textarea) + props native |
 | `SessionComposer` | Per scrivere a una sessione usa `value`, `onChange(testo)`, `onSend()` (restituisci la promessa per bloccare i doppi invii), `onError`, `disabled`, `loading`, `sendLabel`, `label`, `placeholder`, `rows`. Invio va a capo. Ctrl+Invio o Cmd+Invio su Mac attiva il pulsante. |
@@ -57,9 +57,7 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 ### Molecole
 | Componente | Props principali |
 |---|---|
-| `Field` | `label`, `hint`, `error`, `required`, `id`, `labelPosition` (`inside` default: l'etichetta sta dentro il campo e sale con fuoco, valore o compilazione automatica, campo alto 3.5rem; `above`: sopra) — un solo figlio. Dentro solo per `Input`, `Textarea`, `Select`; per casella, interruttore, `CampoData` resta sopra. Serve `theme.css` (regole `.vui-float`) |
-| `AlertStack` | `items` (`{id,tone,title,body,dismissible}`; toni `info` grigio, `success`, `warning`, `danger` solo per le anomalie), `onDismiss(id)` (senza, la pila nasconde da sé ciò che si chiude), `className` — l'unico modo di mostrare avvisi in pagina, anche dentro moduli e tabelle |
-| `InlineEditRow` | `label`, `value`, `onSave(value)` (promise: se fallisce il campo resta aperto con quanto scritto), `suffix`, `type`, `inputMode`, `errorText` — riga etichetta/valore per le pagine di impostazioni; Invio salva, Esc annulla |
+| `Field` | `label`, `hint`, `error`, `required`, `id` — un solo figlio (Input, Select…) |
 | `Select` | `value`, `onChange`, `options` (`{value,label,disabled}`), `placeholder`, `allowClear`, `disabled`, `invalid` — la lista si apre in un portal (`position: fixed`), quindi non viene tagliata da tabelle e finestre. Il pulsante è un `combobox` (la lista è etichettata da lui); da tastiera: frecce, Home/End (prima/ultima opzione abilitata), digitazione di un prefisso (buffer azzerato dopo 500 ms), Invio/Spazio, Esc |
 | `Toggle` | `checked`, `onChange`, `label`, `description`, `disabled`, `id` + props extra sul pulsante (cablabile da `Field`) |
 | `FileDrop` | `accept`, `maxSize` (byte), `multiple`, `disabled`, `loading` (Spinner), `error` (Alert), `onFiles(files)` (solo i file validi), `onReject([{file,motivo}])`, `label`, `buttonLabel`, `hint` — area trascina-e-rilascia più pulsante; l'input nativo è nascosto, da tastiera si usa il pulsante; gli scartati (tipo/dimensione) compaiono in un Alert |
@@ -82,7 +80,7 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 | `KpiCard` | `label`, `value` (`null`/`NaN` → «—»), `hint`, `delta` (`{value,label}`), `tone` (anche `info`), `icon`, `loading`, `help`, `segnala` (vedi Segnalazioni), `collapseId`, `notCollapsible` (si compatta sull'etichetta) |
 | `TopScrollX` | `children`, `className`, `ariaLabel` (predefinito: «Tabella scorrevole») — contenitore a scorrimento orizzontale con una seconda barra in alto, sincronizzata con quella in fondo, visibile solo se il contenuto deborda (dalla 1.18.0). `DataTable` lo usa già; per una tabella scritta a mano avvolgila qui. Senza `ResizeObserver` misura una volta sola |
 | `DataOra` | `value`, `soloData` — data e ora su due righe (giorno sopra, hh:mm sotto più chiaro, `tabular-nums`, niente secondi), trattino se vuoto o non valida (dalla 1.18.0) |
-| `DataTable` | `columns` (`{key,header,cell,sortable,sortAccessor,align,width}`), `rows`, `rowKey`, `onRowClick`, `loading`, `error`, `onRetry`, `empty`, `initialSort`, `dense`, `caption`, `mobileCards` (predefinito: `false`), `className`, `segnala` (anche per colonna: `colonna.segnala`) — `error` mostra un avviso di errore e `onRetry` aggiunge «Riprova». Con `mobileCards` ogni riga diventa una Card sotto `sm`. `onRowClick` non scatta sui controlli nella cella (link, pulsanti, `[data-no-row-click]`). Colonna con `bar: true` (dalla 1.12.0): barra inline proporzionale al massimo della colonna (valore da `barValue(row)` → `sortAccessor` → `row[key]`). `pageSize` (dalla 1.15.0): paginazione dopo l'ordinamento. Dalla 1.18.0: padding cella `px-3 py-2.5`, barra di scorrimento anche in alto (`TopScrollX`) e `srOnly: true` su una colonna per la sola intestazione per screen reader (colonna azioni) | Modifica nella cella: colonne con `editable: true` (opzionali `editValue(row)` testo da modificare, `editType: "number"`) + `onCellSave({row,key,value})` (promise; se fallisce il valore resta quello di prima e il motivo compare sopra la tabella) mostrano un solo pulsante «Modifica tabella» / «Fine»: celle bloccate finché non si preme; poi clic o Invio modifica, Tab e frecce spostano, Esc annulla. Mai un pulsante per riga o per cella. |
+| `DataTable` | `columns` (`{key,header,cell,sortable,sortAccessor,align,width}`), `rows`, `rowKey`, `onRowClick`, `loading`, `error`, `onRetry`, `empty`, `initialSort`, `dense`, `caption`, `mobileCards` (predefinito: `false`), `className`, `segnala` (anche per colonna: `colonna.segnala`) — `error` mostra un avviso di errore e `onRetry` aggiunge «Riprova». Con `mobileCards` ogni riga diventa una Card sotto `sm`. `onRowClick` non scatta sui controlli nella cella (link, pulsanti, `[data-no-row-click]`). Colonna con `bar: true` (dalla 1.12.0): barra inline proporzionale al massimo della colonna (valore da `barValue(row)` → `sortAccessor` → `row[key]`). `pageSize` (dalla 1.15.0): paginazione dopo l'ordinamento. Dalla 1.18.0: padding cella `px-3 py-2.5`, barra di scorrimento anche in alto (`TopScrollX`) e `srOnly: true` su una colonna per la sola intestazione per screen reader (colonna azioni) |
 | `MatriceCalore` | `righe` (`{id,label,valori:{[periodo]:n}}`), `periodi` (chiavi o `{key,label,parziale}`), `onRigaClick`, `formatValore`, `etichettaRighe`, `totale`, `quota`, `rigaTotali`, `caption` — intensità `sqrt(valore/massimo)` sul token `primary`; testo scuro (`text-foreground`) sotto l'opacità `SOGLIA_TESTO_CHIARO` (0,65), chiaro sopra (`coloreTesto(alfa)`, esportato). Dalla 1.15.0: `scala="riga"` (ogni riga sul proprio massimo), `nd` (testo per i valori mancanti; lo zero vero resta zero), `format` per riga |
 | `BarraFiltriPeriodo` | `value`/`onChange` (`{dal,al,granularita}`), `predefinito`, `onReset`, `filtri` (chip extra `{id,label,onRemove}`), `granularita`, `min`, `max`, `children` (slot dei filtri della pagina) |
 | `Pagination` | `page`, `pageSize`, `total`, `onPageChange`, `className` |
@@ -91,7 +89,7 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 | `ConfirmDialog` | `open`, `onClose`, `onConfirm` (async), `title`, `confirmLabel`, `cancelLabel`, `tone` (`primary`/`danger`), `requireText` |
 | `ToastProvider`, `useToast` | `const { toast } = useToast(); toast({ title, description, tone, duration })` — annunciati dagli screen reader (`danger` in una regione `assertive`, gli altri `polite`). I toast `danger` restano aperti senza una `duration` esplicita; il timer si ferma durante hover o focus |
 | `VediCome` (dalla 1.14.0) | `viste` (`{key,label,descrizione}`; vuoto → non si vede), `attiva` (key o `null`), `onSeleziona(key \| null)`, `labelAttiva`, `nota`, `labelRipristino`, `titolo` — selettore «Vedi come» della top bar, da mettere in `topbarRight` di `AppShell`. Solo presentazione: cosa vuol dire cambiare vista lo decide il portale |
-| `Alert` | **Deprecato, usare `AlertStack`.** `tone` (`info` `success` `warning` `danger`), `title`, `onClose` — stessa API, ora con la grafica della pila (sfondo pastello, info grigio) |
+| `Alert` | `tone` (`info` `success` `warning` `danger`), `title`, `onClose` |
 | `EmptyState` | `icon` (opzionale), `title`, `titleAs` (predefinito: `h3`), `description`, `action` |
 | `Skeleton`, `SkeletonText`, `SkeletonCard`, `SkeletonTable` | `lines` (SkeletonText) |
 
@@ -196,7 +194,7 @@ scheda, così i portali si distinguono a colpo d'occhio (`TESSERE_PORTALE`, imma
 | Cruscotto | `cruscotto` | verde petrolio `#0f5c55` |
 | Outbound | `outbound` | bordeaux `#7f1d1d` |
 | Configuratore | `configuratore` | navy `#1b3a69`, il riquadro originale |
-| Admin Data API | `dataapi` | grigio pietra `#57534e` |
+| Admin Data API | `dataapi` | viola `#4c1d95` |
 | Brain Editor | `braineditor` | ambra `#b45309` |
 
 - Il portale passa `iconaPortale` nelle props della sidebar di `AppShell`. `LoginPage` accetta
@@ -292,12 +290,6 @@ Il traguardo è **`ok`, cioè zero avvisi**. Ogni portale lo mette nei propri te
 Una struttura di pagina diversa si dichiara, non si deduce: in `package.json` del portale
 `"vuscomUi": { "struttura": "propria" }`. Oggi vale solo per il Portale Segnalazioni, e
 salta la sola regola `app-shell`: lo stile resta lo stesso.
-
-## Testo e formattazione (regola di Gabriele, 14/12/2026)
-
-Vale per tutto il design system (`usability-check` p. 18): categoria, stato, tipo, responsabile, priorità e
-data sono un `Badge` col colore semantico, mai una frase; niente paragrafi oltre ~3 righe né elenchi lunghi di
-righe tutte uguali: si raggruppa per categoria, voci corte con etichetta, il resto in `Dettagli` (chiuso, si apre al clic).
 
 ## Regole del pacchetto
 

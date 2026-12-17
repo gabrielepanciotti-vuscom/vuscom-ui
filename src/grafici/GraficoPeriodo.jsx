@@ -126,7 +126,7 @@ export default function GraficoPeriodo({
           data-segno=""
           onKeyDown={tasto}
           onBlur={() => mostra(-1)}
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
       {suggerimento}

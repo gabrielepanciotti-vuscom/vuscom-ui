@@ -54,7 +54,7 @@ export default function RighePerVoce({
                   tabIndex={0}
                   viewBox={`0 0 ${W} ${h}`}
                   preserveAspectRatio="none"
-                  className="block w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="block w-full rounded-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   style={{ height: h }}
                 >
                   <line

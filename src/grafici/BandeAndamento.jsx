@@ -83,7 +83,7 @@ export default function BandeAndamento({
                     r={fine ? 4 : 2.6}
                     strokeWidth="1.5"
                     className={cn(
-                      "cursor-pointer outline-none focus-visible:stroke-foreground focus-visible:[stroke-width:3]",
+                      "cursor-pointer outline-hidden focus-visible:stroke-foreground focus-visible:[stroke-width:3]",
                       t.linea,
                       fine ? t.punto : "fill-card",
                     )}

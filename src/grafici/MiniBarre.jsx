@@ -47,7 +47,7 @@ export default function MiniBarre({
                 data-barra=""
                 data-anomala={acceso ? "" : undefined}
                 className={cn(
-                  "w-3/5 cursor-pointer rounded-t-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "w-3/5 cursor-pointer rounded-t-[4px] outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                   acceso ? "bg-destructive" : "bg-muted-foreground opacity-75",
                 )}
                 style={{ height: `${h}%` }}

@@ -1,7 +1,6 @@
 export { default as AppSidebar } from "./AppSidebar.jsx";
 export { normalizeNavTree, collectGroupIds } from "./navTree.js";
 export { cn } from "./lib/cn.js";
-export { default as useAsyncAction } from "./lib/useAsyncAction.js";
 export * from "./lib/format.js";
 export { useTheme } from "./theme/useTheme.js";
 export { default as ThemeToggle } from "./theme/ThemeToggle.jsx";
@@ -18,8 +17,6 @@ export { default as ProgressBar } from "./atoms/ProgressBar.jsx";
 export { default as Kbd } from "./atoms/Kbd.jsx";
 export { default as Field } from "./molecules/Field.jsx";
 export { default as SessionComposer, useSessionSendShortcut } from "./molecules/SessionComposer.jsx";
-export { default as AlertStack } from "./molecules/AlertStack.jsx";
-export { default as InlineEditRow } from "./molecules/InlineEditRow.jsx";
 export { default as Select } from "./molecules/Select.jsx";
 export { default as Toggle } from "./molecules/Toggle.jsx";
 export { default as FileDrop } from "./molecules/FileDrop.jsx";
@@ -28,7 +25,6 @@ export { default as Tabs, useTabIds, tabPanelId } from "./molecules/Tabs.jsx";
 export { default as SegmentedControl } from "./molecules/SegmentedControl.jsx";
 export { default as Tooltip } from "./molecules/Tooltip.jsx";
 export { default as InfoTip } from "./molecules/InfoTip.jsx";
-export { default as Dettagli } from "./molecules/Dettagli.jsx";
 export {
   Card,
   CardHeader,
@@ -98,7 +94,6 @@ export {
 export { default as PageHeader } from "./templates/PageHeader.jsx";
 export { default as Section } from "./templates/Section.jsx";
 export { default as LoginPage } from "./templates/LoginPage.jsx";
-export { default as LoginCornice } from "./templates/LoginCornice.jsx";
 export { default as ReimpostaPassword } from "./accesso/RecuperoPassword.jsx";
 export { default as RegistrazionePage } from "./accesso/Registrazione.jsx";
 export { default as AccessoMicrosoft } from "./accesso/AccessoMicrosoft.jsx";

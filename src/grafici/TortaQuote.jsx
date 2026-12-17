@@ -72,7 +72,7 @@ export default function TortaQuote({ parti = [], unita, compatta = false, titolo
             strokeWidth="2"
             data-fetta={f.tono ?? ""}
             className={cn(
-              "cursor-pointer stroke-card outline-none focus-visible:stroke-foreground",
+              "cursor-pointer stroke-card outline-hidden focus-visible:stroke-foreground",
               FILL[f.tono] ?? "fill-muted-foreground",
             )}
           />

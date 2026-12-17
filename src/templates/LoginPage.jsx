@@ -154,9 +154,16 @@ export default function LoginPage({
             required
           />
         </Field>
-        <div className="relative">
-          <Field label="Password" id={passwordId}>
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={passwordId}
+            className="text-sm font-medium text-foreground"
+          >
+            Password
+          </label>
+          <div className="relative">
             <Input
+              id={passwordId}
               name="password"
               type={show ? "text" : "password"}
               autoComplete="current-password"
@@ -165,14 +172,14 @@ export default function LoginPage({
               className="pr-11"
               required
             />
-          </Field>
-          <IconButton
-            icon={show ? EyeOff : Eye}
-            label={show ? "Nascondi password" : "Mostra password"}
-            size="sm"
-            className="absolute right-1 top-1/2 -translate-y-1/2"
-            onClick={() => setShow((s) => !s)}
-          />
+            <IconButton
+              icon={show ? EyeOff : Eye}
+              label={show ? "Nascondi password" : "Mostra password"}
+              size="sm"
+              className="absolute right-1 top-1"
+              onClick={() => setShow((s) => !s)}
+            />
+          </div>
         </div>
         {registrazione && (
           <div className="flex items-center justify-between gap-3">

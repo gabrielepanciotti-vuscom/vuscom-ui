@@ -18,7 +18,7 @@ export const COLORI_PORTALE = Object.freeze({
   cruscotto: "#0f5c55", // petrol green
   outbound: "#7f1d1d", // bordeaux
   configuratore: "#1b3a69", // navy: it has public pages, and public is always the original navy
-  dataapi: "#57534e", // stone grey (Data API admin, vuscom-db#89); never violet (Gabriele 11/12/2026)
+  dataapi: "#4c1d95", // violet (Data API admin, vuscom-db#89)
   braineditor: "#b45309", // amber (Brain Editor, BrainEditor#1)
 });
 
@@ -62,9 +62,6 @@ function hash(testo) {
   return h;
 }
 
-// Hues never used: no violet anywhere (Gabriele 11/12/2026)
-export const VIOLA = [245, 325]; // a margin over the 250-320 violet band: rounding to #rrggbb moves the hue a little
-
 // Fixed saturation/lightness: dark enough for the white V to stay readable.
 const TONI = [
   [0.62, 0.32],
@@ -85,9 +82,7 @@ export function coloreAutomatico(codice) {
   const partenza = hash(codice) % 360;
   for (const [s, l] of TONI)
     for (let i = 0; i < 360; i++) {
-      const tinta = (partenza + i * 137.508) % 360;
-      if (tinta >= VIOLA[0] && tinta <= VIOLA[1]) continue;
-      const colore = hslHex(tinta, s, l);
+      const colore = hslHex((partenza + i * 137.508) % 360, s, l);
       if (occupati.every((o) => distanzaRgb(colore, o) >= DISTANZA_MINIMA_COLORI)) return colore;
     }
   return null; // unreachable with today's registry; the neutral V is the safe fallback

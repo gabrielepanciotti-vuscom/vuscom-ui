@@ -1,16 +1,15 @@
 import { forwardRef } from "react";
-import { Check, Loader2, XCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { cn } from "../lib/cn.js";
-import useAsyncAction from "../lib/useAsyncAction.js";
 
 const VARIANTI = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
   outline:
     "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
   ghost: "hover:bg-accent hover:text-accent-foreground",
   destructive:
-    "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+    "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-xs",
   link: "text-primary underline-offset-4 hover:underline",
 };
 const TAGLIE = {
@@ -22,7 +21,7 @@ const TAGLIE = {
 export const buttonClasses = (variant = "primary", size = "md") =>
   cn(
     "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     VARIANTI[variant],
     TAGLIE[size],
@@ -58,58 +57,9 @@ function Rotolo({ risultato, children }) {
   );
 }
 
-const ETICHETTE = { success: "Fatto", error: "Riprova" };
-// The outcome takes over any variant for a moment, then the button is itself again.
-const ESITO = {
-  success: "!border-transparent !bg-success !text-success-foreground",
-  error: "!border-transparent !bg-destructive !text-destructive-foreground",
-};
-const ICONA_ESITO = { success: Check, error: XCircle };
-const niente = () => {};
-
-// Line on the bottom edge for long operations: a share when known, a sweep when not.
-function Avanzamento({ valore }) {
-  const noto = typeof valore === "number";
-  const pct = noto ? Math.round(Math.min(100, Math.max(0, valore))) : undefined;
-  return (
-    <>
-      {noto && (
-        <span className="min-w-8 font-mono text-xs tabular-nums opacity-70">
-          {pct}%
-        </span>
-      )}
-      <span
-        role="progressbar"
-        aria-label="Avanzamento"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden"
-      >
-        {noto ? (
-          <span
-            className="absolute inset-0 origin-left bg-current transition-transform duration-150 ease-linear"
-            style={{ transform: `scaleX(${pct / 100})` }}
-          />
-        ) : (
-          <span className="absolute inset-y-0 w-1/3 animate-indet bg-current" />
-        )}
-      </span>
-    </>
-  );
-}
-
 /**
  * `risultato`: what pressing it gets you; the label rolls to it on hover and
  * keyboard focus (both texts stay in the DOM, so the name carries both).
- *
- * `onAction`: the operation; if it returns a promise the button waits, then
- * shows the outcome in itself (`actionLabels` `{ pending, success, error }`,
- * `resetAfter` ms) and goes back to idle. No toast needed. A rejection also
- * reaches `onActionError`.
- *
- * `progress`: a number 0–100 or `true` (unknown) draws a line on the bottom
- * edge; with `onAction` only while it runs, alone for as long as it is set.
  */
 const Button = forwardRef(function Button(
   {
@@ -124,71 +74,33 @@ const Button = forwardRef(function Button(
     type = "button",
     disabled,
     risultato,
-    onAction,
-    actionLabels,
-    resetAfter,
-    onActionError,
-    progress,
-    onClick,
     ...props
   },
   ref,
 ) {
-  const ciclo = useAsyncAction({
-    action: onAction ?? niente,
-    resetAfter,
-    onError: onActionError,
-  });
-  const stato = onAction ? ciclo.status : "idle";
-  const etichette = { ...ETICHETTE, ...actionLabels };
-  const haProgress = progress !== undefined && progress !== null && progress !== false;
-  const barra = haProgress && (onAction ? stato === "pending" : true);
-  const occupato = loading || stato === "pending" || barra;
-  const rotola = risultato !== undefined && risultato !== null && stato === "idle" && !occupato;
-  const IconaEsito = ICONA_ESITO[stato];
-  const testo =
-    stato === "pending" ? (etichette.pending ?? children) : (etichette[stato] ?? children);
+  const rotola = risultato !== undefined && risultato !== null;
   return (
     <button
       ref={ref}
       type={type}
       {...props}
       // After the spread on purpose: a caller's disabled={false} must never re-enable a loading button.
-      disabled={disabled || occupato}
-      aria-busy={occupato || undefined}
-      data-state={onAction ? stato : undefined}
-      onClick={(e) => {
-        onClick?.(e);
-        if (onAction && !e.defaultPrevented) ciclo.run();
-      }}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         buttonClasses(variant, size),
         fullWidth && "w-full",
         rotola && "group/risultato",
-        barra && "relative overflow-hidden",
-        ESITO[stato],
         className,
       )}
     >
-      {barra ? null : occupato ? (
+      {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-      ) : IconaEsito ? (
-        <IconaEsito className="h-4 w-4 animate-fade-in" aria-hidden />
       ) : (
         Icon && <Icon className="h-4 w-4" aria-hidden />
       )}
-      {rotola ? (
-        <Rotolo risultato={risultato}>{children}</Rotolo>
-      ) : onAction ? (
-        // Live region present from the start, so the outcome is announced.
-        <span aria-live="polite">{testo}</span>
-      ) : (
-        children
-      )}
-      {barra && <Avanzamento valore={progress} />}
-      {!occupato && stato === "idle" && IconRight && (
-        <IconRight className="h-4 w-4" aria-hidden />
-      )}
+      {rotola ? <Rotolo risultato={risultato}>{children}</Rotolo> : children}
+      {!loading && IconRight && <IconRight className="h-4 w-4" aria-hidden />}
     </button>
   );
 });

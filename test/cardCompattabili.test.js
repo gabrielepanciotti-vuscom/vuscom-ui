@@ -21,6 +21,8 @@ function tester(file) {
 
 test("card-compattabili: hand-made card, aside or opt-out without reason block", () => {
   expect(tester(`export const P = () => <div className="rounded-xl border bg-card p-5 shadow-sm">x</div>;`)).toHaveLength(1);
+  // Tailwind 4 spelling of the same card look (2.x portals).
+  expect(tester(`export const P = () => <div className="rounded-xl border p-5 shadow-xs">x</div>;`)).toHaveLength(1);
   expect(tester(`export const P = () => <aside className="w-64">filtri</aside>;`)).toHaveLength(1);
   expect(tester(`import { Card } from "@vuscom/ui";\nexport const P = () => <Card notCollapsible>x</Card>;`)).toHaveLength(1);
   expect(tester(`import { Section } from "@vuscom/ui";\nexport const P = () => <Section title="A" notCollapsible="">x</Section>;`)).toHaveLength(1);

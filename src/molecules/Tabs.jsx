@@ -50,20 +50,6 @@ export default function Tabs({
     setPannelloPresente(Boolean(doc?.getElementById(idAttivo)));
   });
   const collega = controllaPannello ?? pannelloPresente;
-  // More tabs off the right edge (phone): fade that edge so the cut label reads as "scroll for more"
-  const [altroADestra, setAltroADestra] = useState(false);
-  const misura = () => {
-    const el = listRef.current;
-    if (el) setAltroADestra(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
-  };
-  useLayoutEffect(() => {
-    misura();
-    // jsdom (test) has no ResizeObserver: the first measure is enough
-    if (typeof ResizeObserver === "undefined" || !listRef.current) return undefined;
-    const ro = new ResizeObserver(misura);
-    ro.observe(listRef.current);
-    return () => ro.disconnect();
-  }, [items.length]);
   const vai = (i) => {
     const n = (i + items.length) % items.length;
     onChange?.(items[n].id);
@@ -74,11 +60,8 @@ export default function Tabs({
       ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
-      onScroll={misura}
-      data-altro-a-destra={altroADestra || undefined}
       className={cn(
-        "flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        altroADestra && "[mask-image:linear-gradient(to_right,black_80%,transparent)]",
+        "flex gap-6 overflow-x-auto overflow-y-hidden border-b border-border scrollbar-none [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >

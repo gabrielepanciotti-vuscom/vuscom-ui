@@ -24,7 +24,7 @@ export default function TabellaGrafico({
         aria-expanded={aperta}
         aria-controls={id}
         onClick={() => setAperta((v) => !v)}
-        className="rounded-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         {aperta ? etichette.nascondi : etichette.mostra}
       </button>

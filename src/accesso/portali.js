@@ -41,7 +41,7 @@ export const PORTALI_INTERNI = Object.freeze([
   },
   {
     codice: "braineditor",
-    nome: "BrainManager",
+    nome: "Brain Editor",
     // Moves to https://brain-editor.vuscom.dev when the portal gets its .dev host.
     interno: "http://brain-editor.vuscom.local",
   },

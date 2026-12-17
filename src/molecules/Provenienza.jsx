@@ -61,7 +61,7 @@ export default function Provenienza({
         aria-controls={aperto ? id : undefined}
         onClick={() => setAperto((v) => !v)}
         className={cn(
-          "inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
           aperto && "bg-accent text-foreground",
         )}
       >
@@ -101,7 +101,7 @@ export default function Provenienza({
               <figcaption className="text-muted-foreground">
                 {L.interrogazione}
               </figcaption>
-              <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded bg-muted px-2 py-1.5 font-mono text-[11px] leading-relaxed">
+              <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-sm bg-muted px-2 py-1.5 font-mono text-[11px] leading-relaxed">
                 {interrogazione}
               </pre>
             </figure>
