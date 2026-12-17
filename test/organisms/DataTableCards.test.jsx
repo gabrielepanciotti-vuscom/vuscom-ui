@@ -22,3 +22,27 @@ test("rende una Card accessibile con etichetta e valore per ogni colonna", async
   expect(onRowClick).toHaveBeenCalledWith(riga);
   expect(card).toHaveClass("focus-visible:ring-2");
 });
+
+test("srOnly keeps the mobile label accessible and gives actions the full row", () => {
+  render(
+    <DataTableCards
+      columns={[
+        { key: "name", header: "Nome" },
+        {
+          key: "actions",
+          header: "Azioni",
+          srOnly: true,
+          cell: () => <button type="button">Apri</button>,
+        },
+      ]}
+      rows={[{ id: 1, name: "Ada" }]}
+      rowKey={(row) => row.id}
+      massimi={{}}
+    />,
+  );
+  expect(screen.getByText("Azioni", { selector: "dt" })).toHaveClass("sr-only");
+  const action = screen.getByRole("button", { name: "Apri" });
+  expect(action.closest("dd")).toHaveClass("col-span-2");
+  expect(screen.getByText("Nome")).not.toHaveClass("sr-only");
+  expect(screen.getByText("Ada")).not.toHaveClass("col-span-2");
+});
