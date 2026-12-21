@@ -11,7 +11,7 @@ import {
 } from "chart.js";
 import { BarChart3 } from "lucide-react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -26,7 +26,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -5958,8 +5958,8 @@ function DataTableCards({
         onRowClick && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       ),
       children: /* @__PURE__ */ jsx41("dl", { className: "space-y-2", children: columns.map((colonna) => /* @__PURE__ */ jsxs36("div", { className: "grid grid-cols-2 gap-3 text-sm", children: [
-        /* @__PURE__ */ jsx41("dt", { className: "text-muted-foreground", children: colonna.header }),
-        /* @__PURE__ */ jsx41("dd", { className: "min-w-0 text-right", children: valoreCella(colonna, riga, massimi) })
+        /* @__PURE__ */ jsx41("dt", { className: colonna.srOnly ? "sr-only" : "text-muted-foreground", children: colonna.header }),
+        /* @__PURE__ */ jsx41("dd", { className: cn("min-w-0 text-right", colonna.srOnly && "col-span-2"), children: valoreCella(colonna, riga, massimi) })
       ] }, colonna.key)) })
     },
     rowKey(riga)
