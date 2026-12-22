@@ -47,7 +47,8 @@
     "test": "vitest run",
     "catalogo": "vite catalogo",
     "notifica": "node scripts/rilascia-e-notifica.mjs",
-    "deriva": "node scripts/controlla-deriva.mjs"
+    "deriva": "node scripts/controlla-deriva.mjs",
+    "role-probe": "vitest run --maxWorkers=1 test/navTree.test.js test/utenti/AccessOnly.test.jsx test/AppSidebar.test.jsx"
   },
   "peerDependencies": {
     "chart.js": "^4.4.1",
