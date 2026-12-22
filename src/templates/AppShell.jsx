@@ -70,8 +70,8 @@ function activeGroupIds(nodes, pathname) {
  * scrolling content area. Must be rendered inside a Router.
  * `compattaAdOgniPagina` makes every navigation start with a compact sidebar
  * (opt-in per portal: the default keeps the user's saved preference).
- * `azioniSidebar` is a node, or `({ compressa }) => node` so it can change
- * shape with the sidebar (e.g. `azioniSegnalazioni`): open, it gets its own
+ * `azioniSidebar` is a node, or `({ compressa, chiudiMenu }) => node` so it can change
+ * shape with the sidebar and close the mobile menu (e.g. `azioniSegnalazioni`): open, it gets its own
  * row in the footer above the theme toggle; collapsed, it stacks over the
  * toggle. The shell takes it from outside, so this entry never imports
  * `@vuscom/ui/segnalazioni`.
@@ -199,7 +199,7 @@ export default function AppShell({
       : collapsed;
   const azioni =
     typeof azioniSidebar === "function"
-      ? azioniSidebar({ compressa })
+      ? azioniSidebar({ compressa, chiudiMenu: () => setIsOpen(false) })
       : azioniSidebar;
 
   return (

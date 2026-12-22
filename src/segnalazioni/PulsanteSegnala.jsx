@@ -17,10 +17,15 @@ const ETICHETTA = "Segnala un problema";
 export default function PulsanteSegnala({
   compatto = false,
   riga = false,
+  onApri,
   className,
 }) {
   const { abilitato, apri, stato } = useSegnalazioni();
   if (!abilitato) return null;
+  const avvia = () => {
+    onApri?.();
+    apri();
+  };
   const occupato = stato !== "inattivo";
   if (compatto)
     return (
@@ -30,7 +35,7 @@ export default function PulsanteSegnala({
           label={ETICHETTA}
           title={ETICHETTA}
           size="sm"
-          onClick={apri}
+          onClick={avvia}
           disabled={occupato}
           className={className}
         />
@@ -41,7 +46,7 @@ export default function PulsanteSegnala({
       <button
         type="button"
         data-segnala-ignora
-        onClick={apri}
+        onClick={avvia}
         disabled={occupato}
         className={cn(
           "flex w-full items-center gap-2 rounded-md bg-muted/60 px-2 py-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
@@ -58,7 +63,7 @@ export default function PulsanteSegnala({
         variant="ghost"
         size="sm"
         icon={Bug}
-        onClick={apri}
+        onClick={avvia}
         disabled={occupato}
         className={className}
       >
@@ -69,6 +74,7 @@ export default function PulsanteSegnala({
 }
 
 /** `AppShell` `azioniSidebar`: a labelled row when open, the icon when collapsed. */
-export function azioniSegnalazioni({ compressa }) {
-  return compressa ? <PulsanteSegnala compatto /> : <PulsanteSegnala riga />;
+export function azioniSegnalazioni({ compressa, chiudiMenu }) {
+  // On a phone the open menu covers the page: nothing could be picked under it.
+  return <PulsanteSegnala compatto={compressa} riga={!compressa} onApri={chiudiMenu} />;
 }
