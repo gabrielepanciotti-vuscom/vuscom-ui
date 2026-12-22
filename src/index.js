@@ -17,6 +17,7 @@ export { default as Spinner } from "./atoms/Spinner.jsx";
 export { default as ProgressBar } from "./atoms/ProgressBar.jsx";
 export { default as Kbd } from "./atoms/Kbd.jsx";
 export { default as Field } from "./molecules/Field.jsx";
+export { default as SessionComposer, useSessionSendShortcut } from "./molecules/SessionComposer.jsx";
 export { default as AlertStack } from "./molecules/AlertStack.jsx";
 export { default as DenseRow } from "./molecules/DenseRow.jsx";
 export { default as InlineEditRow } from "./molecules/InlineEditRow.jsx";

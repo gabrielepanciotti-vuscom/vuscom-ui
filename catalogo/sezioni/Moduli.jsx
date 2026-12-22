@@ -10,6 +10,7 @@ import {
   SegmentedControl,
   Section,
   Select,
+  SessionComposer,
   Tabs,
   useTabIds,
   Textarea,
@@ -24,6 +25,7 @@ const OPZIONI = [
 ];
 
 export default function Moduli() {
+  const [message, setMessage] = useState("");
   const [sel, setSel] = useState("a");
   const [vuota, setVuota] = useState(null);
   const [on, setOn] = useState(true);
@@ -77,6 +79,9 @@ export default function Moduli() {
             aria-label="Disabilitata"
           />
         </div>
+      </Section>
+      <Section title="Messaggio alla sessione" description="Prova locale. Invio va a capo. La scorciatoia simula la consegna e svuota il campo.">
+        <SessionComposer value={message} onChange={setMessage} onSend={() => setMessage("")} />
       </Section>
       <Section title="Caricamento file">
         <div className="grid max-w-3xl gap-4 md:grid-cols-2">

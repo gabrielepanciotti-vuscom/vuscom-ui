@@ -57,8 +57,12 @@ export default function DataTableCards({
           <dl className="space-y-2">
             {columns.map((colonna) => (
               <div key={colonna.key} className="grid grid-cols-2 gap-3 text-sm">
-                <dt className="text-muted-foreground">{colonna.header}</dt>
-                <dd className="min-w-0 text-right">{valoreCella(colonna, riga, massimi)}</dd>
+                <dt className={colonna.srOnly ? "sr-only" : "text-muted-foreground"}>
+                  {colonna.header}
+                </dt>
+                <dd className={cn("min-w-0 text-right", colonna.srOnly && "col-span-2")}>
+                  {valoreCella(colonna, riga, massimi)}
+                </dd>
               </div>
             ))}
           </dl>
