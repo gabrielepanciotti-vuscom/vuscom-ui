@@ -280,13 +280,14 @@ const difformita = trovati.map((t) => {
 });
 const bloccanti = difformita.filter((d) => d.gravita === "blocca");
 const avvisi = difformita.filter((d) => d.gravita === "avvisa");
-const esito = bloccanti.length ? "bloccante" : avvisi.length ? "avvisi" : "ok";
+const incomplete = fonti.length > 0 && process.argv.includes("--collaudo");
+const esito = bloccanti.length ? "bloccante" : incomplete ? "non_collaudato" : avvisi.length ? "avvisi" : "ok";
 const risposta = {
-  contratto: "collaudo/1",
+  ...(!fonti.length || incomplete || bloccanti.length ? { contratto: "collaudo/1" } : {}),
   servizio: `vuscom-ui.conformita${pkg.name ? `.${pkg.name}` : ""}`,
   esito,
-  collaudato: true,
-  salto: null,
+  collaudato: esito !== "non_collaudato",
+  salto: esito === "non_collaudato" ? "Fonte non disponibile: " + fonti.join(", ") : null,
   struttura,
   regole: { versione: REGOLE.versione, totale: REGOLE.regole.length, da_validare: 0 },
   bloccanti,
@@ -298,7 +299,7 @@ const risposta = {
 if (JSON_OUT) {
   console.log(JSON.stringify(risposta, null, 2));
 } else {
-  const segno = { ok: "OK", avvisi: "AVVISI", bloccante: "BLOCCANTE" }[esito];
+  const segno = { non_collaudato: "NON COLLAUDATO", ok: "OK", avvisi: "AVVISI", bloccante: "BLOCCANTE" }[esito];
   console.log(`Conformità @vuscom/ui (${PACCHETTO.version}) — ${segno}`);
   for (const d of [...bloccanti, ...avvisi])
     console.log(`  [${d.gravita === "blocca" ? "BLOCCA" : "avvisa"}] ${d.codice}: ${d.messaggio}${d.evidenza ? `  (${d.evidenza})` : ""}`);

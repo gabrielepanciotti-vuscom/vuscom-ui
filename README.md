@@ -659,3 +659,7 @@ In Vite importa `versionPlugin` da `@vuscom/ui/vite` e aggiungi `versionPlugin()
 da `@vuscom/ui`. Servi `/version.json` senza cache. Se il portale è in una sottocartella
 passa `{ url: "/portale/version.json" }`. Il controllo avviene al montaggio, al ritorno
 sulla scheda e ogni cinque minuti. La nuova versione si apre al prossimo cambio di percorso.
+
+Per il formato collaudatore 1.0.0 esegui `npx vuscom-ui-conformita --json --collaudo`.
+Una fonte indisponibile produce `non_collaudato` in assenza di errori bloccanti.
+Senza `--collaudo` resta il verdetto locale delle versioni precedenti.

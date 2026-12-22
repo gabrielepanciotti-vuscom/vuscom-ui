@@ -9,7 +9,7 @@ it("warns until both hook and version asset are configured", () => {
     mkdirSync(join(cwd,"src"));
     writeFileSync(join(cwd,"package.json"),"{}");
     const check = () => {
-      const result = spawnSync(process.execPath,[resolve("bin/conformita.mjs"),"--offline","--json"],{cwd});
+      const result = spawnSync(process.execPath,[resolve("bin/conformita.mjs"),"--offline","--json","--collaudo"],{cwd});
       const report = JSON.parse(result.stdout);
       expect(report.contratto).toBe("collaudo/1");
       expect(report.generato_il).toMatch(/T\d\d:\d\d:\d\dZ$/);
@@ -21,5 +21,22 @@ it("warns until both hook and version asset are configured", () => {
     expect(check()).toBe(true);
     writeFileSync(join(cwd,"vite.config.js"),"export default {plugins:[versionPlugin()]}");
     expect(check()).toBe(false);
+  } finally { rmSync(cwd,{recursive:true}); }
+});
+
+it("reports an unavailable tag check without blocking a conforming portal", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "portal-offline-"));
+  try {
+    mkdirSync(join(cwd,"src"));
+    writeFileSync(join(cwd,"package.json"), JSON.stringify({
+      dependencies: {"@vuscom/ui":"1.46.0"}, vuscomUi:{struttura:"propria"}
+    }));
+    writeFileSync(join(cwd,"src/App.jsx"),'import "@vuscom/ui/theme.css"');
+    writeFileSync(join(cwd,"tailwind.config.js"),'require("@vuscom/ui/preset")');
+    const result = spawnSync(process.execPath,[resolve("bin/conformita.mjs"),"--offline","--json","--collaudo"],{cwd});
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      esito:"non_collaudato", collaudato:false, salto:expect.stringContaining("tag")
+    });
+    expect(result.status).toBe(0);
   } finally { rmSync(cwd,{recursive:true}); }
 });
