@@ -50,6 +50,7 @@ Configuratore, OutBound. Usano il pacchetto ma non sono ancora registrati: Brain
 - 1 dominio → subagent singolo · 2+ sequenziali → catena · 2+ indipendenti → worktree paralleli
 
 ## Docs
+[Feature flows](.claude/docs/flows/README.md) trace kit behavior from triggers to outputs and errors.
 `.claude/docs/`: `project_spec.md`, `architecture.md`, `deployment.md`, `backlog.md` (puntatore agli issue),
 `database.md` (nessun DB), `api.md` (endpoint che i moduli chiamano sul backend del portale).
 
