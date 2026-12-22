@@ -20,6 +20,8 @@ it("warns until both hook and version asset are configured", () => {
     writeFileSync(join(cwd,"src/App.jsx"),"useAggiornamentoVersione()");
     expect(check()).toBe(true);
     writeFileSync(join(cwd,"vite.config.js"),"export default {plugins:[versionPlugin()]}");
+    expect(check()).toBe(true); // notice thrown away
+    writeFileSync(join(cwd,"src/App.jsx"),"const avviso = useAggiornamentoVersione()");
     expect(check()).toBe(false);
   } finally { rmSync(cwd,{recursive:true}); }
 });

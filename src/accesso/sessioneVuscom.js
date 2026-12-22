@@ -4,6 +4,13 @@ export const BASE_SSO = "/api/auth/sso";
 
 // Concurrent 401s (several requests failing together) share one exchange.
 let inCorso = null;
+// Grows at every logout: an exchange started before it answers `null`, whatever arrives.
+let uscite = 0;
+
+function annullaScambio() {
+  uscite += 1;
+  inCorso = null;
+}
 
 /**
  * Trades the VUS COM session cookie (`vuscom_auth.sso`) for this portal's login
@@ -12,27 +19,32 @@ let inCorso = null;
  */
 export function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
   if (!inCorso) {
-    inCorso = (async () => {
+    const allInizio = uscite;
+    const scambio = (async () => {
       try {
         const res = await fetch(`${base}/scambia`, { method: "POST", credentials: "same-origin" });
-        return res.ok ? await res.json() : null;
+        const dati = res.ok ? await res.json() : null;
+        return uscite === allInizio ? dati : null;
       } catch {
         return null;
       } finally {
-        inCorso = null;
+        if (inCorso === scambio) inCorso = null;
       }
     })();
+    inCorso = scambio;
   }
   return inCorso;
 }
 
-/** Ends the VUS COM session on this browser (every portal). Never throws. */
+/** Ends the VUS COM session of this browser (every portal), exchanges under way included. Never throws. */
 export async function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+  annullaScambio();
   try {
     await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
   } catch {
     // offline: the portal logout still happens
   }
+  annullaScambio(); // one may have started while the logout was on its way
 }
 
 /**

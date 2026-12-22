@@ -1,17 +1,36 @@
-import { useEffect, useRef } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import AvvisoVersione from "../molecules/AvvisoVersione.jsx";
 
 const reloadPage = () => window.location.reload();
 
-// An open form must survive polling. Reload only after navigation, or on
-// a missing lazy chunk, once per build to avoid reload loops when offline.
+function nothingToLose(hasUnsavedChanges) {
+  try {
+    return hasUnsavedChanges?.() === false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Opens a newly published version after a navigation or on a missing lazy chunk, never while
+ * polling. The page reloads by itself only when `hasUnsavedChanges()` answers exactly `false`;
+ * any other answer, or no function, counts as unsaved work and the person decides.
+ * Returns the notice (or `null`): render it, once, in the root component.
+ */
 export function useAggiornamentoVersione({
   id = typeof __VUSCOM_BUILD_ID__ === "undefined" ? null : __VUSCOM_BUILD_ID__,
   url = "/version.json",
   reload = reloadPage,
+  hasUnsavedChanges,
 } = {}) {
   const { pathname } = useLocation();
   const stale = useRef(false);
+  const [notice, setNotice] = useState(false);
+  const unsavedCheck = useRef(hasUnsavedChanges);
+  useEffect(() => {
+    unsavedCheck.current = hasUnsavedChanges;
+  });
 
   useEffect(() => {
     if (!id) return;
@@ -32,7 +51,14 @@ export function useAggiornamentoVersione({
     }
     function missingChunk(event) {
       if (!navigator.onLine) return;
+      if (!nothingToLose(unsavedCheck.current)) {
+        // Not prevented: the failed import reaches the portal's error boundary.
+        stale.current = true;
+        setNotice(true);
+        return;
+      }
       try {
+        // Once per build, to avoid reload loops.
         if (sessionStorage.getItem("vuscom.chunkRetry") === id) return;
         sessionStorage.setItem("vuscom.chunkRetry", id);
       } catch {
@@ -56,9 +82,15 @@ export function useAggiornamentoVersione({
   const previous = useRef(pathname);
   useEffect(() => {
     if (previous.current !== pathname && stale.current) {
-      stale.current = false;
-      reload();
+      if (nothingToLose(unsavedCheck.current)) {
+        stale.current = false;
+        reload();
+      } else setNotice(true);
     }
     previous.current = pathname;
   }, [pathname, reload]);
+
+  return notice
+    ? createElement(AvvisoVersione, { onReload: () => reload(), onLater: () => setNotice(false) })
+    : null;
 }

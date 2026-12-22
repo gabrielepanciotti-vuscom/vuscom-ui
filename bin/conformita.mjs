@@ -122,9 +122,10 @@ if (!dichiarata) {
 
 const viteConfig = ["js", "ts", "mjs", "mts", "cjs", "cts"]
   .map(ext => leggi(join(RADICE, "vite.config." + ext))).find(Boolean);
-if (viteConfig && (!tutto(/useAggiornamentoVersione\s*\(/).length ||
+// The hook returns the notice: called without using it, unsaved work would hide the new version.
+if (viteConfig && (!tutto(/[={(,:]\s*useAggiornamentoVersione\s*\(/).length ||
     !/versionPlugin\s*\(|version\.json/.test(viteConfig)))
-  segnala("aggiornamento-versione", "Verifica useAggiornamentoVersione e il plugin che genera version.json", "src/ e vite.config.*");
+  segnala("aggiornamento-versione", "Mostra l'avviso restituito da useAggiornamentoVersione e verifica il plugin che genera version.json", "src/ e vite.config.*");
 
 // preset + tema
 const tailwind = ["tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts"]

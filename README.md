@@ -656,9 +656,21 @@ await esciSessioneVuscom();
 ### Aggiornamento alla navigazione
 In Vite importa `versionPlugin` da `@vuscom/ui/vite` e aggiungi `versionPlugin()` a
 `plugins`. Nel componente principale sotto il router chiama `useAggiornamentoVersione()`
-da `@vuscom/ui`. Servi `/version.json` senza cache. Se il portale è in una sottocartella
+da `@vuscom/ui` **e mostra ciò che restituisce** (l'avviso, o `null`):
+
+```jsx
+const avvisoVersione = useAggiornamentoVersione({ hasUnsavedChanges: () => bozzaAperta });
+return <>{avvisoVersione}<Rotte /></>;
+```
+
+La pagina si ricarica da sola solo se `hasUnsavedChanges()` risponde esattamente `false`. Con
+`true`, senza la funzione, con un'altra risposta o con un errore compare l'avviso con «Ricarica
+ora» e «Più tardi»: decide la persona e la bozza resta. Un componente `lazy` che non si carica
+passa l'errore al portale: senza un error boundary attorno, React smonta la pagina e la bozza si
+perde. Servi `/version.json` senza cache. Se il portale è in una sottocartella
 passa `{ url: "/portale/version.json" }`. Il controllo avviene al montaggio, al ritorno
-sulla scheda e ogni cinque minuti. La nuova versione si apre al prossimo cambio di percorso.
+sulla scheda e ogni cinque minuti. La nuova versione si apre, o si annuncia, al prossimo cambio
+di percorso.
 
 Per il formato collaudatore 1.0.0 esegui `npx vuscom-ui-conformita --json --collaudo`.
 Una fonte indisponibile produce `non_collaudato` in assenza di errori bloccanti.

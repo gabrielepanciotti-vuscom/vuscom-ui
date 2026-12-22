@@ -45,3 +45,21 @@ test("rete giù: null, ed esci non solleva", async () => {
   expect(await scambiaSessioneVuscom()).toBeNull();
   await expect(esciSessioneVuscom()).resolves.toBeUndefined();
 });
+
+test("uscita durante uno scambio: la risposta in ritardo non rientra", async () => {
+  const attese = [];
+  vi.stubGlobal("fetch", vi.fn((url) => url.endsWith("/esci")
+    ? Promise.resolve({ ok: true, status: 204 })
+    : new Promise((ok) => attese.push(() => ok({ ok: true, status: 200, json: async () => ({ token: "t" }) })))));
+  const prima = scambiaSessioneVuscom();
+  const uscita = esciSessioneVuscom();
+  const durante = scambiaSessioneVuscom(); // a 401 of the page closing down
+  await uscita;
+  attese.forEach((rispondi) => rispondi());
+  expect(await prima).toBeNull();
+  expect(await durante).toBeNull();
+  // a login afterwards starts from a fresh exchange
+  const dopo = scambiaSessioneVuscom();
+  attese.at(-1)();
+  expect(await dopo).toEqual({ token: "t" });
+});
