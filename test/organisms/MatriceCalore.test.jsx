@@ -64,3 +64,13 @@ test("optional columns off, empty state", () => {
   rerender(<MatriceCalore righe={[]} periodi={periodi} />);
   expect(screen.getByText("Nessun dato nel periodo")).toBeInTheDocument();
 });
+
+test("wider than its space: a named region that the keyboard can scroll", () => {
+  const largo = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+  try {
+    render(<MatriceCalore righe={righe} periodi={periodi} caption="Contratti per mese" />);
+    expect(screen.getByRole("region", { name: "Contratti per mese" })).toHaveAttribute("tabindex", "0");
+  } finally {
+    largo.mockRestore();
+  }
+});

@@ -90,3 +90,10 @@ test("empty state without series", () => {
   render(<GraficoBarre periodi={periodi} serie={[]} />);
   expect(screen.getByText("Nessun dato nel periodo")).toBeInTheDocument();
 });
+
+test("the hidden table sits in an sr-only wrapper: on the table itself it would widen the page", () => {
+  render(<GraficoBarre titolo="Esiti" periodi={periodi} serie={serie} />);
+  const tabella = screen.getByRole("table");
+  expect(tabella).not.toHaveClass("sr-only");
+  expect(tabella.parentElement).toHaveClass("sr-only");
+});

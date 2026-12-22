@@ -65,7 +65,7 @@ export { default as Alert } from "./organisms/Alert.jsx";
 export { default as Pagination } from "./organisms/Pagination.jsx";
 export { default as DataTable } from "./organisms/DataTable.jsx";
 export { default as BarraInline } from "./organisms/BarraInline.jsx";
-export { default as MatriceCalore, intensita, coloreTesto, SOGLIA_TESTO_CHIARO } from "./organisms/MatriceCalore.jsx";
+export { default as MatriceCalore, intensita } from "./organisms/MatriceCalore.jsx";
 export {
   default as BarraFiltriPeriodo,
   GRANULARITA_REPORT,

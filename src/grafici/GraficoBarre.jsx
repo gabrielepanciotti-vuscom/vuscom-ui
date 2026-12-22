@@ -104,38 +104,41 @@ export default function GraficoBarre({
         </p>
       )}
       {/* The canvas is a picture: screen readers get the numbers as a table. */}
-      <table className="sr-only">
-        <caption>{titolo}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Periodo</th>
-            {serie.map((s) => (
-              <th key={s.id ?? s.label} scope="col">
-                {s.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {ps.map((p, j) => (
-            <tr key={p.key}>
-              <th scope="row">
-                {p.titolo}
-                {p.parziale ? " (parziale)" : ""}
-              </th>
+      {/* On a wrapper: a table ignores the 1px width of sr-only and widens the page. */}
+      <div className="sr-only">
+        <table>
+          <caption>{titolo}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Periodo</th>
               {serie.map((s) => (
-                <td key={s.id ?? s.label}>
-                  {formatValore(
-                    Number(
-                      Array.isArray(s.valori) ? s.valori[j] : s.valori?.[p.key],
-                    ) || 0,
-                  )}
-                </td>
+                <th key={s.id ?? s.label} scope="col">
+                  {s.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ps.map((p, j) => (
+              <tr key={p.key}>
+                <th scope="row">
+                  {p.titolo}
+                  {p.parziale ? " (parziale)" : ""}
+                </th>
+                {serie.map((s) => (
+                  <td key={s.id ?? s.label}>
+                    {formatValore(
+                      Number(
+                        Array.isArray(s.valori) ? s.valori[j] : s.valori?.[p.key],
+                      ) || 0,
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }

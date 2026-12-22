@@ -1,0 +1,11 @@
+- AppShell: the live frame of Area clienti, with the report button in its footer
+- PulsanteSegnala: the button whose name changes, open row and compact icon
+- SegnalazioniProvider: the released flow, from picking the element to sending
+- SegmentedControl: today or proposal
+- PageHeader: title of the example page
+- Card: the example block to point at
+- CardHeader: its title and fold control
+- CardContent: its body
+- DataTable: example rows to pick an element from
+- Badge: «Esempio»
+- ToastProvider: same provider as the live app

@@ -2,6 +2,7 @@ import { Inbox } from "lucide-react";
 import { cn } from "../lib/cn.js";
 import { formatNumero } from "../lib/format.js";
 import { periodLabel } from "../lib/periodi.js";
+import TopScrollX from "../molecules/TopScrollX.jsx";
 import { Card } from "./Card.jsx";
 import EmptyState from "./EmptyState.jsx";
 import { segnalaAttr } from "../segnalazioni/segnalaAttr.js";
@@ -29,24 +30,18 @@ export function intensita(valore, massimo) {
 }
 
 /**
- * Text colour readable on a cell: below SOGLIA_TESTO_CHIARO of background
- * alpha the primary tint is still light, so the text stays dark; above it the
- * background is dark enough for light text. Deterministic, alpha in 0..1.
+ * Strongest cell background. Up to here `text-foreground` keeps 4.5:1 in both themes; beyond it
+ * neither dark nor light text does (test/assiContrasto.test.jsx).
  */
-export const SOGLIA_TESTO_CHIARO = 0.65;
-export const coloreTesto = (alfa) =>
-  alfa >= SOGLIA_TESTO_CHIARO ? "text-primary-foreground" : "text-foreground";
+export const ALFA_MASSIMA = 0.8;
 
 function Cella({ valore, massimo, format, nd }) {
   const mancante = nd !== undefined && (valore === null || valore === undefined);
   const t = mancante ? 0 : intensita(valore, massimo);
-  const alfa = t > 0 ? 0.08 + 0.82 * t : 0;
+  const alfa = t > 0 ? 0.08 + (ALFA_MASSIMA - 0.08) * t : 0;
   return (
     <td
-      className={cn(
-        "px-3 py-2 text-right tabular-nums transition-colors",
-        coloreTesto(alfa),
-      )}
+      className="px-3 py-2 text-right tabular-nums text-foreground transition-colors"
       style={
         alfa
           ? { backgroundColor: `hsl(var(--primary) / ${alfa.toFixed(3)})` }
@@ -111,7 +106,7 @@ export default function MatriceCalore({
 
   return (
     <Card className={cn("p-0", className)} {...segnalaAttr(segnala)}>
-      <div className="overflow-x-auto scrollbar-thin">
+      <TopScrollX ariaLabel={caption || etichettaRighe} className="scrollbar-thin">
         <table className="w-full text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead className="border-b bg-muted/50 text-muted-foreground">
@@ -230,7 +225,7 @@ export default function MatriceCalore({
             </tfoot>
           )}
         </table>
-      </div>
+      </TopScrollX>
       {parziali && (
         <p className="border-t px-4 py-2 text-xs text-muted-foreground">
           * periodo parziale: il filtro lo taglia o non è ancora chiuso

@@ -5,10 +5,10 @@ import {
   ProgressBar,
   Tabs,
   MatriceCalore,
-  coloreTesto,
-  SOGLIA_TESTO_CHIARO,
   tabPanelId,
 } from "../src/index.js";
+import { readFileSync } from "node:fs";
+import { ALFA_MASSIMA } from "../src/organisms/MatriceCalore.jsx";
 import AppSidebar from "../src/AppSidebar.jsx";
 
 const VOCI = [
@@ -106,30 +106,39 @@ describe("AppSidebar — testi piccoli leggibili", () => {
   });
 });
 
-describe("MatriceCalore — colore del testo dall'intensità", () => {
-  test("soglia deterministica", () => {
-    expect(SOGLIA_TESTO_CHIARO).toBe(0.65);
-    expect(coloreTesto(0)).toBe("text-foreground");
-    expect(coloreTesto(0.55)).toBe("text-foreground");
-    expect(coloreTesto(0.649)).toBe("text-foreground");
-    expect(coloreTesto(0.65)).toBe("text-primary-foreground");
-    expect(coloreTesto(0.9)).toBe("text-primary-foreground");
+describe("MatriceCalore: numbers readable at every intensity", () => {
+  const css = readFileSync("src/theme/theme.css", "utf8");
+  const [light, dark] = [css.slice(0, css.indexOf(".dark")), css.slice(css.indexOf(".dark"))];
+  const rgb = (block, name) => {
+    const [h, s, l] = block.match(new RegExp(`--${name}: ([\\d.]+) ([\\d.]+)% ([\\d.]+)%`)).slice(1).map(Number);
+    const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+    return [0, 8, 4].map((n) => {
+      const k = (n + h / 30) % 12;
+      return l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    });
+  };
+  const luminance = (c) =>
+    c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  test.each([["light", light], ["dark", dark]])("%s theme keeps 4.5:1", (_, block) => {
+    const [text, card, primary] = ["foreground", "card", "primary"].map((n) => rgb(block, n));
+    for (let alfa = 0; alfa <= ALFA_MASSIMA; alfa += 0.05) {
+      const cell = primary.map((v, i) => v * alfa + card[i] * (1 - alfa));
+      expect(contrast(text, cell)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  test("le celle a media intensità hanno testo scuro, le piene chiaro", () => {
-    // 100 → alfa 0.90; 36 → sqrt 0.6 → alfa 0.572 (era bianco, contrasto 2.23)
+  test("the fullest cell stops at the maximum and keeps the page text colour", () => {
     const { container } = render(
-      <MatriceCalore
-        righe={[
-          { id: "r", label: "R", valori: { "2026-01": 100, "2026-02": 36 } },
-        ]}
-        periodi={["2026-01", "2026-02"]}
-      />,
+      <MatriceCalore righe={[{ id: "r", label: "R", valori: { "2026-01": 100 } }]} periodi={["2026-01"]} />,
     );
     const piena = container.querySelector('td[data-intensita="1.000"]');
-    const media = container.querySelector('td[data-intensita="0.600"]');
-    expect(piena).toHaveClass("text-primary-foreground");
-    expect(media).toHaveClass("text-foreground");
-    expect(media).not.toHaveClass("text-primary-foreground");
+    expect(piena.style.backgroundColor).toContain("0.8");
+    expect(piena).toHaveClass("text-foreground");
   });
 });
