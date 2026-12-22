@@ -41,6 +41,7 @@ export default function Section({
   return (
     <section
       id={id}
+      data-sezione={typeof title === "string" ? title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : undefined}
       data-collapsed={attiva ? String(compatta) : undefined}
       className={cn("space-y-3", className)}
     >
