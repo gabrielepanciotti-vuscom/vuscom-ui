@@ -50,25 +50,25 @@ var RUOLO_COLORE = {
 };
 var pillola = "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset";
 function BadgeRuolo({ ruolo }) {
-  if (!ruolo) return /* @__PURE__ */ jsx("span", { className: "text-slate-400 dark:text-slate-500", children: "\u2014" });
+  if (!ruolo) return /* @__PURE__ */ jsx("span", { className: "text-slate-500 dark:text-slate-400", children: "\u2014" });
   return /* @__PURE__ */ jsx("span", { className: `${pillola} capitalize ${RUOLO_COLORE[ruolo] || RUOLO_COLORE.viewer}`, children: etichettaRuolo(ruolo) });
 }
 function BadgePortale({ portale, ruolo }) {
   return /* @__PURE__ */ jsxs("span", { className: `${pillola} ${RUOLO_COLORE[ruolo] || RUOLO_COLORE.viewer}`, children: [
     etichettaPortale(portale),
-    ruolo && /* @__PURE__ */ jsxs("span", { className: "opacity-70", children: [
+    ruolo && /* @__PURE__ */ jsxs("span", { children: [
       "\xB7 ",
       etichettaRuolo(ruolo)
     ] })
   ] });
 }
 function ElencoPortali({ portali }) {
-  if (!portali?.length) return /* @__PURE__ */ jsx("span", { className: "text-slate-400 dark:text-slate-500", children: "\u2014" });
+  if (!portali?.length) return /* @__PURE__ */ jsx("span", { className: "text-slate-500 dark:text-slate-400", children: "\u2014" });
   return /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-1", children: portali.map((p) => /* @__PURE__ */ jsx(BadgePortale, { portale: p.portale, ruolo: p.ruolo }, p.portale)) });
 }
 function AltriPortali({ portali }) {
   const [aperto, setAperto] = useState(false);
-  if (!portali?.length) return /* @__PURE__ */ jsx("span", { className: "text-slate-400 dark:text-slate-500", children: "\u2014" });
+  if (!portali?.length) return /* @__PURE__ */ jsx("span", { className: "text-slate-500 dark:text-slate-400", children: "\u2014" });
   const Freccia = aperto ? ChevronDown : ChevronRight;
   return /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-start gap-1", children: [
     /* @__PURE__ */ jsxs(
@@ -162,7 +162,7 @@ function DataOra({ value, soloData = false }) {
 // src/molecules/TopScrollX.jsx
 import { useEffect, useRef, useState as useState2 } from "react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -177,7 +177,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2717,7 +2717,7 @@ function Aree({ organigramma }) {
     ...organigramma?.generale ? [["generale", `Generale \xB7 ${organigramma.generale}`]] : [],
     ...(organigramma?.aree || []).map((a) => [a.area, `${a.nome} \xB7 ${a.ruolo}`])
   ];
-  if (!voci.length) return /* @__PURE__ */ jsx4("span", { className: "text-slate-400 dark:text-slate-500", children: "\u2014" });
+  if (!voci.length) return /* @__PURE__ */ jsx4("span", { className: "text-slate-500 dark:text-slate-400", children: "\u2014" });
   return /* @__PURE__ */ jsx4("div", { className: "flex max-w-[260px] flex-wrap gap-1", children: voci.map(([k, t]) => /* @__PURE__ */ jsx4("span", { title: t, className: `${AREA} block max-w-[200px] truncate`, children: t }, k)) });
 }
 var CELLA = "px-3 py-2.5 align-middle";
@@ -2770,11 +2770,11 @@ function TabellaUtenti({ utenti, caricando, attore, apertoId, onAzione }) {
         return /* @__PURE__ */ jsxs4(
           "tr",
           {
-            className: `transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "opacity-60"} ${u.id === apertoId ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}`,
+            className: `transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "bg-slate-50 dark:bg-white/[0.03]"} ${u.id === apertoId ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}`,
             children: [
               /* @__PURE__ */ jsxs4("td", { className: `${CELLA} font-medium text-slate-800 dark:text-slate-100`, children: [
                 nomeCompleto(u),
-                io && /* @__PURE__ */ jsx4("span", { className: "ml-1.5 text-[11px] font-normal text-slate-400", children: "(tu)" })
+                io && /* @__PURE__ */ jsx4("span", { className: "ml-1.5 text-[11px] font-normal text-slate-500 dark:text-slate-400", children: "(tu)" })
               ] }),
               /* @__PURE__ */ jsx4("td", { className: `${CELLA} text-slate-600 dark:text-slate-300`, children: u.email || "\u2014" }),
               /* @__PURE__ */ jsxs4("td", { className: CELLA, children: [
@@ -3844,7 +3844,7 @@ import { ChevronDown as ChevronDown2, ChevronLeft, ChevronRight as ChevronRight2
 // src/atoms/tones.js
 var TESTO = {
   neutral: "text-muted-foreground",
-  primary: "text-brand-700 dark:text-primary",
+  primary: "text-brand-700 dark:text-brand-400",
   success: "text-green-800 dark:text-success",
   warning: "text-amber-800 dark:text-warning",
   danger: "text-red-700 dark:text-red-400",

@@ -13,7 +13,7 @@ import {
 } from "react";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle as XCircle2 } from "lucide-react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -28,7 +28,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2760,7 +2760,7 @@ var IconButton_default = IconButton;
 // src/atoms/tones.js
 var TESTO = {
   neutral: "text-muted-foreground",
-  primary: "text-brand-700 dark:text-primary",
+  primary: "text-brand-700 dark:text-brand-400",
   success: "text-green-800 dark:text-success",
   warning: "text-amber-800 dark:text-warning",
   danger: "text-red-700 dark:text-red-400",
@@ -4966,10 +4966,15 @@ var ETICHETTA = "Segnala un problema";
 function PulsanteSegnala({
   compatto = false,
   riga = false,
+  onApri,
   className
 }) {
   const { abilitato, apri, stato } = useSegnalazioni();
   if (!abilitato) return null;
+  const avvia = () => {
+    onApri?.();
+    apri();
+  };
   const occupato = stato !== "inattivo";
   if (compatto)
     return /* @__PURE__ */ jsx18("span", { "data-segnala-ignora": true, className: "inline-flex", children: /* @__PURE__ */ jsx18(
@@ -4979,7 +4984,7 @@ function PulsanteSegnala({
         label: ETICHETTA,
         title: ETICHETTA,
         size: "sm",
-        onClick: apri,
+        onClick: avvia,
         disabled: occupato,
         className
       }
@@ -4990,7 +4995,7 @@ function PulsanteSegnala({
       {
         type: "button",
         "data-segnala-ignora": true,
-        onClick: apri,
+        onClick: avvia,
         disabled: occupato,
         className: cn(
           "flex w-full items-center gap-2 rounded-md bg-muted/60 px-2 py-1.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50",
@@ -5008,15 +5013,15 @@ function PulsanteSegnala({
       variant: "ghost",
       size: "sm",
       icon: Bug3,
-      onClick: apri,
+      onClick: avvia,
       disabled: occupato,
       className,
       children: ETICHETTA
     }
   ) });
 }
-function azioniSegnalazioni({ compressa }) {
-  return compressa ? /* @__PURE__ */ jsx18(PulsanteSegnala, { compatto: true }) : /* @__PURE__ */ jsx18(PulsanteSegnala, { riga: true });
+function azioniSegnalazioni({ compressa, chiudiMenu }) {
+  return /* @__PURE__ */ jsx18(PulsanteSegnala, { compatto: compressa, riga: !compressa, onApri: chiudiMenu });
 }
 export {
   PRIVATO,

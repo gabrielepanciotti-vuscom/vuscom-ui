@@ -31,7 +31,8 @@ test("tone text is darker in light mode and token-based in dark", () => {
   expect(TESTO.warning).toBe("text-amber-800 dark:text-warning");
   expect(TESTO.info).toBe("text-sky-800 dark:text-info");
   expect(TESTO.danger).toBe("text-red-700 dark:text-red-400");
-  expect(TESTO.primary).toBe("text-brand-700 dark:text-primary");
+  // The dark primary on its own tint is 4.34:1 (axe): the 400 step passes, as for danger.
+  expect(TESTO.primary).toBe("text-brand-700 dark:text-brand-400");
 });
 
 test("badge uses the accessible tone text", () => {

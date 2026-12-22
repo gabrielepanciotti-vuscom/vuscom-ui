@@ -11,7 +11,7 @@ import {
 } from "chart.js";
 import { BarChart3 } from "lucide-react";
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -26,7 +26,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2536,7 +2536,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 // src/atoms/tones.js
 var TESTO = {
   neutral: "text-muted-foreground",
-  primary: "text-brand-700 dark:text-primary",
+  primary: "text-brand-700 dark:text-brand-400",
   success: "text-green-800 dark:text-success",
   warning: "text-amber-800 dark:text-warning",
   danger: "text-red-700 dark:text-red-400",
@@ -3198,7 +3198,7 @@ function GraficoBarre({
   return /* @__PURE__ */ jsxs4(Card, { className: cn("p-4", className), ...segnalaAttr(segnala), children: [
     /* @__PURE__ */ jsx5("div", { style: { height: altezza }, className: "relative", children: /* @__PURE__ */ jsx5("canvas", { ref: tela, role: "img", "aria-label": titolo2 }) }),
     ps.some((p) => p.parziale) && /* @__PURE__ */ jsx5("p", { className: "mt-2 text-xs text-muted-foreground", children: "* periodo parziale: il filtro lo taglia o non \xE8 ancora chiuso" }),
-    /* @__PURE__ */ jsxs4("table", { className: "sr-only", children: [
+    /* @__PURE__ */ jsx5("div", { className: "sr-only", children: /* @__PURE__ */ jsxs4("table", { children: [
       /* @__PURE__ */ jsx5("caption", { children: titolo2 }),
       /* @__PURE__ */ jsx5("thead", { children: /* @__PURE__ */ jsxs4("tr", { children: [
         /* @__PURE__ */ jsx5("th", { scope: "col", children: "Periodo" }),
@@ -3215,7 +3215,7 @@ function GraficoBarre({
           ) || 0
         ) }, s.id ?? s.label))
       ] }, p.key)) })
-    ] })
+    ] }) })
   ] });
 }
 
@@ -6705,19 +6705,15 @@ function intensita(valore2, massimo) {
   if (!(massimo > 0) || !(valore2 > 0)) return 0;
   return Math.sqrt(Math.min(valore2 / massimo, 1));
 }
-var SOGLIA_TESTO_CHIARO = 0.65;
-var coloreTesto = (alfa) => alfa >= SOGLIA_TESTO_CHIARO ? "text-primary-foreground" : "text-foreground";
+var ALFA_MASSIMA = 0.8;
 function Cella({ valore: valore2, massimo, format, nd }) {
   const mancante = nd !== void 0 && (valore2 === null || valore2 === void 0);
   const t = mancante ? 0 : intensita(valore2, massimo);
-  const alfa = t > 0 ? 0.08 + 0.82 * t : 0;
+  const alfa = t > 0 ? 0.08 + (ALFA_MASSIMA - 0.08) * t : 0;
   return /* @__PURE__ */ jsx47(
     "td",
     {
-      className: cn(
-        "px-3 py-2 text-right tabular-nums transition-colors",
-        coloreTesto(alfa)
-      ),
+      className: "px-3 py-2 text-right tabular-nums text-foreground transition-colors",
       style: alfa ? { backgroundColor: `hsl(var(--primary) / ${alfa.toFixed(3)})` } : void 0,
       "data-intensita": t.toFixed(3),
       children: mancante ? /* @__PURE__ */ jsx47("span", { className: "text-muted-foreground", children: nd }) : valore2 || nd !== void 0 && valore2 === 0 ? format(valore2) : /* @__PURE__ */ jsx47("span", { className: "text-muted-foreground", children: "\u2013" })
@@ -6759,7 +6755,7 @@ function MatriceCalore({
   if (righe.length === 0 || cols.length === 0)
     return /* @__PURE__ */ jsx47(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: /* @__PURE__ */ jsx47(EmptyState, { icon: Inbox2, title: empty }) });
   return /* @__PURE__ */ jsxs41(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
-    /* @__PURE__ */ jsx47("div", { className: "overflow-x-auto scrollbar-thin", children: /* @__PURE__ */ jsxs41("table", { className: "w-full text-sm", children: [
+    /* @__PURE__ */ jsx47(TopScrollX, { ariaLabel: caption || etichettaRighe, className: "scrollbar-thin", children: /* @__PURE__ */ jsxs41("table", { className: "w-full text-sm", children: [
       caption && /* @__PURE__ */ jsx47("caption", { className: "sr-only", children: caption }),
       /* @__PURE__ */ jsx47("thead", { className: "border-b bg-muted/50 text-muted-foreground", children: /* @__PURE__ */ jsxs41("tr", { children: [
         /* @__PURE__ */ jsx47(

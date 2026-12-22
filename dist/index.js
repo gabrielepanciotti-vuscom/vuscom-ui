@@ -61,10 +61,10 @@ function coloreAutomatico(codice) {
   if (!isCodicePortale(codice)) return null;
   if (COLORI_PORTALE[codice]) return COLORI_PORTALE[codice];
   const occupati = [...Object.values(COLORI_PORTALE), NAVY_PUBBLICO];
-  const partenza = hash(codice) % 360;
+  const partenza2 = hash(codice) % 360;
   for (const [s, l] of TONI)
     for (let i = 0; i < 360; i++) {
-      const tinta = (partenza + i * 137.508) % 360;
+      const tinta = (partenza2 + i * 137.508) % 360;
       if (tinta >= VIOLA[0] && tinta <= VIOLA[1]) continue;
       const colore = hslHex(tinta, s, l);
       if (occupati.every((o) => distanzaRgb(colore, o) >= DISTANZA_MINIMA_COLORI)) return colore;
@@ -386,7 +386,7 @@ function PortaliSidebar({
           "aria-expanded": aperto,
           "aria-label": aperto ? "Nascondi altri portali" : "Mostra altri portali",
           title: aperto ? "Nascondi altri portali" : "Mostra altri portali",
-          className: "flex items-center justify-center rounded-md p-1 text-slate-400 dark:text-slate-500 hover:bg-gray-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className: "flex items-center justify-center rounded-md p-1 text-slate-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/[0.06] hover:text-slate-700 dark:hover:text-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           children: /* @__PURE__ */ jsx3(LayoutGrid, { className: "w-4 h-4" })
         }
       ),
@@ -400,7 +400,7 @@ function PortaliSidebar({
         type: "button",
         onClick: toggle,
         "aria-expanded": aperto,
-        className: "w-full mb-1.5 flex items-center justify-between gap-1 text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm",
+        className: "w-full mb-1.5 flex items-center justify-between gap-1 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm",
         children: [
           /* @__PURE__ */ jsx3("span", { children: "Altri portali" }),
           /* @__PURE__ */ jsx3(
@@ -411,7 +411,7 @@ function PortaliSidebar({
           )
         ]
       }
-    ) : /* @__PURE__ */ jsx3("div", { className: "mb-1.5 text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500", children: "Altri portali" }),
+    ) : /* @__PURE__ */ jsx3("div", { className: "mb-1.5 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400", children: "Altri portali" }),
     aperto && tessere
   ] });
 }
@@ -833,7 +833,7 @@ function collectGroupIds(nodes = []) {
   return ids;
 }
 
-// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
+// node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -848,7 +848,7 @@ function clsx() {
   return n;
 }
 
-// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -3778,7 +3778,7 @@ var Textarea_default = Textarea;
 // src/atoms/tones.js
 var TESTO = {
   neutral: "text-muted-foreground",
-  primary: "text-brand-700 dark:text-primary",
+  primary: "text-brand-700 dark:text-brand-400",
   success: "text-green-800 dark:text-success",
   warning: "text-amber-800 dark:text-warning",
   danger: "text-red-700 dark:text-red-400",
@@ -6861,19 +6861,15 @@ function intensita(valore2, massimo) {
   if (!(massimo > 0) || !(valore2 > 0)) return 0;
   return Math.sqrt(Math.min(valore2 / massimo, 1));
 }
-var SOGLIA_TESTO_CHIARO = 0.65;
-var coloreTesto = (alfa) => alfa >= SOGLIA_TESTO_CHIARO ? "text-primary-foreground" : "text-foreground";
+var ALFA_MASSIMA = 0.8;
 function Cella({ valore: valore2, massimo, format, nd }) {
   const mancante = nd !== void 0 && (valore2 === null || valore2 === void 0);
   const t = mancante ? 0 : intensita(valore2, massimo);
-  const alfa = t > 0 ? 0.08 + 0.82 * t : 0;
+  const alfa = t > 0 ? 0.08 + (ALFA_MASSIMA - 0.08) * t : 0;
   return /* @__PURE__ */ jsx51(
     "td",
     {
-      className: cn(
-        "px-3 py-2 text-right tabular-nums transition-colors",
-        coloreTesto(alfa)
-      ),
+      className: "px-3 py-2 text-right tabular-nums text-foreground transition-colors",
       style: alfa ? { backgroundColor: `hsl(var(--primary) / ${alfa.toFixed(3)})` } : void 0,
       "data-intensita": t.toFixed(3),
       children: mancante ? /* @__PURE__ */ jsx51("span", { className: "text-muted-foreground", children: nd }) : valore2 || nd !== void 0 && valore2 === 0 ? format(valore2) : /* @__PURE__ */ jsx51("span", { className: "text-muted-foreground", children: "\u2013" })
@@ -6915,7 +6911,7 @@ function MatriceCalore({
   if (righe.length === 0 || cols.length === 0)
     return /* @__PURE__ */ jsx51(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: /* @__PURE__ */ jsx51(EmptyState, { icon: Inbox2, title: empty }) });
   return /* @__PURE__ */ jsxs43(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
-    /* @__PURE__ */ jsx51("div", { className: "overflow-x-auto scrollbar-thin", children: /* @__PURE__ */ jsxs43("table", { className: "w-full text-sm", children: [
+    /* @__PURE__ */ jsx51(TopScrollX, { ariaLabel: caption || etichettaRighe, className: "scrollbar-thin", children: /* @__PURE__ */ jsxs43("table", { className: "w-full text-sm", children: [
       caption && /* @__PURE__ */ jsx51("caption", { className: "sr-only", children: caption }),
       /* @__PURE__ */ jsx51("thead", { className: "border-b bg-muted/50 text-muted-foreground", children: /* @__PURE__ */ jsxs43("tr", { children: [
         /* @__PURE__ */ jsx51(
@@ -7289,7 +7285,7 @@ function ChipFiltro({
     "span",
     {
       className: cn(
-        "inline-flex h-7 items-center gap-1 rounded-full border bg-primary/10 pl-3 text-xs font-medium text-primary",
+        "inline-flex h-7 items-center gap-1 rounded-full border bg-primary/10 pl-3 text-xs font-medium text-brand-700 dark:text-brand-400",
         onRemove ? "pr-1" : "pr-3",
         className
       ),
@@ -8077,7 +8073,7 @@ function VediCome({
         "aria-label": titolo2,
         className: "absolute right-0 mt-2 w-72 z-30 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-lg shadow-xl py-1.5",
         children: [
-          /* @__PURE__ */ jsx62("div", { className: "px-3 py-1.5 text-[10px] uppercase tracking-wider font-semibold text-slate-400 dark:text-slate-500", children: titolo2 }),
+          /* @__PURE__ */ jsx62("div", { className: "px-3 py-1.5 text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400", children: titolo2 }),
           viste.map((v) => {
             const selected = v.key === attiva;
             return /* @__PURE__ */ jsxs53(
@@ -8113,7 +8109,7 @@ function VediCome({
                         children: v.label
                       }
                     ),
-                    v.descrizione && /* @__PURE__ */ jsx62("span", { className: "block text-[11px] text-slate-400 dark:text-slate-500 leading-snug", children: v.descrizione })
+                    v.descrizione && /* @__PURE__ */ jsx62("span", { className: "block text-[11px] text-slate-500 dark:text-slate-400 leading-snug", children: v.descrizione })
                   ] })
                 ]
               },
@@ -8138,7 +8134,7 @@ function VediCome({
               ]
             }
           ),
-          nota && /* @__PURE__ */ jsx62("p", { className: "px-3 pt-1 pb-1.5 text-[10px] text-slate-400 dark:text-slate-500 leading-snug", children: nota })
+          nota && /* @__PURE__ */ jsx62("p", { className: "px-3 pt-1 pb-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-snug", children: nota })
         ]
       }
     )
@@ -8276,7 +8272,7 @@ function AppShell({
     return next;
   });
   const compressa = compattaAdOgniPagina ? !apertaQui : forzata ? compattaQui !== false : collapsed;
-  const azioni = typeof azioniSidebar === "function" ? azioniSidebar({ compressa }) : azioniSidebar;
+  const azioni = typeof azioniSidebar === "function" ? azioniSidebar({ compressa, chiudiMenu: () => setIsOpen(false) }) : azioniSidebar;
   return /* @__PURE__ */ jsx63(CompattaContext2.Provider, { value: richiediCompatta, children: /* @__PURE__ */ jsxs54("div", { className: "flex h-screen bg-app", children: [
     /* @__PURE__ */ jsx63(
       "a",
@@ -8450,6 +8446,48 @@ import { Eye as Eye2, EyeOff } from "lucide-react";
 
 // src/accesso/useAccessoMicrosoft.js
 import { useCallback as useCallback9, useEffect as useEffect25, useState as useState30 } from "react";
+
+// src/accesso/destinazioneLogin.js
+var CHIAVE = "vuscomLoginDestinazione";
+function interna(valore2) {
+  if (typeof valore2 !== "string") return null;
+  let url;
+  try {
+    url = new URL(valore2, window.location.origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== window.location.origin) return null;
+  if (url.pathname.startsWith("//")) return null;
+  if (/\/login\/?$/.test(url.pathname) || url.searchParams.has("token")) return null;
+  url.searchParams.delete(PARAMETRO_ACCEDI);
+  if (/^#microsoft(_errore)?=/.test(url.hash)) url.hash = "";
+  const percorso2 = url.pathname + url.search + url.hash;
+  return percorso2 === "/" ? null : percorso2;
+}
+function partenza() {
+  const da = window.history.state?.usr?.from;
+  return interna(window.location.href) ?? interna(da?.pathname ? `${da.pathname}${da.search ?? ""}${da.hash ?? ""}` : da) ?? interna(globalThis.performance?.getEntriesByType?.("navigation")?.[0]?.name);
+}
+function salvaDestinazioneLogin() {
+  const percorso2 = partenza();
+  if (!percorso2) return;
+  try {
+    sessionStorage.setItem(CHIAVE, percorso2);
+  } catch {
+  }
+}
+function destinazioneLogin() {
+  let salvata = null;
+  try {
+    salvata = sessionStorage.getItem(CHIAVE);
+    sessionStorage.removeItem(CHIAVE);
+  } catch {
+  }
+  return interna(salvata) ?? partenza();
+}
+
+// src/accesso/useAccessoMicrosoft.js
 var BASE_MICROSOFT = "/api/auth/microsoft";
 var MESSAGGI_ERRORE_MICROSOFT = {
   annullato: "Accesso con Microsoft annullato.",
@@ -8518,6 +8556,7 @@ function useAccessoMicrosoft({ base = BASE_MICROSOFT, onAccesso } = {}) {
         setDisponibile(dati?.disponibile === true);
         if (automatico && dati?.disponibile === true && !biglietto && !codice) {
           setInCorso(true);
+          salvaDestinazioneLogin();
           window.location.assign(`${base}/login`);
         }
       } catch {
@@ -8530,6 +8569,7 @@ function useAccessoMicrosoft({ base = BASE_MICROSOFT, onAccesso } = {}) {
   }, [base]);
   const accedi = useCallback9(() => {
     setInCorso(true);
+    salvaDestinazioneLogin();
     window.location.assign(`${base}/login`);
   }, [base]);
   return { disponibile, inCorso: inCorso2, errore, accedi };
@@ -8588,7 +8628,7 @@ function AltriPortali({ corrente }) {
       "a",
       {
         href: p.url,
-        className: "inline-flex items-center rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className: "inline-flex items-center rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-brand-700 dark:text-brand-400 transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         children: p.nome
       },
       p.codice
@@ -8786,17 +8826,17 @@ import { useCallback as useCallback10, useEffect as useEffect26, useState as use
 import { Check as Check7, Circle } from "lucide-react";
 
 // src/accesso/statoLogin.js
-var CHIAVE = "vuscomLoginStato";
+var CHIAVE2 = "vuscomLoginStato";
 function salvaStatoLogin(stato) {
   try {
-    sessionStorage.setItem(CHIAVE, JSON.stringify(stato));
+    sessionStorage.setItem(CHIAVE2, JSON.stringify(stato));
   } catch {
   }
 }
 function leggiStatoLogin() {
   try {
-    const grezzo = sessionStorage.getItem(CHIAVE);
-    sessionStorage.removeItem(CHIAVE);
+    const grezzo = sessionStorage.getItem(CHIAVE2);
+    sessionStorage.removeItem(CHIAVE2);
     return grezzo ? JSON.parse(grezzo) : null;
   } catch {
     return null;
@@ -9241,7 +9281,6 @@ export {
   RegistrazionePage,
   ReimpostaPassword,
   RigaProblema,
-  SOGLIA_TESTO_CHIARO,
   Section,
   SegmentedControl,
   Select,
@@ -9273,7 +9312,7 @@ export {
   cn,
   collectGroupIds,
   coloreAutomatico,
-  coloreTesto,
+  destinazioneLogin,
   esciSessioneVuscom,
   esportaCsv,
   formatData,
