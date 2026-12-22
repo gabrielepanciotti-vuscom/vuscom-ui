@@ -317,6 +317,8 @@ righe tutte uguali: si raggruppa per categoria, voci corte con etichetta, il res
 
 ```bash
 npm run catalogo   # vite su catalogo/ → http://localhost:3399
+npx playwright install chromium
+npm run test:axe  # WCAG 2.2 A/AA, entrambi i temi a 1440 e 390 px, overflow di main a 390 px
 ```
 
 Una pagina con ogni componente, tutte le varianti e gli stati, con interruttore

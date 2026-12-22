@@ -9,6 +9,7 @@ import Azioni from "./sezioni/Azioni.jsx";
 import Moduli from "./sezioni/Moduli.jsx";
 import Dati from "./sezioni/Dati.jsx";
 import Feedback from "./sezioni/Feedback.jsx";
+import Access from "./sezioni/Access.jsx";
 import Report from "./sezioni/Report.jsx";
 import Cruscotto from "./sezioni/Cruscotto.jsx";
 import Email from "./sezioni/Email.jsx";
@@ -81,6 +82,7 @@ export default function Catalogo() {
               <Report />
               <Email />
               <Feedback />
+              <Access />
             </div>
           )}
         </AppShell>
