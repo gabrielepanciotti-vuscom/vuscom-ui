@@ -135,3 +135,4 @@ export {
   useTessera,
 } from "./brand/Brand.jsx";
 export { leggiPortale, isEsadecimale } from "./brand/colore.js";
+export { useAggiornamentoVersione } from "./lib/useAggiornamentoVersione.js";

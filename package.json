@@ -31,6 +31,7 @@
       "require": "./dist/preset.cjs",
       "default": "./dist/preset.cjs"
     },
+    "./vite": "./bin/version.mjs",
     "./theme.css": "./dist/theme.css"
   },
   "files": [

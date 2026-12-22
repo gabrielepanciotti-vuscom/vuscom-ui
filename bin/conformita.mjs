@@ -120,6 +120,12 @@ if (!dichiarata) {
     segnala("versione-ultima", `@vuscom/ui ${dichiarata}, l'ultima è ${ultima}`, "package.json");
 }
 
+const viteConfig = ["js", "ts", "mjs", "mts", "cjs", "cts"]
+  .map(ext => leggi(join(RADICE, "vite.config." + ext))).find(Boolean);
+if (viteConfig && (!tutto(/useAggiornamentoVersione\s*\(/).length ||
+    !/versionPlugin\s*\(|version\.json/.test(viteConfig)))
+  segnala("aggiornamento-versione", "Verifica useAggiornamentoVersione e il plugin che genera version.json", "src/ e vite.config.*");
+
 // preset + tema
 const tailwind = ["tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts"]
   .map((f) => ({ f, testo: leggi(join(RADICE, f)) }))
@@ -276,6 +282,7 @@ const bloccanti = difformita.filter((d) => d.gravita === "blocca");
 const avvisi = difformita.filter((d) => d.gravita === "avvisa");
 const esito = bloccanti.length ? "bloccante" : avvisi.length ? "avvisi" : "ok";
 const risposta = {
+  contratto: "collaudo/1",
   servizio: `vuscom-ui.conformita${pkg.name ? `.${pkg.name}` : ""}`,
   esito,
   collaudato: true,
@@ -285,7 +292,7 @@ const risposta = {
   bloccanti,
   avvisi,
   fonti_non_disponibili: fonti,
-  generato_il: new Date().toISOString(),
+  generato_il: new Date().toISOString().slice(0, 19) + "Z",
 };
 
 if (JSON_OUT) {

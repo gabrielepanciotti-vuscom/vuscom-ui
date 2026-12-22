@@ -1,5 +1,5 @@
 {
-  "versione": "2026-12-04.1",
+  "versione": "2026-12-22.1",
   "repo": "https://github.com/gabrielepanciotti-vuscom/vuscom-ui",
   "versione_minima": "1.7.0",
   "token_tema": [
@@ -71,6 +71,11 @@
       "codice": "icona-portale-vicina",
       "gravita": "avvisa",
       "descrizione": "il colore #rrggbb di iconaPortale non è troppo vicino (distanza RGB sotto soglia) a un portale esistente o al navy pubblico: due portali indistinguibili"
+    },
+    {
+      "codice": "aggiornamento-versione",
+      "gravita": "avvisa",
+      "descrizione": "Aggiornamento alla navigazione dopo un rilascio"
     },
     {
       "codice": "versione-ultima",

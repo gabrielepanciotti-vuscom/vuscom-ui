@@ -652,3 +652,10 @@ await esciSessioneVuscom();
 - `onAccesso` riceve la stessa risposta del login con password: salvala allo stesso modo.
 - Più 401 insieme condividono un solo scambio.
 - `null` copre 401 (nessuna sessione), 403 (nessun accesso a questo portale) e rete giù.
+
+### Aggiornamento alla navigazione
+In Vite importa `versionPlugin` da `@vuscom/ui/vite` e aggiungi `versionPlugin()` a
+`plugins`. Nel componente principale sotto il router chiama `useAggiornamentoVersione()`
+da `@vuscom/ui`. Servi `/version.json` senza cache. Se il portale è in una sottocartella
+passa `{ url: "/portale/version.json" }`. Il controllo avviene al montaggio, al ritorno
+sulla scheda e ogni cinque minuti. La nuova versione si apre al prossimo cambio di percorso.

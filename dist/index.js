@@ -9178,6 +9178,65 @@ function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = {}) {
   }, [autenticato, base]);
   return { verificando };
 }
+
+// src/lib/useAggiornamentoVersione.js
+import { useEffect as useEffect28, useRef as useRef21 } from "react";
+import { useLocation as useLocation3 } from "react-router-dom";
+var reloadPage = () => window.location.reload();
+function useAggiornamentoVersione({
+  id = typeof __VUSCOM_BUILD_ID__ === "undefined" ? null : __VUSCOM_BUILD_ID__,
+  url = "/version.json",
+  reload = reloadPage
+} = {}) {
+  const { pathname } = useLocation3();
+  const stale = useRef21(false);
+  useEffect28(() => {
+    if (!id) return;
+    let active = true;
+    async function check() {
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) return;
+        const published = (await response.json()).id;
+        if (active && typeof published === "string" && published && published !== id)
+          stale.current = true;
+      } catch {
+      }
+    }
+    function onReturn() {
+      if (document.visibilityState === "visible") check();
+    }
+    function missingChunk(event) {
+      if (!navigator.onLine) return;
+      try {
+        if (sessionStorage.getItem("vuscom.chunkRetry") === id) return;
+        sessionStorage.setItem("vuscom.chunkRetry", id);
+      } catch {
+        return;
+      }
+      event.preventDefault();
+      reload();
+    }
+    const timer = setInterval(check, 3e5);
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("vite:preloadError", missingChunk);
+    check();
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("vite:preloadError", missingChunk);
+    };
+  }, [id, url, reload]);
+  const previous = useRef21(pathname);
+  useEffect28(() => {
+    if (previous.current !== pathname && stale.current) {
+      stale.current = false;
+      reload();
+    }
+    previous.current = pathname;
+  }, [pathname, reload]);
+}
 export {
   AccessoMicrosoft,
   Alert,
@@ -9303,6 +9362,7 @@ export {
   toCsv,
   toUtcDay,
   useAccessoMicrosoft,
+  useAggiornamentoVersione,
   useAsyncAction,
   useFaviconVuscom,
   useLarghezza,
