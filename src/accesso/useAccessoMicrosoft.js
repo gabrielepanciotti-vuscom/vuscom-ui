@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { salvaDestinazioneLogin } from "./destinazioneLogin.js";
 import { PARAMETRO_ACCEDI } from "./portali.js";
 
 export const BASE_MICROSOFT = "/api/auth/microsoft";
@@ -90,6 +91,7 @@ export default function useAccessoMicrosoft({ base = BASE_MICROSOFT, onAccesso }
         // Microsoft session already open the user comes back logged in, no click.
         if (automatico && dati?.disponibile === true && !biglietto && !codice) {
           setInCorso(true);
+          salvaDestinazioneLogin();
           window.location.assign(`${base}/login`);
         }
       } catch {
@@ -104,6 +106,7 @@ export default function useAccessoMicrosoft({ base = BASE_MICROSOFT, onAccesso }
 
   const accedi = useCallback(() => {
     setInCorso(true);
+    salvaDestinazioneLogin();
     window.location.assign(`${base}/login`);
   }, [base]);
 

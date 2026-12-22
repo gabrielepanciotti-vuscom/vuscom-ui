@@ -24,6 +24,9 @@ const pagina = (cls) => `export const P = () => <div className="${cls}">x</div>;
 test("tester: pagina in colonna centrata avvisa, dialog stretto o pagina piena no", () => {
   expect(tester(pagina("mx-auto max-w-6xl p-6"))).toHaveLength(1);
   expect(tester(pagina("max-w-[1280px] mx-auto px-4"))).toHaveLength(1);
+  expect(tester(pagina("mx-auto max-w-[768px]"))).toHaveLength(1);
+  expect(tester(pagina("mx-auto max-w-[600px]"))).toEqual([]);
+  expect(tester(pagina("max-w-[767px] mx-auto"))).toEqual([]);
   expect(tester(pagina("mx-auto max-w-md"))).toEqual([]);
   expect(tester(pagina("space-y-6"))).toEqual([]);
 });

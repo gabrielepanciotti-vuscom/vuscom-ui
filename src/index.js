@@ -119,6 +119,7 @@ export {
   portaliRicordati,
   ricordaPortali,
 } from "./accesso/portali.js";
+export { destinazioneLogin } from "./accesso/destinazioneLogin.js";
 export {
   default as useAccessoMicrosoft,
   BASE_MICROSOFT,

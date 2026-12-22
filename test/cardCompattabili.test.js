@@ -39,3 +39,14 @@ export const P = () => (
 );`;
   expect(tester(kit)).toEqual([]);
 });
+
+test("card-compattabili: overlays in normal flow are recognised by role", () => {
+  const cls = `className="border rounded-lg bg-card"`;
+  for (const role of ["tooltip", "listbox", "menu"]) {
+    expect(tester(`export const P = () => <div role="${role}" ${cls}>x</div>;`)).toEqual([]);
+    expect(tester(`export const P = () => <div ${cls} onClick={() => go()} role="${role}">x</div>;`)).toEqual([]);
+  }
+  expect(tester(`export const P = () => <div ${cls}>x</div>;`)).toHaveLength(1);
+  // The role of a child does not excuse the card around it.
+  expect(tester(`export const P = () => <div ${cls}><ul role="menu" /></div>;`)).toHaveLength(1);
+});

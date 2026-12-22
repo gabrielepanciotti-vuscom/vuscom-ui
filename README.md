@@ -622,6 +622,11 @@ con un tag `vMAJOR.MINOR.PATCH` su `main`; i progetti si aggiornano cambiando il
   **toglie subito dall'URL** e chiama `POST /scambia`.
 - `onAccesso(risposta)` riceve **la stessa risposta del login con password** del portale: la
   salva come già fa (token, utente, `must_change_password`…) e naviga.
+- **Ritorno al link di partenza**: il giro da Microsoft ricarica la pagina. Il kit ricorda il link
+  con cui la persona era arrivata; dopo il salvataggio della sessione il portale naviga con
+  `navigate(destinazioneLogin() ?? "/")`. Vale per ogni login, va chiamata una volta sola nella
+  callback (non durante il render) e restituisce solo percorsi interni al portale, mai `/login`,
+  la home o un link con `token`.
 - `#microsoft_errore=<codice>` → messaggio in italiano (`MESSAGGI_ERRORE_MICROSOFT`), mostrato
   anche fuori rete.
 - `AccessoMicrosoft` accetta `separatore` (predefinito `true`): impostalo a `false` quando

@@ -220,10 +220,11 @@ if (tabelleLarghe.length)
   segnala("tabella-larga", `tabella con ${COLONNE_TABELLA_LARGA}+ colonne senza TopScrollX: usare DataTable o avvolgerla in TopScrollX di @vuscom/ui (barra di scorrimento anche in alto)`, tabelleLarghe.map(({ p }) => rel(p)).join(", "));
 // Full width (Gabriele, 23/11/2026): a page wrapped in a centred column leaves
 // empty margins on both sides. Narrow caps (dialogs, a login card) are fine.
+// In pixels a page column starts at 768: below it is a reading or form width (#18).
+const LARGA = String.raw`\bmax-w-(?:[4-7]xl|screen-\w+|\[(?:76[89]|7[7-9]\d|[89]\d\d|\d{4,})px\])`;
+const COLONNA_CENTRATA = new RegExp(`className=["'\`][^"'\`]*(?:\\bmx-auto\\b[^"'\`]*${LARGA}|${LARGA}[^"'\`]*\\bmx-auto\\b)`);
 const centrate = sorgenti.filter(
-  ({ p, testo }) =>
-    !/__tests__|\.test\./.test(p) &&
-    /className=["'`][^"'`]*(?:\bmx-auto\b[^"'`]*\bmax-w-(?:[4-7]xl|screen-\w+|\[\d{3,}px\])|\bmax-w-(?:[4-7]xl|screen-\w+|\[\d{3,}px\])[^"'`]*\bmx-auto\b)/.test(testo),
+  ({ p, testo }) => !/__tests__|\.test\./.test(p) && COLONNA_CENTRATA.test(testo),
 );
 if (centrate.length)
   segnala("pagina-centrata", `${centrate.length} file mettono la pagina in una colonna centrata (mx-auto + max-w-…): togliere il limite, la pagina usa tutta la larghezza`, centrate.slice(0, 5).map(({ p }) => rel(p)).join(", "));
@@ -236,10 +237,13 @@ const eCard = (cls) =>
   /\brounded-(?:lg|xl|2xl)\b/.test(cls) &&
   /\b(?:bg-card|shadow(?:-sm)?)\b/.test(cls) &&
   !/\b(?:fixed|absolute)\b/.test(cls); // toasts, popovers, menus: overlays, not cards
+// An overlay in normal flow says so with its role, before or after className (#19).
+const eOverlay = (testo, da) =>
+  /\brole=(?:\{\s*)?["'`](?:tooltip|listbox|menu)["'`]/.test(testo.slice(da).match(/^<[^<]*?(?<!=)>/)?.[0] ?? "");
 const nonCompattabili = sorgenti.filter(({ p, testo }) => {
   if (/__tests__|\.test\./.test(p) || p.endsWith(".css")) return false;
   if (/<aside\b/.test(testo)) return true;
-  if ([...testo.matchAll(LOOK_CARD)].some((m) => eCard(m[1]))) return true;
+  if ([...testo.matchAll(LOOK_CARD)].some((m) => eCard(m[1]) && !eOverlay(testo, m.index))) return true;
   // Opt-out without a reason, or pinned open: the fold is disabled silently.
   if (/\bnotCollapsible(?:\s*=\s*(?:""|''|\{\s*(?:""|''|``|true)\s*\}))?(?=[\s/>])/.test(testo)) return true;
   return /<(?:Card|Section|SidePanel)\b[^>]*\bcollapsed=\{\s*false\s*\}/.test(testo);
