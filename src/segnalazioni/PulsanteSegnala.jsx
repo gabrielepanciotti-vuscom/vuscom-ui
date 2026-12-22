@@ -15,6 +15,7 @@ const ETICHETTA = "Segnala un problema";
  * so it never shows a button that fails.
  */
 export default function PulsanteSegnala({
+  etichetta = ETICHETTA,
   compatto = false,
   riga = false,
   className,
@@ -27,8 +28,8 @@ export default function PulsanteSegnala({
       <span data-segnala-ignora className="inline-flex">
         <IconButton
           icon={Bug}
-          label={ETICHETTA}
-          title={ETICHETTA}
+          label={etichetta}
+          title={etichetta}
           size="sm"
           onClick={apri}
           disabled={occupato}
@@ -49,7 +50,7 @@ export default function PulsanteSegnala({
         )}
       >
         <Bug className="h-3.5 w-3.5" aria-hidden />
-        {ETICHETTA}
+        {etichetta}
       </button>
     );
   return (
@@ -62,7 +63,7 @@ export default function PulsanteSegnala({
         disabled={occupato}
         className={className}
       >
-        {ETICHETTA}
+        {etichetta}
       </Button>
     </span>
   );
