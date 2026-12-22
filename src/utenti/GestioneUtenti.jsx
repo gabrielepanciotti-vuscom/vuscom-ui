@@ -1,3 +1,4 @@
+import AccessOnly from "./AccessOnly.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, Search, UserPlus, Users } from "lucide-react";
 import TabellaUtenti from "./TabellaUtenti.jsx";
@@ -70,7 +71,12 @@ function conferme({ client, basePath, nomePortale }) {
  * (vuscom-auth) enforces the permission rules, the UI only hides what the
  * actor could never do.
  */
-export default function GestioneUtenti({
+export default function GestioneUtenti(props) {
+  return props.soloAccessi || props.portale === "area_clienti"
+    ? <AccessOnly {...props} /> : <FullManagement {...props} />;
+}
+
+function FullManagement({
   portale,
   nomePortale,
   client,
