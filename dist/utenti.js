@@ -162,7 +162,7 @@ function DataOra({ value, soloData = false }) {
 // src/molecules/TopScrollX.jsx
 import { useEffect, useRef, useState as useState2 } from "react";
 
-// node_modules/clsx/dist/clsx.mjs
+// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -177,7 +177,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -4074,6 +4074,7 @@ function CardHeader({
   description,
   actions,
   riassunto,
+  rail,
   className,
   children
 }) {
@@ -4096,7 +4097,7 @@ function CardHeader({
             className: cn(
               "min-w-0 space-y-1",
               c && "flex-1",
-              striscia && "[writing-mode:vertical-rl]"
+              striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]")
             ),
             children: [
               title && /* @__PURE__ */ jsx19(CardTitle, { children: title }),
@@ -4117,7 +4118,8 @@ function CardHeader({
               idTitolo: c.idTitolo
             }
           )
-        ] })
+        ] }),
+        striscia && rail && /* @__PURE__ */ jsx19("div", { "data-side-rail": "", className: "order-first flex flex-col items-center gap-1", children: rail })
       ]
     }
   );
@@ -4143,11 +4145,14 @@ function CardContent({ className, children, ...props }) {
 
 // src/organisms/SidePanel.jsx
 import { jsx as jsx20, jsxs as jsxs19 } from "react/jsx-runtime";
-var SidePanel = forwardRef2(function SidePanel2({ title, actions, className, children, collapse: _ignorato, ...props }, ref) {
+var SidePanel = forwardRef2(function SidePanel2({ title, actions, rail, sticky = false, className, children, collapse: _ignorato, ...props }, ref) {
   return /* @__PURE__ */ jsx20(
     "aside",
     {
-      className: "flex min-w-0 shrink-0",
+      className: cn(
+        "flex min-w-0 shrink-0",
+        sticky && "lg:sticky lg:top-[var(--side-panel-top,0px)] lg:max-h-[calc(100dvh-var(--side-panel-top,0px))] lg:self-start"
+      ),
       "aria-label": typeof title === "string" ? title : void 0,
       children: /* @__PURE__ */ jsxs19(
         Card,
@@ -4157,7 +4162,7 @@ var SidePanel = forwardRef2(function SidePanel2({ title, actions, className, chi
           className: cn("flex min-w-0 flex-col", className),
           ...props,
           children: [
-            /* @__PURE__ */ jsx20(CardHeader, { title, actions }),
+            /* @__PURE__ */ jsx20(CardHeader, { title, actions, rail }),
             /* @__PURE__ */ jsx20(CardContent, { className: "min-h-0 flex-1 overflow-y-auto", children })
           ]
         }

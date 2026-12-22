@@ -13,7 +13,7 @@ import {
 } from "react";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle as XCircle2 } from "lucide-react";
 
-// node_modules/clsx/dist/clsx.mjs
+// ../../../work/vuscom-ui/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -28,7 +28,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../../../work/vuscom-ui/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2569,6 +2569,8 @@ var VARIANTI = {
   link: "text-primary underline-offset-4 hover:underline"
 };
 var TAGLIE = {
+  // dense rows only (24px, the WCAG 2.2 target minimum), phones included
+  xs: "h-6 px-2 text-xs gap-1",
   sm: "h-8 max-sm:min-h-11 px-3 text-xs gap-1.5",
   md: "h-10 max-sm:min-h-11 px-4 text-sm gap-2",
   lg: "h-12 px-6 text-base gap-2"
@@ -2713,6 +2715,7 @@ var Button_default = Button;
 // src/atoms/IconButton.jsx
 import { jsx as jsx2 } from "react/jsx-runtime";
 var QUADRATI = {
+  xs: "h-6 w-6",
   sm: "h-8 w-8 max-sm:min-h-11 max-sm:min-w-11",
   md: "h-10 w-10 max-sm:min-h-11 max-sm:min-w-11",
   lg: "h-12 w-12"
