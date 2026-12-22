@@ -14,7 +14,7 @@ export const pillola = "inline-flex items-center gap-1 whitespace-nowrap rounded
 
 /** Role badge on the current portal. */
 export function BadgeRuolo({ ruolo }) {
-  if (!ruolo) return <span className="text-slate-400 dark:text-slate-500">—</span>;
+  if (!ruolo) return <span className="text-slate-500 dark:text-slate-400">—</span>;
   return <span className={`${pillola} capitalize ${RUOLO_COLORE[ruolo] || RUOLO_COLORE.viewer}`}>{etichettaRuolo(ruolo)}</span>;
 }
 
@@ -23,14 +23,14 @@ export default function BadgePortale({ portale, ruolo }) {
   return (
     <span className={`${pillola} ${RUOLO_COLORE[ruolo] || RUOLO_COLORE.viewer}`}>
       {etichettaPortale(portale)}
-      {ruolo && <span className="opacity-70">· {etichettaRuolo(ruolo)}</span>}
+      {ruolo && <span>· {etichettaRuolo(ruolo)}</span>}
     </span>
   );
 }
 
 /** Row of portal badges, or a dash when there are none. */
 export function ElencoPortali({ portali }) {
-  if (!portali?.length) return <span className="text-slate-400 dark:text-slate-500">—</span>;
+  if (!portali?.length) return <span className="text-slate-500 dark:text-slate-400">—</span>;
   return (
     <div className="flex flex-wrap gap-1">
       {portali.map((p) => (
@@ -43,7 +43,7 @@ export function ElencoPortali({ portali }) {
 /** Compact summary ("2 portali") that expands, on click, to the portal → role badges. */
 export function AltriPortali({ portali }) {
   const [aperto, setAperto] = useState(false);
-  if (!portali?.length) return <span className="text-slate-400 dark:text-slate-500">—</span>;
+  if (!portali?.length) return <span className="text-slate-500 dark:text-slate-400">—</span>;
   const Freccia = aperto ? ChevronDown : ChevronRight;
   return (
     <div className="flex flex-col items-start gap-1">

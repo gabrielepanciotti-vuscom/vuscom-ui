@@ -2,6 +2,8 @@ import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import {
+  AltriPortali,
+  ChipFiltro,
   ProgressBar,
   Tabs,
   MatriceCalore,
@@ -140,5 +142,23 @@ describe("MatriceCalore: numbers readable at every intensity", () => {
     const piena = container.querySelector('td[data-intensita="1.000"]');
     expect(piena.style.backgroundColor).toContain("0.8");
     expect(piena).toHaveClass("text-foreground");
+  });
+});
+
+describe("small text on a tint", () => {
+  test("filter chips and portal links use the readable brand tones, not the primary", () => {
+    localStorage.setItem("vuscom.portali", JSON.stringify(["offerte"]));
+    const { container } = render(
+      <>
+        <ChipFiltro>Stato: attivo</ChipFiltro>
+        <AltriPortali />
+      </>,
+    );
+    const tinte = container.querySelectorAll('[class*="bg-primary/10"]');
+    expect(tinte.length).toBeGreaterThan(1);
+    for (const el of tinte) {
+      expect(el).toHaveClass("text-brand-700", "dark:text-brand-400");
+      expect(el).not.toHaveClass("text-primary");
+    }
   });
 });

@@ -16,7 +16,7 @@ function Aree({ organigramma }) {
     ...(organigramma?.generale ? [["generale", `Generale · ${organigramma.generale}`]] : []),
     ...(organigramma?.aree || []).map((a) => [a.area, `${a.nome} · ${a.ruolo}`]),
   ];
-  if (!voci.length) return <span className="text-slate-400 dark:text-slate-500">—</span>;
+  if (!voci.length) return <span className="text-slate-500 dark:text-slate-400">—</span>;
   return <div className="flex max-w-[260px] flex-wrap gap-1">{voci.map(([k, t]) => <span key={k} title={t} className={`${AREA} block max-w-[200px] truncate`}>{t}</span>)}</div>;
 }
 const CELLA = "px-3 py-2.5 align-middle";
@@ -107,11 +107,11 @@ export default function TabellaUtenti({ utenti, caricando, attore, apertoId, onA
             return (
               <tr
                 key={u.id}
-                className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "opacity-60"} ${u.id === apertoId ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}`}
+                className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${u.is_active ? "" : "bg-slate-50 dark:bg-white/[0.03]"} ${u.id === apertoId ? "bg-brand-50/60 dark:bg-brand-500/5" : ""}`}
               >
                 <td className={`${CELLA} font-medium text-slate-800 dark:text-slate-100`}>
                   {nomeCompleto(u)}
-                  {io && <span className="ml-1.5 text-[11px] font-normal text-slate-400">(tu)</span>}
+                  {io && <span className="ml-1.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">(tu)</span>}
                 </td>
                 <td className={`${CELLA} text-slate-600 dark:text-slate-300`}>{u.email || "—"}</td>
                 <td className={CELLA}>

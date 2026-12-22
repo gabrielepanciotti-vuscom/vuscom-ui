@@ -87,7 +87,7 @@ export default function VediCome({
           aria-label={titolo}
           className="absolute right-0 mt-2 w-72 z-30 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-lg shadow-xl py-1.5"
         >
-          <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider font-semibold text-slate-400 dark:text-slate-500">
+          <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">
             {titolo}
           </div>
 
@@ -128,7 +128,7 @@ export default function VediCome({
                     {v.label}
                   </span>
                   {v.descrizione && (
-                    <span className="block text-[11px] text-slate-400 dark:text-slate-500 leading-snug">
+                    <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {v.descrizione}
                     </span>
                   )}
@@ -156,7 +156,7 @@ export default function VediCome({
           </button>
 
           {nota && (
-            <p className="px-3 pt-1 pb-1.5 text-[10px] text-slate-400 dark:text-slate-500 leading-snug">
+            <p className="px-3 pt-1 pb-1.5 text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
               {nota}
             </p>
           )}

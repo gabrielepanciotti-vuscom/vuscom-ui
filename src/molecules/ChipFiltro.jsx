@@ -16,7 +16,7 @@ export default function ChipFiltro({
   return (
     <span
       className={cn(
-        "inline-flex h-7 items-center gap-1 rounded-full border bg-primary/10 pl-3 text-xs font-medium text-primary",
+        "inline-flex h-7 items-center gap-1 rounded-full border bg-primary/10 pl-3 text-xs font-medium text-brand-700 dark:text-brand-400",
         onRemove ? "pr-1" : "pr-3",
         className,
       )}
