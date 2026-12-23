@@ -15,6 +15,7 @@ import tesseraOutbound from "./tessera-outbound.png";
 import tesseraConfiguratore from "./tessera-configuratore.png";
 import tesseraDataapi from "./tessera-dataapi.png";
 import tesseraBraineditor from "./tessera-braineditor.png";
+import tesseraDistributori from "./tessera-distributori.png";
 
 /** The official VUS COM images, named by the theme they are for (not by their colour). */
 export const LOGHI_VUSCOM = Object.freeze({
@@ -41,6 +42,7 @@ export const TESSERE_PORTALE = Object.freeze({
   configuratore: tesseraConfiguratore,
   dataapi: tesseraDataapi,
   braineditor: tesseraBraineditor,
+  distributori: tesseraDistributori,
 });
 
 export { COLORI_PORTALE } from "./registroColori.js";

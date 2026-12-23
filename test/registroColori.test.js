@@ -15,8 +15,13 @@ test("registered portals keep their colour", () => {
   for (const [codice, colore] of Object.entries(COLORI_PORTALE)) expect(coloreAutomatico(codice)).toBe(colore);
 });
 
+test("Distributori keeps its approved green and bundled tile", () => {
+  expect(COLORI_PORTALE.distributori).toBe("#55841f");
+  expect(leggiPortale("distributori")).toEqual({ chiave: "distributori" });
+});
+
 test("an unregistered code gets a stable colour far from every registered one", () => {
-  for (const codice of ["vicky", "distributori", "emailmanager", "callmanager", "gestionesharepoint", "x"]) {
+  for (const codice of ["vicky", "fornitori", "emailmanager", "callmanager", "gestionesharepoint", "x"]) {
     const colore = coloreAutomatico(codice);
     expect(colore).toMatch(/^#[0-9a-f]{6}$/);
     expect(coloreAutomatico(codice)).toBe(colore);

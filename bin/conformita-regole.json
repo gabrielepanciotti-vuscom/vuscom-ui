@@ -146,7 +146,8 @@
     "outbound": "#7f1d1d",
     "configuratore": "#1b3a69",
     "dataapi": "#57534e",
-    "braineditor": "#b45309"
+    "braineditor": "#b45309",
+    "distributori": "#55841f"
   },
   "portali_interni": [
     "offerte",
@@ -154,6 +155,7 @@
     "outbound",
     "configuratore",
     "dataapi",
-    "braineditor"
+    "braineditor",
+    "distributori"
   ]
 }
