@@ -4297,7 +4297,10 @@ function ModaleSegnalazione({
             "aria-label": "Tipo di segnalazione",
             size: "md",
             value: natura,
-            onChange: setNatura,
+            onChange: (value) => {
+              setNatura(value);
+              if (value === "evolutiva") setVideo(false);
+            },
             options: [
               { value: "problema", label: "Problema", icon: Bug2 },
               { value: "evolutiva", label: "Evolutiva", icon: Lightbulb2 }
@@ -4964,6 +4967,7 @@ import { Bug as Bug3 } from "lucide-react";
 import { jsx as jsx18, jsxs as jsxs14 } from "react/jsx-runtime";
 var ETICHETTA = "Segnala un problema";
 function PulsanteSegnala({
+  etichetta = ETICHETTA,
   compatto = false,
   riga = false,
   onApri,
@@ -4981,8 +4985,8 @@ function PulsanteSegnala({
       IconButton_default,
       {
         icon: Bug3,
-        label: ETICHETTA,
-        title: ETICHETTA,
+        label: etichetta,
+        title: etichetta,
         size: "sm",
         onClick: avvia,
         disabled: occupato,
@@ -5003,7 +5007,7 @@ function PulsanteSegnala({
         ),
         children: [
           /* @__PURE__ */ jsx18(Bug3, { className: "h-3.5 w-3.5", "aria-hidden": true }),
-          ETICHETTA
+          etichetta
         ]
       }
     );
@@ -5016,12 +5020,12 @@ function PulsanteSegnala({
       onClick: avvia,
       disabled: occupato,
       className,
-      children: ETICHETTA
+      children: etichetta
     }
   ) });
 }
-function azioniSegnalazioni({ compressa, chiudiMenu }) {
-  return /* @__PURE__ */ jsx18(PulsanteSegnala, { compatto: compressa, riga: !compressa, onApri: chiudiMenu });
+function azioniSegnalazioni({ compressa, chiudiMenu, etichetta }) {
+  return /* @__PURE__ */ jsx18(PulsanteSegnala, { etichetta, compatto: compressa, riga: !compressa, onApri: chiudiMenu });
 }
 export {
   PRIVATO,

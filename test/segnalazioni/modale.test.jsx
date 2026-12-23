@@ -357,3 +357,13 @@ test("a plain report sends natura problema", async () => {
   await waitFor(() => expect(invii).toHaveLength(1));
   expect(reportDi(invii[0]).natura).toBe("problema");
 });
+
+test("the portal can label the report action", async () => {
+  const { fetchImpl } = portale();
+  render(
+    <SegnalazioniProvider fetchImpl={fetchImpl} configEndpoint="/config">
+      <PulsanteSegnala etichetta="Segnala o proponi" />
+    </SegnalazioniProvider>
+  );
+  expect(await screen.findByRole("button", { name: "Segnala o proponi" })).toBeVisible();
+});

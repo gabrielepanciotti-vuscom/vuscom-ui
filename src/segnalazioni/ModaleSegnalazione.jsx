@@ -186,7 +186,10 @@ export default function ModaleSegnalazione({
             aria-label="Tipo di segnalazione"
             size="md"
             value={natura}
-            onChange={setNatura}
+            onChange={(value) => {
+              setNatura(value);
+              if (value === "evolutiva") setVideo(false);
+            }}
             options={[
               { value: "problema", label: "Problema", icon: Bug },
               { value: "evolutiva", label: "Evolutiva", icon: Lightbulb },

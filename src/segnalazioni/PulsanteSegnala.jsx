@@ -15,6 +15,7 @@ const ETICHETTA = "Segnala un problema";
  * so it never shows a button that fails.
  */
 export default function PulsanteSegnala({
+  etichetta = ETICHETTA,
   compatto = false,
   riga = false,
   onApri,
@@ -32,8 +33,8 @@ export default function PulsanteSegnala({
       <span data-segnala-ignora className="inline-flex">
         <IconButton
           icon={Bug}
-          label={ETICHETTA}
-          title={ETICHETTA}
+          label={etichetta}
+          title={etichetta}
           size="sm"
           onClick={avvia}
           disabled={occupato}
@@ -54,7 +55,7 @@ export default function PulsanteSegnala({
         )}
       >
         <Bug className="h-3.5 w-3.5" aria-hidden />
-        {ETICHETTA}
+        {etichetta}
       </button>
     );
   return (
@@ -67,14 +68,14 @@ export default function PulsanteSegnala({
         disabled={occupato}
         className={className}
       >
-        {ETICHETTA}
+        {etichetta}
       </Button>
     </span>
   );
 }
 
 /** `AppShell` `azioniSidebar`: a labelled row when open, the icon when collapsed. */
-export function azioniSegnalazioni({ compressa, chiudiMenu }) {
+export function azioniSegnalazioni({ compressa, chiudiMenu, etichetta }) {
   // On a phone the open menu covers the page: nothing could be picked under it.
-  return <PulsanteSegnala compatto={compressa} riga={!compressa} onApri={chiudiMenu} />;
+  return <PulsanteSegnala etichetta={etichetta} compatto={compressa} riga={!compressa} onApri={chiudiMenu} />;
 }

@@ -22,3 +22,17 @@ test("on a phone, starting a report closes the menu that covers the page", async
   await userEvent.click(await pannello.findByRole("button", { name: "Segnala un problema" }));
   await waitFor(() => expect(burger).toHaveAttribute("aria-expanded", "false"));
 });
+
+test.each([true, false])("portal label reaches the sidebar action (collapsed %s)", async (compressa) => {
+  const fetchImpl = async () => ({ ok: true, status: 200, json: async () => ({ abilitato: true }) });
+  const etichetta = "Segnala o proponi";
+  render(
+    <SegnalazioniProvider fetchImpl={fetchImpl}>
+      {azioniSegnalazioni({ compressa, etichetta })}
+    </SegnalazioniProvider>,
+  );
+  const action = await screen.findByRole("button", { name: etichetta });
+  expect(action).toBeVisible();
+  if (compressa) expect(action).toHaveAttribute("title", etichetta);
+  else expect(action).toHaveTextContent(etichetta);
+});
