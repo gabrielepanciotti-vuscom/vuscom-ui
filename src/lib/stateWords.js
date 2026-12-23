@@ -14,6 +14,7 @@ export const STATE_WORDS = {
   queued: { label: "In coda", state: "info" },
   sent: { label: "Inviato", state: "success" },
   failed: { label: "Non riuscito", state: "danger" },
+  held: { label: "Trattenuto", state: "warning" },
   active: { label: "Attivo", state: "success" },
   paused: { label: "In pausa", state: "warning" },
   off: { label: "Spento" },

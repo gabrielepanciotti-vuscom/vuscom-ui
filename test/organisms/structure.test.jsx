@@ -86,7 +86,7 @@ describe("DenseRow description", () => {
 describe("STATE_WORDS", () => {
   it("has every state of the tool standard", () => {
     expect(Object.keys(STATE_WORDS).join(" ")).toBe(
-      "todo in_progress waiting blocked done cancelled draft to_approve approved rejected queued sent failed active paused off",
+      "todo in_progress waiting blocked done cancelled draft to_approve approved rejected queued sent failed held active paused off",
     );
   });
 });
