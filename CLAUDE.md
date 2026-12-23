@@ -6,7 +6,7 @@ Le regole globali (stack, git, portali, ruoli) vengono da `~/.claude/CLAUDE.shar
 
 ## Stack
 React 18 + Tailwind 3 (preset) · esbuild · vitest + Testing Library · peer: react, react-dom, react-router-dom (opz.), lucide-react.
-Repo pubblico, `dist/` versionato, rilascio per tag `vX.Y.Z` (oggi v1.32.0). Path: `$PATH_VUSCOM_UI`.
+Repo pubblico, `dist/` versionato, rilascio per tag `vX.Y.Z` (oggi v1.48.0). Path: `$PATH_VUSCOM_UI`.
 
 ## Struttura
 - `src/{atoms,molecules,organisms,templates,theme,brand,lib,accesso,segnalazioni,utenti,grafici,email}`, `src/AppSidebar.jsx`, `src/navTree.js`
@@ -50,6 +50,7 @@ Configuratore, OutBound. Usano il pacchetto ma non sono ancora registrati: Brain
 - 1 dominio → subagent singolo · 2+ sequenziali → catena · 2+ indipendenti → worktree paralleli
 
 ## Docs
+Decisioni di Gabriele del 23/12/2026, valgono su specifiche e bozze più vecchie: note `product-model`, `plancia-pages`, `sessions-page` nel brain VUS COM (`life-vuscom`, `brain/nodes/life/facts/`); struttura comune degli strumenti: Life `docs/contracts/tool-standard.md`.
 [Feature flows](.claude/docs/flows/README.md) trace kit behavior from triggers to outputs and errors.
 `.claude/docs/`: `project_spec.md`, `architecture.md`, `deployment.md`, `backlog.md` (puntatore agli issue),
 `database.md` (nessun DB), `api.md` (endpoint che i moduli chiamano sul backend del portale).

@@ -1,6 +1,6 @@
-# @vuscom/ui 1.47.0: prepared on main, not tagged
+# @vuscom/ui 1.47.0: released inside 1.48.0
 
-Changes since 1.46.0. The portals do not receive it until the tag exists.
+Changes since 1.46.0. There is no 1.47.0 tag: portals take 1.48.0.
 
 ## New
 - `destinazioneLogin()`: the internal path the person had opened before the login, or null (#20). **Each portal must adopt it**
