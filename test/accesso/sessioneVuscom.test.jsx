@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
 import { esciSessioneVuscom, scambiaSessioneVuscom, useSessioneVuscom } from "../../src/index.js";
 
 function risposta(status, body = {}) {
@@ -43,7 +43,10 @@ test("401 contemporanei condividono un solo scambio", async () => {
 test("rete giù: null, ed esci non solleva", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
   expect(await scambiaSessioneVuscom()).toBeNull();
-  await expect(esciSessioneVuscom()).resolves.toBeUndefined();
+  await act(async () => { expect(await esciSessioneVuscom()).toBe(false); });
+  expect(screen.getByRole("alert")).toBeVisible();
+  vi.stubGlobal("fetch", risposta(204));
+  await act(async () => { expect(await esciSessioneVuscom()).toBe(true); });
 });
 
 test("uscita durante uno scambio: la risposta in ritardo non rientra", async () => {
@@ -62,4 +65,34 @@ test("uscita durante uno scambio: la risposta in ritardo non rientra", async () 
   const dopo = scambiaSessioneVuscom();
   attese.at(-1)();
   expect(await dopo).toEqual({ token: "t" });
+});
+
+test("no exchange or login during pending logout, even with repeated clicks", async () => {
+  let finish;
+  vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { finish = resolve; })));
+  const pending = esciSessioneVuscom();
+  expect(esciSessioneVuscom()).toBe(pending);
+  expect(await scambiaSessioneVuscom()).toBeNull();
+  const onAccesso = vi.fn();
+  const { result } = renderHook(() => useSessioneVuscom({ autenticato: false, onAccesso }));
+  await waitFor(() => expect(result.current.verificando).toBe(false));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(onAccesso).not.toHaveBeenCalled();
+  finish({ status: 204 });
+  expect(await pending).toBe(true);
+});
+
+test("503 blocks automatic login and offers retry on the same endpoint", async () => {
+  vi.stubGlobal("fetch", risposta(503));
+  const options = { base: "/custom" };
+  await act(async () => { expect(await esciSessioneVuscom(options)).toBe(false); });
+  expect(screen.getByRole("alert")).toHaveTextContent("non confermata");
+  await act(async () => { expect(await scambiaSessioneVuscom(options)).toBeNull(); });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  vi.stubGlobal("fetch", risposta(204));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Riprova/ })); });
+  expect(fetch).toHaveBeenCalledWith("/custom/esci", { method: "POST", credentials: "same-origin" });
+  expect(screen.queryByRole("alert")).toBeNull();
+  vi.stubGlobal("fetch", risposta(200, { token: "new" }));
+  expect(await scambiaSessioneVuscom(options)).toEqual({ token: "new" });
 });

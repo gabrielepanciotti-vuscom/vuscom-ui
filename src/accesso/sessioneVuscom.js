@@ -1,11 +1,35 @@
 import { useEffect, useState } from "react";
 
+import { clearLogoutNotice, showLogoutNotice } from "./logoutNotice.jsx";
+
 export const BASE_SSO = "/api/auth/sso";
 
 // Concurrent 401s (several requests failing together) share one exchange.
 let inCorso = null;
 // Grows at every logout: an exchange started before it answers `null`, whatever arrives.
 let uscite = 0;
+
+let logout = null;
+const retryKey = "vuscom.sso.logoutUnconfirmed";
+let unconfirmed = false;
+
+function needsRetry() {
+  try {
+    return unconfirmed || sessionStorage.getItem(retryKey) === "1";
+  } catch {
+    return unconfirmed;
+  }
+}
+
+function rememberLogout(value) {
+  unconfirmed = value;
+  try {
+    if (value) sessionStorage.setItem(retryKey, "1");
+    else sessionStorage.removeItem(retryKey);
+  } catch {
+    // Storage disabled: the in-memory guard still protects this document.
+  }
+}
 
 function annullaScambio() {
   uscite += 1;
@@ -18,6 +42,11 @@ function annullaScambio() {
  * (401) or no access to this portal (403): then show the login form.
  */
 export function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
+  if (logout) return Promise.resolve(null);
+  if (needsRetry()) {
+    showLogoutNotice(() => esciSessioneVuscom({ base }));
+    return Promise.resolve(null);
+  }
   if (!inCorso) {
     const allInizio = uscite;
     const scambio = (async () => {
@@ -27,24 +56,41 @@ export function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
         return uscite === allInizio ? dati : null;
       } catch {
         return null;
-      } finally {
-        if (inCorso === scambio) inCorso = null;
       }
     })();
     inCorso = scambio;
+    scambio.then(() => {
+      if (inCorso === scambio) inCorso = null;
+    });
   }
   return inCorso;
 }
 
-/** Ends the VUS COM session of this browser (every portal), exchanges under way included. Never throws. */
-export async function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+/** Resolves to true only when the server confirms global logout. */
+export function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+  if (logout) return logout;
   annullaScambio();
-  try {
-    await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
-  } catch {
-    // offline: the portal logout still happens
-  }
-  annullaScambio(); // one may have started while the logout was on its way
+  const retry = () => esciSessioneVuscom({ base });
+  if (needsRetry()) showLogoutNotice(retry, true);
+  rememberLogout(true);
+  logout = (async () => {
+    try {
+      const response = await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
+      return response.status === 204;
+    } catch {
+      return false;
+    }
+  })().then((confirmed) => {
+    logout = null;
+    if (confirmed) {
+      rememberLogout(false);
+      clearLogoutNotice();
+    } else {
+      showLogoutNotice(retry);
+    }
+    return confirmed;
+  });
+  return logout;
 }
 
 /**
@@ -63,8 +109,9 @@ export function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = 
     }
     let attivo = true;
     setVerificando(true);
+    const epoch = uscite;
     scambiaSessioneVuscom({ base }).then(async (dati) => {
-      if (dati && attivo) await onAccesso?.(dati);
+      if (dati && attivo && epoch === uscite && !logout && !needsRetry()) await onAccesso?.(dati);
       if (attivo) setVerificando(false);
     });
     return () => {

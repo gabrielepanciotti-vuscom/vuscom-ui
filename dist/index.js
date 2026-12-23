@@ -9214,14 +9214,71 @@ function LoginPage({
 
 // src/accesso/sessioneVuscom.js
 import { useEffect as useEffect27, useState as useState36 } from "react";
+
+// src/accesso/logoutNotice.jsx
+import { createRoot } from "react-dom/client";
+import { jsx as jsx74, jsxs as jsxs65 } from "react/jsx-runtime";
+var notice;
+function showLogoutNotice(retry, pending = false) {
+  if (typeof document === "undefined") return;
+  if (!notice) {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    notice = { host, root: createRoot(host) };
+  }
+  notice.root.render(
+    /* @__PURE__ */ jsxs65(
+      "div",
+      {
+        role: "alert",
+        className: "fixed inset-x-3 top-3 z-[10000] mx-auto flex max-w-lg flex-wrap items-center gap-3 rounded-lg border border-destructive bg-background p-4 text-sm text-foreground shadow-lg",
+        children: [
+          /* @__PURE__ */ jsx74("p", { className: "min-w-48 flex-1", children: "Uscita da VUS COM non confermata. La sessione potrebbe essere ancora attiva su altri portali." }),
+          /* @__PURE__ */ jsx74(Button_default, { disabled: pending, onClick: retry, children: pending ? "Uscita in corso\u2026" : "Riprova l\u2019uscita" })
+        ]
+      }
+    )
+  );
+}
+function clearLogoutNotice() {
+  if (!notice) return;
+  notice.root.unmount();
+  notice.host.remove();
+  notice = void 0;
+}
+
+// src/accesso/sessioneVuscom.js
 var BASE_SSO = "/api/auth/sso";
 var inCorso = null;
 var uscite = 0;
+var logout = null;
+var retryKey = "vuscom.sso.logoutUnconfirmed";
+var unconfirmed = false;
+function needsRetry() {
+  try {
+    return unconfirmed || sessionStorage.getItem(retryKey) === "1";
+  } catch {
+    return unconfirmed;
+  }
+}
+function rememberLogout(value) {
+  unconfirmed = value;
+  try {
+    if (value) sessionStorage.setItem(retryKey, "1");
+    else sessionStorage.removeItem(retryKey);
+  } catch {
+  }
+}
 function annullaScambio() {
   uscite += 1;
   inCorso = null;
 }
 function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
+  if (logout) return Promise.resolve(null);
+  if (needsRetry()) {
+    showLogoutNotice(() => esciSessioneVuscom({ base }));
+    return Promise.resolve(null);
+  }
   if (!inCorso) {
     const allInizio = uscite;
     const scambio = (async () => {
@@ -9231,21 +9288,39 @@ function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
         return uscite === allInizio ? dati : null;
       } catch {
         return null;
-      } finally {
-        if (inCorso === scambio) inCorso = null;
       }
     })();
     inCorso = scambio;
+    scambio.then(() => {
+      if (inCorso === scambio) inCorso = null;
+    });
   }
   return inCorso;
 }
-async function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+  if (logout) return logout;
   annullaScambio();
-  try {
-    await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
-  } catch {
-  }
-  annullaScambio();
+  const retry = () => esciSessioneVuscom({ base });
+  if (needsRetry()) showLogoutNotice(retry, true);
+  rememberLogout(true);
+  logout = (async () => {
+    try {
+      const response = await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
+      return response.status === 204;
+    } catch {
+      return false;
+    }
+  })().then((confirmed) => {
+    logout = null;
+    if (confirmed) {
+      rememberLogout(false);
+      clearLogoutNotice();
+    } else {
+      showLogoutNotice(retry);
+    }
+    return confirmed;
+  });
+  return logout;
 }
 function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = {}) {
   const [verificando, setVerificando] = useState36(!autenticato);
@@ -9256,8 +9331,9 @@ function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = {}) {
     }
     let attivo = true;
     setVerificando(true);
+    const epoch = uscite;
     scambiaSessioneVuscom({ base }).then(async (dati) => {
-      if (dati && attivo) await onAccesso?.(dati);
+      if (dati && attivo && epoch === uscite && !logout && !needsRetry()) await onAccesso?.(dati);
       if (attivo) setVerificando(false);
     });
     return () => {
@@ -9272,13 +9348,13 @@ import { createElement, useEffect as useEffect28, useRef as useRef21, useState a
 import { useLocation as useLocation3 } from "react-router-dom";
 
 // src/molecules/AvvisoVersione.jsx
-import { jsx as jsx74, jsxs as jsxs65 } from "react/jsx-runtime";
+import { jsx as jsx75, jsxs as jsxs66 } from "react/jsx-runtime";
 function AvvisoVersione({ onReload, onLater }) {
-  return /* @__PURE__ */ jsx74("div", { className: "pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex justify-center", children: /* @__PURE__ */ jsx74("div", { className: "pointer-events-auto w-full max-w-md rounded-xl bg-background shadow-lg", children: /* @__PURE__ */ jsxs65(Avviso, { tone: "warning", title: "\xC8 disponibile una nuova versione", children: [
-    /* @__PURE__ */ jsx74("p", { children: "Salva le modifiche in corso, poi ricarica la pagina." }),
-    /* @__PURE__ */ jsxs65("div", { className: "mt-3 flex flex-wrap gap-2", children: [
-      /* @__PURE__ */ jsx74(Button_default, { size: "sm", onClick: onReload, children: "Ricarica ora" }),
-      /* @__PURE__ */ jsx74(Button_default, { size: "sm", variant: "outline", onClick: onLater, children: "Pi\xF9 tardi" })
+  return /* @__PURE__ */ jsx75("div", { className: "pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex justify-center", children: /* @__PURE__ */ jsx75("div", { className: "pointer-events-auto w-full max-w-md rounded-xl bg-background shadow-lg", children: /* @__PURE__ */ jsxs66(Avviso, { tone: "warning", title: "\xC8 disponibile una nuova versione", children: [
+    /* @__PURE__ */ jsx75("p", { children: "Salva le modifiche in corso, poi ricarica la pagina." }),
+    /* @__PURE__ */ jsxs66("div", { className: "mt-3 flex flex-wrap gap-2", children: [
+      /* @__PURE__ */ jsx75(Button_default, { size: "sm", onClick: onReload, children: "Ricarica ora" }),
+      /* @__PURE__ */ jsx75(Button_default, { size: "sm", variant: "outline", onClick: onLater, children: "Pi\xF9 tardi" })
     ] })
   ] }) }) });
 }
@@ -9300,7 +9376,7 @@ function useAggiornamentoVersione({
 } = {}) {
   const { pathname } = useLocation3();
   const stale = useRef21(false);
-  const [notice, setNotice] = useState37(false);
+  const [notice2, setNotice] = useState37(false);
   const unsavedCheck = useRef21(hasUnsavedChanges);
   useEffect28(() => {
     unsavedCheck.current = hasUnsavedChanges;
@@ -9358,7 +9434,7 @@ function useAggiornamentoVersione({
     }
     previous.current = pathname;
   }, [pathname, reload]);
-  return notice ? createElement(AvvisoVersione, { onReload: () => reload(), onLater: () => setNotice(false) }) : null;
+  return notice2 ? createElement(AvvisoVersione, { onReload: () => reload(), onLater: () => setNotice(false) }) : null;
 }
 export {
   AccessoMicrosoft,

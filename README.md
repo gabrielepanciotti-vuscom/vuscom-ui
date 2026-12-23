@@ -658,6 +658,8 @@ await esciSessioneVuscom();
 
 - `onAccesso` riceve la stessa risposta del login con password: salvala allo stesso modo.
 - Più 401 insieme condividono un solo scambio.
+- Durante l’uscita, gli scambi già avviati vengono ignorati e quelli nuovi restituiscono `null` senza contattare il server.
+- `esciSessioneVuscom()` restituisce `true` solo dopo il 204. In caso di errore restituisce `false` e mostra «Riprova l’uscita». Completa comunque il logout locale. Conserva la chiave `vuscom.sso.logoutUnconfirmed` in `sessionStorage` per impedire il rientro automatico dopo un redirect al login nella stessa scheda.
 - `null` copre 401 (nessuna sessione), 403 (nessun accesso a questo portale) e rete giù.
 
 ### Aggiornamento alla navigazione
