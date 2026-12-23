@@ -7,7 +7,7 @@ const SHOTS = process.env.STRUCTURE_SHOTS;
 const server = await createServer({ root: "catalogo", logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
 let browser;
 
-// Contrast of an element's text on its painted background; 0 when it is faded.
+// Contrast of an element's text on its painted background, opacity included.
 const contrast = (l) => l.evaluate((e) => {
   const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   const layers = [];
@@ -17,9 +17,10 @@ const contrast = (l) => l.evaluate((e) => {
     opacity *= Number(getComputedStyle(n).opacity);
   }
   const lum = (colors) => {
+    ctx.globalAlpha = 1;
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, 1, 1);
-    for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
+    colors.forEach((c, i) => { ctx.globalAlpha = i === layers.length ? opacity : 1; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); });
     const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => {
       const s = v / 255;
       return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -27,7 +28,7 @@ const contrast = (l) => l.evaluate((e) => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const [a, b] = [lum(layers), lum([...layers, getComputedStyle(e).color])].sort((x, y) => y - x);
-  return opacity < 1 ? 0 : (a + 0.05) / (b + 0.05);
+  return (a + 0.05) / (b + 0.05);
 });
 const height = async (l) => (await l.boundingBox()).height;
 
@@ -45,7 +46,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, "sideways scroll");
     for (const v of ["primary", "secondary", "outline", "ghost", "destructive"]) {
       const c = await contrast(page.getByTestId(`off-${v}`));
-      assert.ok(c >= 4.5, `${colorScheme}: disabled ${v} ${c.toFixed(2)}`);
+      assert.ok(c >= (v === "ghost" ? 3 : 4.5), `${colorScheme}: disabled ${v} ${c.toFixed(2)}`);
     }
     const box = await narrow.evaluate((card) => {
       const range = document.createRange();

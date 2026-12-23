@@ -21,6 +21,7 @@ export default function MasterDetail({
   ...props
 }) {
   const indietro = useRef(null);
+  const elenco = useRef(null);
   const origine = useRef(null);
   const eraAperto = useRef(open);
   // Opening hides the row that has focus: move it to «back», and return it on close.
@@ -32,9 +33,12 @@ export default function MasterDetail({
       const da = document.activeElement;
       indietro.current?.focus();
       origine.current = document.activeElement === indietro.current ? da : null;
-    } else {
-      origine.current?.focus();
+    } else if (origine.current instanceof HTMLElement) {
+      origine.current.focus();
       origine.current = null;
+    } else if (document.activeElement === indietro.current) {
+      // it started open (a direct link): there is no row to go back to
+      elenco.current?.focus();
     }
   }, [open]);
   return (
@@ -46,7 +50,7 @@ export default function MasterDetail({
       )}
       style={{ "--master-detail-columns": columns, ...style }}
     >
-      <div className={cn("min-h-0 min-w-0", open && "max-lg:hidden")}>{list}</div>
+      <div ref={elenco} tabIndex={-1} className={cn("min-h-0 min-w-0 focus:outline-none", open && "max-lg:hidden")}>{list}</div>
       <div className={cn("flex min-h-0 min-w-0 flex-col gap-2", !open && "max-lg:hidden")}>
         <Button
           ref={indietro}

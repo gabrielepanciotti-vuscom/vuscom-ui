@@ -30,8 +30,8 @@ describe("KpiStrip", () => {
 });
 
 describe("MasterDetail", () => {
-  function Demo() {
-    const [open, setOpen] = useState(false);
+  function Demo({ start = false }) {
+    const [open, setOpen] = useState(start);
     return (
       <MasterDetail
         open={open}
@@ -41,6 +41,12 @@ describe("MasterDetail", () => {
       />
     );
   }
+  it("opened by a direct link, «back» leaves the focus on the list", async () => {
+    render(<Demo start />);
+    await userEvent.click(screen.getByRole("button", { name: "Torna alla lista" }));
+    expect(screen.getByRole("button", { name: "Riga" }).parentElement).toHaveFocus();
+  });
+
   it("keeps the list mounted and moves the focus to «back» and home again", async () => {
     render(<Demo />);
     const riga = screen.getByRole("button", { name: "Riga" });
