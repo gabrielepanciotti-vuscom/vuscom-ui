@@ -44,6 +44,9 @@ export {
   CARD_COLLAPSE_LABELS,
 } from "./lib/compatta.js";
 export { default as KpiCard } from "./organisms/KpiCard.jsx";
+export { default as KpiStrip } from "./organisms/KpiStrip.jsx";
+export { default as MasterDetail } from "./organisms/MasterDetail.jsx";
+export { STATE_WORDS } from "./lib/stateWords.js";
 // Dashboard kit (life-private#522).
 export { default as MetricaPrincipale } from "./organisms/MetricaPrincipale.jsx";
 export { default as RigaProblema } from "./organisms/RigaProblema.jsx";

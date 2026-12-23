@@ -8,10 +8,10 @@ const VARIANTI = {
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
   outline:
     "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-  ghost: "hover:bg-accent hover:text-accent-foreground",
+  ghost: "hover:bg-accent hover:text-accent-foreground disabled:bg-transparent disabled:opacity-75",
   destructive:
     "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
-  link: "text-primary underline-offset-4 hover:underline",
+  link: "text-primary underline-offset-4 hover:underline disabled:bg-transparent disabled:opacity-75",
 };
 const TAGLIE = {
   // dense rows only (24px, the WCAG 2.2 target minimum), phones included
@@ -25,7 +25,7 @@ export const buttonClasses = (variant = "primary", size = "md") =>
   cn(
     "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+    "active:scale-[0.98] disabled:pointer-events-none disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none",
     VARIANTI[variant],
     TAGLIE[size],
   );
