@@ -3979,6 +3979,7 @@ function useCompatta({
 // src/organisms/Card.jsx
 import { jsx as jsx19, jsxs as jsxs18 } from "react/jsx-runtime";
 var CompattaContext = createContext(null);
+var FillContext = createContext(false);
 function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
   const idVerbo = useId3();
   const Icona = orientamento === "vertical" ? ChevronDown2 : compatta ? ChevronRight2 : ChevronLeft;
@@ -3990,7 +3991,7 @@ function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo 
       "aria-expanded": !compatta,
       "aria-labelledby": `${idVerbo} ${idTitolo}`,
       "data-card-toggle": "",
-      className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      className: "inline-flex h-8 w-8 max-sm:h-11 max-sm:w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       children: [
         /* @__PURE__ */ jsx19("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
         /* @__PURE__ */ jsx19(
@@ -4032,6 +4033,7 @@ var Card = forwardRef(function Card2({
   collapsed,
   onCollapsedChange,
   store = localCollapseStore,
+  fill = false,
   children,
   ...props
 }, ref) {
@@ -4060,12 +4062,14 @@ var Card = forwardRef(function Card2({
       className: cn(
         "rounded-xl border bg-card text-card-foreground shadow-sm",
         interactive && "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
+        fill && "flex min-w-0 flex-col lg:h-full lg:min-h-0 lg:overflow-hidden",
+        fill && compatta && orientamento === "vertical" && "lg:h-auto lg:self-start",
         className,
         // Important: a folded strip wins over a caller's width, responsive
         // ones (`lg:w-64`) included, which twMerge cannot drop.
         compatta && orientamento === "horizontal" && "!w-12 !flex-none"
       ),
-      children: ctx ? piega(children, compatta) : children
+      children: /* @__PURE__ */ jsx19(FillContext.Provider, { value: fill, children: ctx ? piega(children, compatta) : children })
     }
   ) });
 });
@@ -4095,19 +4099,37 @@ function CardHeader({
           "div",
           {
             className: cn(
-              "min-w-0 space-y-1",
-              c && "flex-1",
-              striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]")
+              "flex min-w-0 flex-1 flex-wrap justify-between gap-x-4 gap-y-2 [align-items:inherit]",
+              striscia && "contents"
             ),
             children: [
-              title && /* @__PURE__ */ jsx19(CardTitle, { children: title }),
-              description && /* @__PURE__ */ jsx19(CardDescription, { className: cn(striscia && "hidden"), children: description }),
-              children
+              /* @__PURE__ */ jsxs18(
+                "div",
+                {
+                  className: cn(
+                    // basis = its longest word: when that does not fit beside them, the actions wrap
+                    "min-w-0 flex-[1_1_min-content] space-y-1",
+                    striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]")
+                  ),
+                  children: [
+                    title && /* @__PURE__ */ jsx19(CardTitle, { children: title }),
+                    description && /* @__PURE__ */ jsx19(CardDescription, { className: cn(striscia && "hidden"), children: description }),
+                    children
+                  ]
+                }
+              ),
+              actions && !chip && /* @__PURE__ */ jsx19(
+                "div",
+                {
+                  "data-card-actions": "",
+                  className: cn("ml-auto flex max-w-full flex-wrap items-center justify-end gap-2", striscia && "hidden"),
+                  children: actions
+                }
+              )
             ]
           }
         ),
-        (actions || c || chip) && /* @__PURE__ */ jsxs18("div", { className: "flex shrink-0 items-center gap-2", children: [
-          actions && !chip && /* @__PURE__ */ jsx19("div", { className: cn("flex items-center gap-2", striscia && "hidden"), children: actions }),
+        (c || chip) && /* @__PURE__ */ jsxs18("div", { className: "flex shrink-0 items-center gap-2", children: [
           chip && /* @__PURE__ */ jsx19(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
           c && /* @__PURE__ */ jsx19(
             CollapseToggle,
@@ -4131,7 +4153,7 @@ function CardTitle({ className, children, id, ...props }) {
     {
       ...props,
       id: id ?? c?.idTitolo,
-      className: cn("text-base font-semibold leading-tight", className),
+      className: cn("break-words text-base font-semibold leading-tight", className),
       children
     }
   );
@@ -4140,7 +4162,15 @@ function CardDescription({ className, children, ...props }) {
   return /* @__PURE__ */ jsx19("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
 }
 function CardContent({ className, children, ...props }) {
-  return /* @__PURE__ */ jsx19("div", { ...props, className: cn("p-5", className), children });
+  const fill = useContext(FillContext);
+  return /* @__PURE__ */ jsx19(
+    "div",
+    {
+      ...props,
+      className: cn("p-5", fill && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto", className),
+      children
+    }
+  );
 }
 
 // src/organisms/SidePanel.jsx
