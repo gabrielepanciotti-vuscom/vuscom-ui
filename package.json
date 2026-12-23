@@ -48,6 +48,7 @@
     "catalogo": "vite catalogo",
     "notifica": "node scripts/rilascia-e-notifica.mjs",
     "deriva": "node scripts/controlla-deriva.mjs",
+    "test:structure": "node test/browser/structure.mjs",
     "test:axe": "node test/browser/catalogue-axe.mjs"
   },
   "peerDependencies": {
