@@ -58,3 +58,13 @@ Configuratore, OutBound. Usano il pacchetto ma non sono ancora registrati: Brain
 - Il lockfile del consumatore tiene il tag vecchio: serve `npm install "...#vX.Y.Z"`.
 - `vuscom-ui-conformita` sul repo stesso segnala avvisi su `src/`: non sono regressioni.
 - I portali pubblici restano col navy originale; gli altri passano il loro codice e il colore è automatico (`registroColori.js`, dalla 1.20.0).
+
+### Confronto del catalogo
+Installa Chromium con `npx playwright install chromium`. Prima del tag usa `npm run visuale`.
+Il comando confronta il lavoro con l'ultimo tag stabile. Per scegliere la base aggiungi
+`-- --riferimento vX.Y.Z`. Per confrontare due rilasci usa `-- --tag vX.Y.Z` sul più recente.
+Apri `visuale/rapporto.html` e conserva la cartella come artefatto locale.
+Dopo la verifica di Gabriele sul tag, registra le sole sezioni approvate con
+`npm run visuale -- --approva light/button dark/button`. Anche la prova di notifica
+rigenera il confronto del tag e verifica immagini, tema e base. Un'eccezione motivata
+richiede `--forza-visuale "motivo"` e compare nel log.

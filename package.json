@@ -31,6 +31,7 @@
       "require": "./dist/preset.cjs",
       "default": "./dist/preset.cjs"
     },
+    "./vite": "./bin/version.mjs",
     "./theme.css": "./dist/theme.css"
   },
   "files": [
@@ -48,7 +49,9 @@
     "catalogo": "vite catalogo",
     "notifica": "node scripts/rilascia-e-notifica.mjs",
     "deriva": "node scripts/controlla-deriva.mjs",
-    "test:axe": "node test/browser/catalogue-axe.mjs"
+    "test:axe": "node test/browser/catalogue-axe.mjs",
+    "role-probe": "vitest run --maxWorkers=1 test/navTree.test.js test/utenti/AccessOnly.test.jsx test/AppSidebar.test.jsx test/organisms/VediCome.test.jsx",
+    "visuale": "node scripts/visuale.mjs"
   },
   "peerDependencies": {
     "chart.js": "^4.4.1",
@@ -69,7 +72,9 @@
     "esbuild": "^0.28.2",
     "jsdom": "^30.1.3",
     "lucide-react": "^1.64.0",
+    "pixelmatch": "7.1.0",
     "playwright": "1.62.1",
+    "pngjs": "7.0.0",
     "postcss": "^8.5.32",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

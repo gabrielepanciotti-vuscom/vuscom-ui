@@ -36,6 +36,11 @@ function argomenti(argv) {
     const a = argv[i];
     if (a === "--prova") opz.prova = true;
     else if (a === "--forza") opz.forza = true;
+    else if (a === "--forza-visuale") {
+      const reason = argv[++i]?.trim();
+      if (!reason || reason.startsWith("--")) throw Error("Indica il motivo del salto del confronto");
+      opz.visualReason = reason;
+    }
     else if (a === "--da") opz.da = argv[++i];
     else if (a === "--solo") opz.solo = argv[++i]?.split(",").map((s) => s.trim());
     else if (/^v\d+\.\d+\.\d+$/.test(a)) opz.tag = a;
@@ -69,6 +74,12 @@ function seguiConversazione(id) {
   return log;
 }
 
+function checkVisual(tag, opz) {
+  if (opz.visualReason) return console.warn("Confronto saltato:", opz.visualReason);
+  execFileSync(process.execPath, ["scripts/visuale.mjs", "--tag", tag],
+    { cwd: RADICE_REPO, stdio: "inherit" });
+}
+
 function main() {
   const opz = argomenti(process.argv.slice(2));
   if (!opz.tag && !opz.da) return automatica(opz);
@@ -83,6 +94,7 @@ function main() {
     throw new Error(`il tag ${tag} non è su origin: git push origin ${tag}, poi rilancia`);
   }
 
+  checkVisual(tag, opz);
   const cambiati = righe(git("diff", "--name-only", `${base}..${tag}`));
   if (buildDimenticata(cambiati)) {
     throw new Error(`${base}..${tag} cambia src/ ma non dist/: il tag è stato fatto senza npm run build`);
@@ -132,6 +144,7 @@ function automatica(opz) {
   if (!opz.prova && !git("ls-remote", "--tags", "origin", `refs/tags/${ultima}`)) {
     throw new Error(`il tag ${ultima} non è su origin: git push origin ${ultima}, poi rilancia`);
   }
+  checkVisual(ultima, opz);
   let consumatori = caricaConsumatori();
   if (opz.solo) consumatori = consumatori.filter((c) => opz.solo.includes(c.agente));
   const piano = pianoAggiornamenti({

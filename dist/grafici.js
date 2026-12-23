@@ -4920,6 +4920,7 @@ function Section({
     "section",
     {
       id,
+      "data-sezione": typeof title === "string" ? title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : void 0,
       "data-collapsed": attiva ? String(compatta) : void 0,
       className: cn("space-y-3", className),
       children: [
