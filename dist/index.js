@@ -9253,10 +9253,11 @@ var inCorso = null;
 var uscite = 0;
 var logout = null;
 var retryKey = "vuscom.sso.logoutUnconfirmed";
-var unconfirmed = false;
-function needsRetry() {
+var unconfirmed = "";
+var LOGOUT_TIMEOUT_MS = 5e3;
+function pendingLogout() {
   try {
-    return unconfirmed || sessionStorage.getItem(retryKey) === "1";
+    return unconfirmed || sessionStorage.getItem(retryKey) || "";
   } catch {
     return unconfirmed;
   }
@@ -9264,9 +9265,39 @@ function needsRetry() {
 function rememberLogout(value) {
   unconfirmed = value;
   try {
-    if (value) sessionStorage.setItem(retryKey, "1");
+    if (value) sessionStorage.setItem(retryKey, value);
     else sessionStorage.removeItem(retryKey);
   } catch {
+  }
+}
+function ticketCorrente() {
+  if (typeof document === "undefined") return "";
+  return document.cookie.match(/(?:^|; )vuscom_sso_logout=([\w.-]+)/)?.[1] ?? "";
+}
+async function inviaUscita(base, tickets) {
+  const controller = new AbortController();
+  let timer;
+  const scaduto = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(null);
+    }, LOGOUT_TIMEOUT_MS);
+  });
+  try {
+    const response = await Promise.race([
+      fetch(`${base}/esci`, {
+        method: "POST",
+        credentials: "same-origin",
+        signal: controller.signal,
+        ...tickets && { headers: { "X-SSO-Logout": tickets } }
+      }),
+      scaduto
+    ]);
+    return response?.status === 204;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 function annullaScambio() {
@@ -9275,8 +9306,8 @@ function annullaScambio() {
 }
 function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
   if (logout) return Promise.resolve(null);
-  if (needsRetry()) {
-    showLogoutNotice(() => esciSessioneVuscom({ base }));
+  if (pendingLogout()) {
+    showLogoutNotice(() => uscita(base, false));
     return Promise.resolve(null);
   }
   if (!inCorso) {
@@ -9297,30 +9328,31 @@ function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
   }
   return inCorso;
 }
-function esciSessioneVuscom({ base = BASE_SSO } = {}) {
-  if (logout) return logout;
+function uscita(base, daApp) {
+  const prima = pendingLogout();
+  const tickets = [.../* @__PURE__ */ new Set([...prima.split(","), daApp ? ticketCorrente() : ""])].filter((t) => t && t !== "1");
+  const valore2 = tickets.join(",") || "1";
+  if (logout && valore2 === prima) return logout;
   annullaScambio();
-  const retry = () => esciSessioneVuscom({ base });
-  if (needsRetry()) showLogoutNotice(retry, true);
-  rememberLogout(true);
-  logout = (async () => {
-    try {
-      const response = await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
-      return response.status === 204;
-    } catch {
-      return false;
-    }
-  })().then((confirmed) => {
+  const retry = () => uscita(base, false);
+  if (prima) showLogoutNotice(retry, true);
+  rememberLogout(valore2);
+  const richiesta = inviaUscita(base, daApp && !tickets.length ? null : valore2).then((confirmed) => {
+    if (logout !== richiesta) return confirmed;
     logout = null;
     if (confirmed) {
-      rememberLogout(false);
+      rememberLogout("");
       clearLogoutNotice();
     } else {
       showLogoutNotice(retry);
     }
     return confirmed;
   });
-  return logout;
+  logout = richiesta;
+  return richiesta;
+}
+function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+  return uscita(base, true);
 }
 function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = {}) {
   const [verificando, setVerificando] = useState36(!autenticato);
@@ -9333,7 +9365,7 @@ function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = {}) {
     setVerificando(true);
     const epoch = uscite;
     scambiaSessioneVuscom({ base }).then(async (dati) => {
-      if (dati && attivo && epoch === uscite && !logout && !needsRetry()) await onAccesso?.(dati);
+      if (dati && attivo && epoch === uscite && !logout && !pendingLogout()) await onAccesso?.(dati);
       if (attivo) setVerificando(false);
     });
     return () => {

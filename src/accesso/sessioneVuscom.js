@@ -10,12 +10,14 @@ let inCorso = null;
 let uscite = 0;
 
 let logout = null;
+// Pending logout tickets, comma-joined ("1" when none was readable).
 const retryKey = "vuscom.sso.logoutUnconfirmed";
-let unconfirmed = false;
+let unconfirmed = "";
+const LOGOUT_TIMEOUT_MS = 5000;
 
-function needsRetry() {
+function pendingLogout() {
   try {
-    return unconfirmed || sessionStorage.getItem(retryKey) === "1";
+    return unconfirmed || sessionStorage.getItem(retryKey) || "";
   } catch {
     return unconfirmed;
   }
@@ -24,10 +26,44 @@ function needsRetry() {
 function rememberLogout(value) {
   unconfirmed = value;
   try {
-    if (value) sessionStorage.setItem(retryKey, "1");
+    if (value) sessionStorage.setItem(retryKey, value);
     else sessionStorage.removeItem(retryKey);
   } catch {
     // Storage disabled: the in-memory guard still protects this document.
+  }
+}
+
+// Set by the server next to the session cookie; it can only end that session.
+function ticketCorrente() {
+  if (typeof document === "undefined") return "";
+  return document.cookie.match(/(?:^|; )vuscom_sso_logout=([\w.-]+)/)?.[1] ?? "";
+}
+
+// The race, not only the abort, guarantees an answer within the limit.
+async function inviaUscita(base, tickets) {
+  const controller = new AbortController();
+  let timer;
+  const scaduto = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(null);
+    }, LOGOUT_TIMEOUT_MS);
+  });
+  try {
+    const response = await Promise.race([
+      fetch(`${base}/esci`, {
+        method: "POST",
+        credentials: "same-origin",
+        signal: controller.signal,
+        ...(tickets && { headers: { "X-SSO-Logout": tickets } }),
+      }),
+      scaduto,
+    ]);
+    return response?.status === 204;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -43,8 +79,8 @@ function annullaScambio() {
  */
 export function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
   if (logout) return Promise.resolve(null);
-  if (needsRetry()) {
-    showLogoutNotice(() => esciSessioneVuscom({ base }));
+  if (pendingLogout()) {
+    showLogoutNotice(() => uscita(base, false));
     return Promise.resolve(null);
   }
   if (!inCorso) {
@@ -66,31 +102,40 @@ export function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
   return inCorso;
 }
 
-/** Resolves to true only when the server confirms global logout. */
-export function esciSessioneVuscom({ base = BASE_SSO } = {}) {
-  if (logout) return logout;
+// `daApp`: the portal asked to log out, so the current session is included.
+// A retry from the notice sends only what is already pending: the current
+// session may be a newer one, which must survive.
+function uscita(base, daApp) {
+  const prima = pendingLogout();
+  const tickets = [...new Set([...prima.split(","), daApp ? ticketCorrente() : ""])]
+    .filter((t) => t && t !== "1");
+  const valore = tickets.join(",") || "1";
+  // A newer session logged out while a request is in flight needs its own request.
+  if (logout && valore === prima) return logout;
   annullaScambio();
-  const retry = () => esciSessioneVuscom({ base });
-  if (needsRetry()) showLogoutNotice(retry, true);
-  rememberLogout(true);
-  logout = (async () => {
-    try {
-      const response = await fetch(`${base}/esci`, { method: "POST", credentials: "same-origin" });
-      return response.status === 204;
-    } catch {
-      return false;
-    }
-  })().then((confirmed) => {
+  const retry = () => uscita(base, false);
+  if (prima) showLogoutNotice(retry, true);
+  rememberLogout(valore);
+  // Only a first attempt without any ticket lets the server follow the cookie.
+  const richiesta = inviaUscita(base, daApp && !tickets.length ? null : valore).then((confirmed) => {
+    // Superseded: the latest request carries every pending ticket and decides.
+    if (logout !== richiesta) return confirmed;
     logout = null;
     if (confirmed) {
-      rememberLogout(false);
+      rememberLogout("");
       clearLogoutNotice();
     } else {
       showLogoutNotice(retry);
     }
     return confirmed;
   });
-  return logout;
+  logout = richiesta;
+  return richiesta;
+}
+
+/** Resolves to true only when the server confirms global logout, within 5 s. */
+export function esciSessioneVuscom({ base = BASE_SSO } = {}) {
+  return uscita(base, true);
 }
 
 /**
@@ -111,7 +156,7 @@ export function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = 
     setVerificando(true);
     const epoch = uscite;
     scambiaSessioneVuscom({ base }).then(async (dati) => {
-      if (dati && attivo && epoch === uscite && !logout && !needsRetry()) await onAccesso?.(dati);
+      if (dati && attivo && epoch === uscite && !logout && !pendingLogout()) await onAccesso?.(dati);
       if (attivo) setVerificando(false);
     });
     return () => {

@@ -28,7 +28,9 @@
 
 ## External calls
 Default Microsoft base `/api/auth/microsoft` supports GET `/disponibile`, navigation to `/login` and POST `/scambia`.
-Shared session uses POST `/api/auth/sso/scambia`. No explicit fetch timeout or automatic retry.
+Shared session uses POST `/api/auth/sso/scambia`. No explicit fetch timeout or automatic retry, except logout below.
+
+Logout (`esciSessioneVuscom`) POSTs `/api/auth/sso/esci` with a 5 s hard limit; only 204 confirms. The ticket in cookie `vuscom_sso_logout` is saved first in `vuscom.sso.logoutUnconfirmed` and sent as `X-SSO-Logout` (comma-joined when several are pending). The notice retry sends only the saved value (`1` if no ticket was readable), so a newer session is never closed. Exchanges stay blocked while pending.
 Password transport belongs to the portal.
 
 ## Errors

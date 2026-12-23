@@ -17,11 +17,15 @@ try {
   let attempts = 0;
   let exchanges = 0;
   let settle;
+  let failing = false;
+  let header;
   const pending = new Promise((resolve) => { settle = resolve; });
   await page.route("https://ui.test/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/esci")) {
       attempts++;
+      header = route.request().headers()["x-sso-logout"];
+      if (failing) return route.fulfill({ status: 503 });
       if (attempts === 1) await pending;
       return route.fulfill({ status: attempts === 1 ? 503 : 204 });
     }
@@ -52,6 +56,19 @@ try {
   await page.getByRole("alert").waitFor({ state: "detached" });
   assert.equal(attempts, 2);
   assert.deepEqual(await page.evaluate(() => SSO.scambiaSessioneVuscom()), { token: "new" });
+
+  // Failed logout, new login (new ticket), then retry: only the old session is named.
+  failing = true;
+  await page.evaluate(() => { document.cookie = "vuscom_sso_logout=old.ticket; path=/"; });
+  assert.equal(await page.evaluate(() => SSO.esciSessioneVuscom()), false);
+  assert.equal(header, "old.ticket");
+  await page.goto("https://ui.test/login");
+  await page.evaluate(() => { document.cookie = "vuscom_sso_logout=new.ticket; path=/"; });
+  assert.equal(await page.evaluate(() => SSO.scambiaSessioneVuscom()), null);
+  failing = false;
+  await page.getByRole("button", { name: /Riprova/ }).click();
+  await page.getByRole("alert").waitFor({ state: "detached" });
+  assert.equal(header, "old.ticket");
 } finally {
   await browser.close();
 }
