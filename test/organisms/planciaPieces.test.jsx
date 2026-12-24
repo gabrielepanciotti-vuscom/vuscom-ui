@@ -145,6 +145,17 @@ describe("Roadmap", () => {
     expect(screen.getByText("oggi, 16 dic")).toBeInTheDocument();
   });
 
+  it("says the project, the year and an unknown state instead of losing them or breaking", () => {
+    render(
+      <Roadmap label="R" from="2026-11-30" weeks={8} today="2026-12-16"
+        rows={[{ id: "o", title: "Offerte", bars: [{ ...bar("m", "2027-12-06", "2027-12-20"), state: "skipped" }] }, { id: "e", title: "ETL", bars: [bar("e", "2026-12-20", "2027-01-05")] }]} />,
+    );
+    expect(screen.getByText("Offerte")).toBeInTheDocument();
+    expect(screen.getByText("skipped")).toBeInTheDocument();
+    expect(screen.getByText(/6 dic 2027 – 20 dic 2027, dopo questo periodo/)).toBeInTheDocument();
+    expect(screen.getByText(/20 dic – 5 gen/)).toBeInTheDocument();
+  });
+
   it("draws a bar and today where their days fall", () => {
     const { container } = render(<Roadmap label="R" from="2026-12-01" weeks={2} today="2026-12-08" rows={[{ id: "p", title: "ETL", bars: [bar("a", "2026-12-08", "2026-12-14"), bar("b", "2026-12-01", "2026-12-01")] }]} />);
     const a = container.querySelector("[data-bar=a]");

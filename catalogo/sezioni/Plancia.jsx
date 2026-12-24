@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Card, CardContent, CardGrid, CardHeader, DayTrack, DenseRow, FactList, Meter, Roadmap, STATE_WORDS, Section, StepChain, Timeline } from "../../src/index.js";
+import { Badge, Card, CardContent, CardGrid, CardHeader, DayMarkSign, DayTrack, DenseRow, FactList, Meter, Roadmap, STATE_WORDS, Section, StepChain, Timeline } from "../../src/index.js";
 
 // Pieces the Plancia pages share, invented data. Also its own page: ?plancia (test/browser/plancia.mjs).
 const DAY_ROWS = [
@@ -37,7 +37,12 @@ export default function Plancia() {
       <CardGrid>
         <Card collapseId="day" defaultSize="wide" sizes={["large", "wide", "full"]} data-testid="day">
           <CardHeader title="Oggi, ora per ora" />
-          <CardContent className="px-0"><DayTrack label="Servizi, ora per ora" rows={DAY_ROWS} now={11.5} selected={day} onSelect={(row, mark) => setDay({ row, mark })} /></CardContent>
+          <CardContent className="px-0">
+            <DayTrack label="Servizi, ora per ora" rows={DAY_ROWS} now={11.5} selected={day} onSelect={(row, mark) => setDay({ row, mark })} />
+            <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-3 pt-2 text-xs text-muted-foreground">
+              {["done", "failed", "in_progress", "queued"].map((s) => <span key={s} className="inline-flex items-center gap-1.5"><DayMarkSign state={s} />{STATE_WORDS[s].label}</span>)}
+            </p>
+          </CardContent>
         </Card>
         <Card collapseId="steps" defaultSize="medium" data-testid="steps">
           <CardHeader title="Import fatture" />

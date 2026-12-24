@@ -12,7 +12,7 @@ export default function StepChain({ steps, label, openId, onOpenChange, classNam
   return (
     <ol aria-label={label} className={cn("m-0 list-none overflow-hidden rounded-md border border-border p-0", className)} {...props}>
       {steps.map((s, i) => {
-        const word = STATE_WORDS[s.state];
+        const word = STATE_WORDS[s.state] ?? { label: s.state };
         const canOpen = s.detail != null;
         const open = canOpen && s.id === current;
         const row = "flex min-h-10 max-sm:min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left";

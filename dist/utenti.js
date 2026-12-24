@@ -4334,6 +4334,7 @@ function CardSizeMenu({ idTitolo }) {
           tabIndex: -1,
           "aria-label": CARD_SIZE_LABELS.title,
           onKeyDown,
+          onClick: (e) => e.stopPropagation(),
           style: { ...posto, width: LARGHEZZA, left: Math.max(8, posto.left + posto.width - LARGHEZZA) },
           className: "z-[70] overflow-y-auto rounded-lg border bg-card py-1 text-sm text-foreground shadow-lg",
           children: s.sizes.map((k) => /* @__PURE__ */ jsxs19(

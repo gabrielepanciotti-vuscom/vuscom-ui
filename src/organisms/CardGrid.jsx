@@ -127,6 +127,7 @@ export function CardSizeMenu({ idTitolo }) {
             tabIndex={-1}
             aria-label={CARD_SIZE_LABELS.title}
             onKeyDown={onKeyDown}
+            onClick={(e) => e.stopPropagation()} // React bubbles it through the portal to the card
             style={{ ...posto, width: LARGHEZZA, left: Math.max(8, posto.left + posto.width - LARGHEZZA) }}
             className="z-[70] overflow-y-auto rounded-lg border bg-card py-1 text-sm text-foreground shadow-lg"
           >

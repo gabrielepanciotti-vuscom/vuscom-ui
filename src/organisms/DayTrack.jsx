@@ -64,7 +64,7 @@ export function targets(groups, track) {
 const counts = (g) => {
   const n = new Map();
   g.forEach((m) => n.set(m.state, (n.get(m.state) ?? 0) + 1));
-  return [...n].map(([s, k]) => `${STATE_WORDS[s].label.toLowerCase()} ${k}`).join(", ");
+  return [...n].map(([s, k]) => `${(STATE_WORDS[s]?.label ?? s).toLowerCase()} ${k}`).join(", ");
 };
 /** What a group opens: its last failure, else the last run that started. */
 const chief = (g) =>
@@ -116,12 +116,15 @@ export default function DayTrack({ rows, label, now, selected, onSelect, classNa
   const GRID = narrow ? "grid grid-cols-1 gap-x-3" : "grid grid-cols-[12rem_minmax(0,1fr)] gap-x-3";
   const touch = useStretto();
   const track = Math.max(1, (width || 900) - (narrow ? 24 : 228)); // less the names and the padding
+  const px = (h) => (within(h) / 24) * track;
+  // left edge of the 40px label of the current time: an hour (20px) under it is not written
+  const nowAt = now === undefined ? undefined : px(now) - (now > 22 ? 40 : now >= 2 ? 20 : 0);
   return (
     <div ref={box} className={cn("min-w-0 text-sm", className)} {...props}>
       <div aria-hidden className={cn(GRID, "px-3 py-1 text-xs text-muted-foreground")}>
         {!narrow && <span />}
         <span className="relative block h-4 tabular-nums">
-          {HOURS.filter((h) => now === undefined || Math.abs(h - now) > 2.6).map((h) => <span key={h} className="absolute top-0 pl-1" style={left(h)}>{String(h).padStart(2, "0")}</span>)}
+          {HOURS.filter((h) => nowAt === undefined || px(h) + 24 < nowAt || px(h) > nowAt + 44).map((h) => <span key={h} className="absolute top-0 pl-1" style={left(h)}>{String(h).padStart(2, "0")}</span>)}
           {now !== undefined && <span className={cn("absolute top-0 rounded-sm bg-foreground px-1 font-medium text-background", now > 22 ? "-translate-x-full" : now >= 2 && "-translate-x-1/2")} style={left(now)}>{clock(now)}</span>}
         </span>
       </div>

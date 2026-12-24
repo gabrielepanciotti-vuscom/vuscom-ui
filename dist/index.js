@@ -5356,6 +5356,7 @@ function CardSizeMenu({ idTitolo }) {
           tabIndex: -1,
           "aria-label": CARD_SIZE_LABELS.title,
           onKeyDown,
+          onClick: (e) => e.stopPropagation(),
           style: { ...posto, width: LARGHEZZA, left: Math.max(8, posto.left + posto.width - LARGHEZZA) },
           className: "z-[70] overflow-y-auto rounded-lg border bg-card py-1 text-sm text-foreground shadow-lg",
           children: s.sizes.map((k) => /* @__PURE__ */ jsxs27(
@@ -5937,7 +5938,7 @@ function StepChain({ steps, label, openId, onOpenChange, className, ...props }) 
   const [inner, setInner] = useState17(null);
   const current = openId === void 0 ? inner : openId;
   return /* @__PURE__ */ jsx41("ol", { "aria-label": label, className: cn("m-0 list-none overflow-hidden rounded-md border border-border p-0", className), ...props, children: steps.map((s, i) => {
-    const word = STATE_WORDS[s.state];
+    const word = STATE_WORDS[s.state] ?? { label: s.state };
     const canOpen = s.detail != null;
     const open = canOpen && s.id === current;
     const row = "flex min-h-10 max-sm:min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left";
@@ -6035,7 +6036,7 @@ function useLarghezza(ref, riserva = 300) {
     const el = ref.current;
     if (!el) return void 0;
     const misura = () => {
-      const v = el.clientWidth;
+      const v = el.clientWidth || el.getBoundingClientRect().width;
       if (v > 0) setW(v);
     };
     misura();
@@ -6097,7 +6098,7 @@ function targets(groups, track) {
 var counts = (g) => {
   const n = /* @__PURE__ */ new Map();
   g.forEach((m) => n.set(m.state, (n.get(m.state) ?? 0) + 1));
-  return [...n].map(([s, k]) => `${STATE_WORDS[s].label.toLowerCase()} ${k}`).join(", ");
+  return [...n].map(([s, k]) => `${(STATE_WORDS[s]?.label ?? s).toLowerCase()} ${k}`).join(", ");
 };
 var chief = (g) => g.filter((m) => m.state === "failed").pop() ?? g.filter((m) => m.state !== "queued" && m.state !== "todo").pop() ?? g[g.length - 1];
 function Track({ row, now, selected, onSelect, narrow, track }) {
@@ -6145,11 +6146,13 @@ function DayTrack({ rows, label, now, selected, onSelect, className, ...props })
   const GRID = narrow ? "grid grid-cols-1 gap-x-3" : "grid grid-cols-[12rem_minmax(0,1fr)] gap-x-3";
   const touch = useStretto();
   const track = Math.max(1, (width || 900) - (narrow ? 24 : 228));
+  const px = (h) => within(h) / 24 * track;
+  const nowAt = now === void 0 ? void 0 : px(now) - (now > 22 ? 40 : now >= 2 ? 20 : 0);
   return /* @__PURE__ */ jsxs37("div", { ref: box, className: cn("min-w-0 text-sm", className), ...props, children: [
     /* @__PURE__ */ jsxs37("div", { "aria-hidden": true, className: cn(GRID, "px-3 py-1 text-xs text-muted-foreground"), children: [
       !narrow && /* @__PURE__ */ jsx45("span", {}),
       /* @__PURE__ */ jsxs37("span", { className: "relative block h-4 tabular-nums", children: [
-        HOURS.filter((h) => now === void 0 || Math.abs(h - now) > 2.6).map((h) => /* @__PURE__ */ jsx45("span", { className: "absolute top-0 pl-1", style: left(h), children: String(h).padStart(2, "0") }, h)),
+        HOURS.filter((h) => nowAt === void 0 || px(h) + 24 < nowAt || px(h) > nowAt + 44).map((h) => /* @__PURE__ */ jsx45("span", { className: "absolute top-0 pl-1", style: left(h), children: String(h).padStart(2, "0") }, h)),
         now !== void 0 && /* @__PURE__ */ jsx45("span", { className: cn("absolute top-0 rounded-sm bg-foreground px-1 font-medium text-background", now > 22 ? "-translate-x-full" : now >= 2 && "-translate-x-1/2"), style: left(now), children: clock(now) })
       ] })
     ] }),
@@ -6212,7 +6215,7 @@ function barLanes(bars) {
 var FOCUS2 = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 var TONE = { success: "border-success bg-success/20", info: "border-info bg-info/10", warning: "border-warning bg-warning/20", danger: "border-destructive bg-destructive/20", none: "border-border bg-muted" };
 var stateOf = (b) => {
-  const w = STATE_WORDS[b.state];
+  const w = STATE_WORDS[b.state] ?? { label: b.state };
   return { label: b.stateLabel ?? w.label, state: w.state };
 };
 function Roadmap({ from, weeks, today, rows, label, selected, onSelect, className, ...props }) {
@@ -6226,10 +6229,9 @@ function Roadmap({ from, weeks, today, rows, label, selected, onSelect, classNam
   const start = time(from) ?? time(today) ?? 0;
   const end = start + weeks * 7 * DAY;
   const x = (t) => Math.min(100, Math.max(0, (t - start) / (end - start) * 100));
-  const years = [start, end].map((t) => new Date(t).getUTCFullYear());
   const day = (t) => {
     const y = new Date(t).getUTCFullYear();
-    return years.includes(y) ? short(t) : `${short(t)} ${y}`;
+    return t >= start && t < end || y === new Date(start).getUTCFullYear() ? short(t) : `${short(t)} ${y}`;
   };
   const dates = (b) => {
     const from2 = time(b.from);
@@ -6260,11 +6262,12 @@ function Roadmap({ from, weeks, today, rows, label, selected, onSelect, classNam
     const s = span(b);
     return !s || seen(b) ? dates(b) : `${dates(b)}, ${s.to <= start ? ROADMAP_LABELS.before : ROADMAP_LABELS.after}`;
   };
-  const line = (b) => {
+  const line = (b, project) => {
     const s = stateOf(b);
     const on = b.id === selected;
     const text = /* @__PURE__ */ jsxs38(Fragment11, { children: [
       /* @__PURE__ */ jsxs38("span", { className: "min-w-0 flex-1", children: [
+        project && /* @__PURE__ */ jsx46("span", { className: "block truncate text-xs text-muted-foreground", children: project }),
         /* @__PURE__ */ jsx46("span", { className: "block truncate text-sm font-medium text-foreground", children: b.title }),
         /* @__PURE__ */ jsxs38("span", { className: "block text-xs tabular-nums text-muted-foreground", children: [
           where(b),
@@ -6328,7 +6331,7 @@ function Roadmap({ from, weeks, today, rows, label, selected, onSelect, classNam
       if (one || narrow)
         return /* @__PURE__ */ jsxs38("div", { role: one ? void 0 : "group", "aria-labelledby": one ? void 0 : `${uid}-${row}`, children: [
           !one && /* @__PURE__ */ jsx46("div", { className: "border-t border-border", children: head }),
-          r2.bars.map(line),
+          r2.bars.map((b) => line(b, one && r2.title !== b.title ? r2.title : void 0)),
           r2.milestone && /* @__PURE__ */ jsxs38("div", { className: cn(GRID, "border-t border-border"), children: [
             !narrow && /* @__PURE__ */ jsx46("span", {}),
             /* @__PURE__ */ jsxs38("div", { className: "relative", children: [

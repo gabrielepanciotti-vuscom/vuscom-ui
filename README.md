@@ -90,6 +90,7 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 | `FactList` | `items` (`{id,label,value}`) — etichetta e valore, un fatto per riga |
 | `Timeline` | `items` (`{id,when,title,note,state}`) — che cosa è successo e quando, dal più recente |
 | `DayTrack` | `rows` (`{id,title,description,trailing,marks,color,emptyText}`; mark = `{id,at,state,label}`, `at` in ore 0-24), `label`, `now`, `selected`, `onSelect(riga, segno?)` — la giornata ora per ora. I giri a meno di 24px diventano un pulsante solo, che apre il suo ultimo non riuscito; sotto `lg` o in una card stretta si sceglie la riga |
+| `DayMarkSign` | `state`, `color` — il segno di `DayTrack` da solo, per una legenda |
 | `Roadmap` | `from`, `weeks`, `today`, `rows` (`{id,title,description,color,bars,milestone}`; barra = `{id,title,from,to,state,progress,note}`), `label`, `selected`, `onSelect` — tappe nel tempo. Le barre che si sovrappongono vanno su righe diverse; in una card stretta ogni tappa ha la sua riga. Una tappa senza giorni validi o fuori periodo resta scritta sotto la traccia |
 | `STATE_WORDS` | parola e colore di ogni stato dell'API (`STATE_WORDS.to_approve` → `{label:"Da approvare",state:"warning"}`): `<Badge tone={x.state}>{x.label}</Badge>` |
 | `KpiCard` | `label`, `value` (`null`/`NaN` → «—»), `hint`, `delta` (`{value,label}`), `tone` (anche `info`), `icon`, `loading`, `help`, `segnala` (vedi Segnalazioni), `collapseId`, `notCollapsible` (si compatta sull'etichetta) |

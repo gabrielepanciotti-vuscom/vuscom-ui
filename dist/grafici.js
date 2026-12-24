@@ -3035,6 +3035,7 @@ function CardSizeMenu({ idTitolo }) {
           tabIndex: -1,
           "aria-label": CARD_SIZE_LABELS.title,
           onKeyDown,
+          onClick: (e) => e.stopPropagation(),
           style: { ...posto, width: LARGHEZZA, left: Math.max(8, posto.left + posto.width - LARGHEZZA) },
           className: "z-[70] overflow-y-auto rounded-lg border bg-card py-1 text-sm text-foreground shadow-lg",
           children: s.sizes.map((k) => /* @__PURE__ */ jsxs3(
@@ -4802,7 +4803,7 @@ function useLarghezza(ref, riserva = 300) {
     const el = ref.current;
     if (!el) return void 0;
     const misura = () => {
-      const v = el.clientWidth;
+      const v = el.clientWidth || el.getBoundingClientRect().width;
       if (v > 0) setW(v);
     };
     misura();

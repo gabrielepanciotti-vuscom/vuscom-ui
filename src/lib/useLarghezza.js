@@ -7,7 +7,7 @@ export function useLarghezza(ref, riserva = 300) {
     const el = ref.current;
     if (!el) return undefined;
     const misura = () => {
-      const v = el.clientWidth;
+      const v = el.clientWidth || el.getBoundingClientRect().width; // 0 on an inline element
       if (v > 0) setW(v);
     };
     misura();

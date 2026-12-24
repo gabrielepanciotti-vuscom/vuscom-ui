@@ -53,7 +53,7 @@ export function barLanes(bars) {
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 const TONE = { success: "border-success bg-success/20", info: "border-info bg-info/10", warning: "border-warning bg-warning/20", danger: "border-destructive bg-destructive/20", none: "border-border bg-muted" };
 const stateOf = (b) => {
-  const w = STATE_WORDS[b.state];
+  const w = STATE_WORDS[b.state] ?? { label: b.state };
   return { label: b.stateLabel ?? w.label, state: w.state };
 };
 
@@ -69,9 +69,8 @@ export default function Roadmap({ from, weeks, today, rows, label, selected, onS
   const start = time(from) ?? time(today) ?? 0;
   const end = start + weeks * 7 * DAY;
   const x = (t) => Math.min(100, Math.max(0, ((t - start) / (end - start)) * 100));
-  // the year is written only when it is not one of the period
-  const years = [start, end].map((t) => new Date(t).getUTCFullYear());
-  const day = (t) => { const y = new Date(t).getUTCFullYear(); return years.includes(y) ? short(t) : `${short(t)} ${y}`; };
+  // no year for a day of the period or of the year it starts in
+  const day = (t) => { const y = new Date(t).getUTCFullYear(); return (t >= start && t < end) || y === new Date(start).getUTCFullYear() ? short(t) : `${short(t)} ${y}`; };
   const dates = (b) => {
     const from = time(b.from);
     const to = time(b.to);
@@ -103,12 +102,13 @@ export default function Roadmap({ from, weeks, today, rows, label, selected, onS
     return !s || seen(b) ? dates(b) : `${dates(b)}, ${s.to <= start ? ROADMAP_LABELS.before : ROADMAP_LABELS.after}`;
   };
 
-  const line = (b) => {
+  const line = (b, project) => {
     const s = stateOf(b);
     const on = b.id === selected;
     const text = (
       <>
         <span className="min-w-0 flex-1">
+          {project && <span className="block truncate text-xs text-muted-foreground">{project}</span>}
           <span className="block truncate text-sm font-medium text-foreground">{b.title}</span>
           <span className="block text-xs tabular-nums text-muted-foreground">{where(b)}{b.note && ` · ${b.note}`}{done(b) > 0 && <span className="sr-only">, {done(b)}%</span>}</span>
         </span>
@@ -161,7 +161,7 @@ export default function Roadmap({ from, weeks, today, rows, label, selected, onS
           return (
             <div key={r.id} role={one ? undefined : "group"} aria-labelledby={one ? undefined : `${uid}-${row}`}>
               {!one && <div className="border-t border-border">{head}</div>}
-              {r.bars.map(line)}
+              {r.bars.map((b) => line(b, one && r.title !== b.title ? r.title : undefined))}
               {r.milestone && <div className={cn(GRID, "border-t border-border")}>{!narrow && <span />}<div className="relative">{lines}{milestone(r.milestone)}</div></div>}
             </div>
           );
