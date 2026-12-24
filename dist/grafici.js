@@ -1,5 +1,5 @@
 // src/grafici/GraficoBarre.jsx
-import { useEffect as useEffect3, useRef } from "react";
+import { useEffect as useEffect6, useRef as useRef3 } from "react";
 import {
   BarController,
   BarElement,
@@ -2524,12 +2524,12 @@ function formatData(v) {
 import {
   Children,
   cloneElement,
-  createContext,
-  forwardRef,
-  Fragment,
+  createContext as createContext2,
+  forwardRef as forwardRef3,
+  Fragment as Fragment3,
   isValidElement,
-  useContext,
-  useId
+  useContext as useContext2,
+  useId as useId2
 } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -2611,13 +2611,466 @@ function ChipRiassunto({ voci: voci2 = [], className }) {
   );
 }
 
+// src/organisms/CardGrid.jsx
+import { createContext, useContext, useEffect as useEffect3, useId, useRef as useRef2, useState as useState3 } from "react";
+import { createPortal } from "react-dom";
+import { Check as Check2, MoveDiagonal } from "lucide-react";
+
+// src/atoms/IconButton.jsx
+import { forwardRef as forwardRef2, useEffect as useEffect2 } from "react";
+
+// src/atoms/Button.jsx
+import { forwardRef } from "react";
+import { Check, Loader2, XCircle } from "lucide-react";
+
+// src/lib/useAsyncAction.js
+import { useCallback, useEffect, useRef, useState } from "react";
+function useAsyncAction({ action, resetAfter = 1800, onError }) {
+  const [status, setStatus] = useState("idle");
+  const phase = useRef("idle");
+  const runId = useRef(0);
+  const timer = useRef(null);
+  const alive = useRef(true);
+  const act = useRef(action);
+  const fail = useRef(onError);
+  useEffect(() => {
+    act.current = action;
+    fail.current = onError;
+  });
+  const clear = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  const reset = useCallback(() => {
+    runId.current += 1;
+    clear();
+    phase.current = "idle";
+    setStatus("idle");
+  }, [clear]);
+  const run = useCallback(() => {
+    if (phase.current === "pending") return;
+    clear();
+    const id = ++runId.current;
+    phase.current = "pending";
+    setStatus("pending");
+    const settle = (next) => {
+      if (!alive.current || id !== runId.current) return;
+      phase.current = next;
+      setStatus(next);
+      timer.current = setTimeout(() => {
+        if (!alive.current || id !== runId.current) return;
+        phase.current = "idle";
+        setStatus("idle");
+      }, resetAfter);
+    };
+    Promise.resolve().then(() => act.current()).then(
+      () => settle("success"),
+      (error) => {
+        fail.current?.(error);
+        settle("error");
+      }
+    );
+  }, [clear, resetAfter]);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      clear();
+    };
+  }, [clear]);
+  return { status, run, reset, pending: status === "pending" };
+}
+
+// src/atoms/Button.jsx
+import { Fragment, jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+var VARIANTI = {
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+  outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+  ghost: "hover:bg-accent hover:text-accent-foreground disabled:bg-transparent disabled:opacity-75",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+  link: "text-primary underline-offset-4 hover:underline disabled:bg-transparent disabled:opacity-75"
+};
+var TAGLIE = {
+  // dense rows only (24px, the WCAG 2.2 target minimum), phones included
+  xs: "h-6 px-2 text-xs gap-1",
+  sm: "h-8 max-sm:min-h-11 px-3 text-xs gap-1.5",
+  md: "h-10 max-sm:min-h-11 px-4 text-sm gap-2",
+  lg: "h-12 px-6 text-base gap-2"
+};
+var buttonClasses = (variant = "primary", size = "md") => cn(
+  "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150",
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "active:scale-[0.98] disabled:pointer-events-none disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none",
+  VARIANTI[variant],
+  TAGLIE[size]
+);
+var ROTOLO = "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none";
+function Rotolo({ risultato, children }) {
+  return /* @__PURE__ */ jsxs2("span", { className: "relative inline-grid overflow-hidden", children: [
+    /* @__PURE__ */ jsx3(
+      "span",
+      {
+        className: cn(
+          ROTOLO,
+          "group-hover/risultato:-translate-y-full group-hover/risultato:opacity-0 group-focus-visible/risultato:-translate-y-full group-focus-visible/risultato:opacity-0"
+        ),
+        children
+      }
+    ),
+    /* @__PURE__ */ jsx3(
+      "span",
+      {
+        "data-risultato": "",
+        className: cn(
+          ROTOLO,
+          "translate-y-full opacity-0 group-hover/risultato:translate-y-0 group-hover/risultato:opacity-100 group-focus-visible/risultato:translate-y-0 group-focus-visible/risultato:opacity-100"
+        ),
+        children: risultato
+      }
+    )
+  ] });
+}
+var ETICHETTE = { success: "Fatto", error: "Riprova" };
+var ESITO = {
+  success: "!border-transparent !bg-success !text-success-foreground",
+  error: "!border-transparent !bg-destructive !text-destructive-foreground"
+};
+var ICONA_ESITO = { success: Check, error: XCircle };
+var niente = () => {
+};
+function Avanzamento({ valore: valore2 }) {
+  const noto = typeof valore2 === "number";
+  const pct2 = noto ? Math.round(Math.min(100, Math.max(0, valore2))) : void 0;
+  return /* @__PURE__ */ jsxs2(Fragment, { children: [
+    noto && /* @__PURE__ */ jsxs2("span", { className: "min-w-8 font-mono text-xs tabular-nums opacity-70", children: [
+      pct2,
+      "%"
+    ] }),
+    /* @__PURE__ */ jsx3(
+      "span",
+      {
+        role: "progressbar",
+        "aria-label": "Avanzamento",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": pct2,
+        className: "absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
+        children: noto ? /* @__PURE__ */ jsx3(
+          "span",
+          {
+            className: "absolute inset-0 origin-left bg-current transition-transform duration-150 ease-linear",
+            style: { transform: `scaleX(${pct2 / 100})` }
+          }
+        ) : /* @__PURE__ */ jsx3("span", { className: "absolute inset-y-0 w-1/3 animate-indet bg-current" })
+      }
+    )
+  ] });
+}
+var Button = forwardRef(function Button2({
+  variant = "primary",
+  size = "md",
+  loading = false,
+  icon: Icon,
+  iconRight: IconRight,
+  fullWidth,
+  className,
+  children,
+  type = "button",
+  disabled,
+  risultato,
+  onAction,
+  actionLabels,
+  resetAfter,
+  onActionError,
+  progress,
+  onClick,
+  ...props
+}, ref) {
+  const ciclo = useAsyncAction({
+    action: onAction ?? niente,
+    resetAfter,
+    onError: onActionError
+  });
+  const stato = onAction ? ciclo.status : "idle";
+  const etichette = { ...ETICHETTE, ...actionLabels };
+  const haProgress = progress !== void 0 && progress !== null && progress !== false;
+  const barra = haProgress && (onAction ? stato === "pending" : true);
+  const occupato = loading || stato === "pending" || barra;
+  const rotola = risultato !== void 0 && risultato !== null && stato === "idle" && !occupato;
+  const IconaEsito = ICONA_ESITO[stato];
+  const testo2 = stato === "pending" ? etichette.pending ?? children : etichette[stato] ?? children;
+  return /* @__PURE__ */ jsxs2(
+    "button",
+    {
+      ref,
+      type,
+      ...props,
+      disabled: disabled || occupato,
+      "aria-busy": occupato || void 0,
+      "data-state": onAction ? stato : void 0,
+      onClick: (e) => {
+        onClick?.(e);
+        if (onAction && !e.defaultPrevented) ciclo.run();
+      },
+      className: cn(
+        buttonClasses(variant, size),
+        fullWidth && "w-full",
+        rotola && "group/risultato",
+        barra && "relative overflow-hidden",
+        ESITO[stato],
+        className
+      ),
+      children: [
+        barra ? null : occupato ? /* @__PURE__ */ jsx3(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : IconaEsito ? /* @__PURE__ */ jsx3(IconaEsito, { className: "h-4 w-4 animate-fade-in", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx3(Icon, { className: "h-4 w-4", "aria-hidden": true }),
+        rotola ? /* @__PURE__ */ jsx3(Rotolo, { risultato, children }) : onAction ? (
+          // Live region present from the start, so the outcome is announced.
+          /* @__PURE__ */ jsx3("span", { "aria-live": "polite", children: testo2 })
+        ) : children,
+        barra && /* @__PURE__ */ jsx3(Avanzamento, { valore: progress }),
+        !occupato && stato === "idle" && IconRight && /* @__PURE__ */ jsx3(IconRight, { className: "h-4 w-4", "aria-hidden": true })
+      ]
+    }
+  );
+});
+var Button_default = Button;
+
+// src/atoms/IconButton.jsx
+import { jsx as jsx4 } from "react/jsx-runtime";
+var QUADRATI = {
+  xs: "h-6 w-6",
+  sm: "h-8 w-8 max-sm:min-h-11 max-sm:min-w-11",
+  md: "h-10 w-10 max-sm:min-h-11 max-sm:min-w-11",
+  lg: "h-12 w-12"
+};
+var haAvvisatoSenzaEtichetta = false;
+var ambienteNode = typeof process !== "undefined" ? process.env : void 0;
+var IconButton = forwardRef2(function IconButton2({
+  icon: Icon,
+  label,
+  "aria-label": ariaLabel,
+  variant = "ghost",
+  size = "md",
+  className,
+  type = "button",
+  ...props
+}, ref) {
+  useEffect2(() => {
+    if (!label && !ariaLabel && !haAvvisatoSenzaEtichetta && ambienteNode && ambienteNode.NODE_ENV !== "production") {
+      console.warn("IconButton richiede label o aria-label per essere accessibile.");
+      haAvvisatoSenzaEtichetta = true;
+    }
+  }, [ariaLabel, label]);
+  return /* @__PURE__ */ jsx4(
+    "button",
+    {
+      ref,
+      type,
+      "aria-label": ariaLabel || label,
+      ...props,
+      className: cn(
+        buttonClasses(variant, size),
+        "px-0 gap-0",
+        QUADRATI[size],
+        className
+      ),
+      children: Icon && /* @__PURE__ */ jsx4(Icon, { className: "h-4 w-4", "aria-hidden": true })
+    }
+  );
+});
+var IconButton_default = IconButton;
+
+// src/molecules/useFloatingList.js
+import { useCallback as useCallback2, useLayoutEffect, useState as useState2 } from "react";
+var GAP = 4;
+var MAX_HEIGHT = 256;
+var MARGIN = 8;
+function useFloatingList(triggerRef, open) {
+  const [style, setStyle] = useState2(null);
+  const misura = useCallback2(() => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const r2 = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const sotto = vh - r2.bottom - GAP - MARGIN;
+    const sopra2 = r2.top - GAP - MARGIN;
+    const suSu = sotto < MAX_HEIGHT && sopra2 > sotto;
+    const spazio = Math.max(suSu ? sopra2 : sotto, 0);
+    setStyle({
+      position: "fixed",
+      left: r2.left,
+      width: r2.width,
+      maxHeight: Math.min(MAX_HEIGHT, spazio) || MAX_HEIGHT,
+      ...suSu ? { bottom: vh - r2.top + GAP } : { top: r2.bottom + GAP }
+    });
+  }, [triggerRef]);
+  useLayoutEffect(() => {
+    if (!open) return void 0;
+    misura();
+    const suScroll = (e) => {
+      const t = e.target;
+      if (!(t instanceof Element) || t.contains(triggerRef.current))
+        misura();
+    };
+    window.addEventListener("scroll", suScroll, true);
+    window.addEventListener("resize", misura);
+    return () => {
+      window.removeEventListener("scroll", suScroll, true);
+      window.removeEventListener("resize", misura);
+    };
+  }, [open, misura, triggerRef]);
+  return style;
+}
+
+// src/organisms/CardGrid.jsx
+import { Fragment as Fragment2, jsx as jsx5, jsxs as jsxs3 } from "react/jsx-runtime";
+var SPAN = {
+  small: "lg:col-span-3",
+  medium: "lg:col-span-4",
+  large: "lg:col-span-6",
+  wide: "lg:col-span-8",
+  full: "lg:col-span-12"
+};
+var CARD_SIZES = Object.keys(SPAN);
+var CARD_SIZE_LABELS = {
+  title: "Dimensione",
+  small: "Piccola",
+  medium: "Media",
+  large: "Grande",
+  wide: "Larga",
+  full: "Intera",
+  share: { small: "un quarto", medium: "un terzo", large: "met\xE0", wide: "due terzi", full: "tutta la riga" }
+};
+var CardSizeContext = createContext(null);
+var PREFISSO = "vuscom.card-size:";
+var LARGHEZZA = 224;
+function useCardSize({ size, initial, sizes = CARD_SIZES, id, onChange }) {
+  const [interno, setInterno] = useState3(initial);
+  const idTitolo = useId();
+  const chiave = id ? `${PREFISSO}${typeof window === "undefined" ? "" : window.location.pathname}#${id}` : null;
+  useEffect3(() => {
+    if (!initial || !chiave) return;
+    try {
+      const salvata = localStorage.getItem(chiave);
+      setInterno(salvata && sizes.includes(salvata) ? salvata : initial);
+    } catch {
+    }
+  }, [chiave, initial]);
+  const ora = size ?? interno;
+  if (!ora) return null;
+  return {
+    size: ora,
+    sizes,
+    idTitolo,
+    className: SPAN[ora],
+    choose: (next) => {
+      if (size === void 0) {
+        setInterno(next);
+        try {
+          if (chiave) localStorage.setItem(chiave, next);
+        } catch {
+        }
+      }
+      onChange?.(next);
+    }
+  };
+}
+function CardSizeMenu({ idTitolo }) {
+  const s = useContext(CardSizeContext);
+  const [open, setOpen] = useState3(false);
+  const bottone = useRef2(null);
+  const menu = useRef2(null);
+  const idVerbo = useId();
+  const posto = useFloatingList(bottone, open);
+  const aperto = open && posto !== null;
+  const chiudi = () => {
+    setOpen(false);
+    bottone.current?.focus();
+  };
+  useEffect3(() => {
+    if (!aperto) return void 0;
+    (menu.current?.querySelector('[aria-checked="true"]') ?? menu.current?.querySelector("button"))?.focus();
+    const fuori = (e) => {
+      if (!menu.current?.contains(e.target) && !bottone.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", fuori);
+    return () => document.removeEventListener("mousedown", fuori);
+  }, [aperto]);
+  if (!s || s.sizes.length < 2) return null;
+  const onKeyDown = (e) => {
+    const voci2 = [...menu.current.querySelectorAll("button")];
+    const i = voci2.indexOf(document.activeElement);
+    const vai = { ArrowDown: i + 1, ArrowUp: i - 1 + voci2.length, Home: 0, End: voci2.length - 1 }[e.key];
+    if (vai !== void 0) {
+      e.preventDefault();
+      voci2[vai % voci2.length].focus();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      chiudi();
+    } else if (e.key === "Tab") chiudi();
+  };
+  return /* @__PURE__ */ jsxs3(Fragment2, { children: [
+    /* @__PURE__ */ jsx5(
+      IconButton_default,
+      {
+        ref: bottone,
+        icon: MoveDiagonal,
+        size: "sm",
+        label: CARD_SIZE_LABELS.title,
+        className: "shrink-0 max-lg:hidden",
+        "data-card-size": s.size,
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "aria-labelledby": `${idVerbo} ${idTitolo ?? s.idTitolo}`,
+        onClick: () => setOpen(!open)
+      }
+    ),
+    /* @__PURE__ */ jsx5("span", { id: idVerbo, className: "sr-only", children: `${CARD_SIZE_LABELS.title} (${CARD_SIZE_LABELS[s.size]})` }),
+    aperto && createPortal(
+      /* @__PURE__ */ jsx5(
+        "div",
+        {
+          ref: menu,
+          role: "menu",
+          tabIndex: -1,
+          "aria-label": CARD_SIZE_LABELS.title,
+          onKeyDown,
+          style: { ...posto, width: LARGHEZZA, left: Math.max(8, posto.left + posto.width - LARGHEZZA) },
+          className: "z-[70] overflow-y-auto rounded-lg border bg-card py-1 text-sm text-foreground shadow-lg",
+          children: s.sizes.map((k) => /* @__PURE__ */ jsxs3(
+            "button",
+            {
+              type: "button",
+              role: "menuitemradio",
+              "aria-checked": k === s.size,
+              tabIndex: -1,
+              onClick: () => {
+                s.choose(k);
+                chiudi();
+              },
+              className: "flex min-h-9 w-full items-center gap-2 px-3 text-left hover:bg-muted focus:bg-muted focus:outline-none",
+              children: [
+                /* @__PURE__ */ jsx5(Check2, { "aria-hidden": true, className: cn("h-4 w-4 shrink-0", k !== s.size && "invisible") }),
+                CARD_SIZE_LABELS[k],
+                /* @__PURE__ */ jsx5("span", { className: "ml-auto text-xs text-muted-foreground", children: CARD_SIZE_LABELS.share[k] })
+              ]
+            },
+            k
+          ))
+        }
+      ),
+      document.body
+    )
+  ] });
+}
+
 // src/lib/compatta.js
-import { useCallback, useEffect, useState } from "react";
-var PREFISSO = "vuscom.compatta:";
+import { useCallback as useCallback3, useEffect as useEffect4, useState as useState4 } from "react";
+var PREFISSO2 = "vuscom.compatta:";
 var localCollapseStore = {
   get(key) {
     try {
-      const v = localStorage.getItem(PREFISSO + key);
+      const v = localStorage.getItem(PREFISSO2 + key);
       return v === null ? void 0 : v === "1";
     } catch {
       return void 0;
@@ -2625,7 +3078,7 @@ var localCollapseStore = {
   },
   set(key, open) {
     try {
-      localStorage.setItem(PREFISSO + key, open ? "1" : "0");
+      localStorage.setItem(PREFISSO2 + key, open ? "1" : "0");
     } catch {
     }
   }
@@ -2634,8 +3087,8 @@ var CARD_COLLAPSE_LABELS = { collapse: "Comprimi", expand: "Espandi" };
 var STRETTO = "(max-width: 1023px)";
 function useStretto() {
   const mq = () => typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(STRETTO) : null;
-  const [stretto, setStretto] = useState(() => mq()?.matches ?? false);
-  useEffect(() => {
+  const [stretto, setStretto] = useState4(() => mq()?.matches ?? false);
+  useEffect4(() => {
     const m = mq();
     if (!m) return void 0;
     const on = () => setStretto(m.matches);
@@ -2656,8 +3109,8 @@ function useCompatta({
   forzaChiusa = false
 }) {
   const chiave = id ? `${tipo}:${percorso()}#${id}` : null;
-  const [interno, setInterno] = useState(defaultCollapsed || forzaChiusa);
-  useEffect(() => {
+  const [interno, setInterno] = useState4(defaultCollapsed || forzaChiusa);
+  useEffect4(() => {
     if (forzaChiusa) {
       setInterno(true);
       return;
@@ -2667,7 +3120,7 @@ function useCompatta({
     if (salvato !== void 0) setInterno(!salvato);
   }, [chiave, store, controllato, forzaChiusa]);
   const compatta = attiva && (controllato ?? interno);
-  const toggle = useCallback(() => {
+  const toggle = useCallback3(() => {
     const next = !compatta;
     if (controllato === void 0) setInterno(next);
     if (store && chiave) store.set(chiave, !next);
@@ -2677,13 +3130,13 @@ function useCompatta({
 }
 
 // src/organisms/Card.jsx
-import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
-var CompattaContext = createContext(null);
-var FillContext = createContext(false);
+import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
+var CompattaContext = createContext2(null);
+var FillContext = createContext2(false);
 function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
-  const idVerbo = useId();
+  const idVerbo = useId2();
   const Icona = orientamento === "vertical" ? ChevronDown : compatta ? ChevronRight : ChevronLeft;
-  return /* @__PURE__ */ jsxs2(
+  return /* @__PURE__ */ jsxs4(
     "button",
     {
       type: "button",
@@ -2693,8 +3146,8 @@ function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo 
       "data-card-toggle": "",
       className: "inline-flex h-8 w-8 max-sm:h-11 max-sm:w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
       children: [
-        /* @__PURE__ */ jsx3("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
-        /* @__PURE__ */ jsx3(
+        /* @__PURE__ */ jsx6("span", { id: idVerbo, className: "sr-only", children: compatta ? CARD_COLLAPSE_LABELS.expand : CARD_COLLAPSE_LABELS.collapse }),
+        /* @__PURE__ */ jsx6(
           Icona,
           {
             "aria-hidden": true,
@@ -2712,18 +3165,18 @@ function contieneHeader(children) {
   return Children.toArray(children).some((c) => {
     if (!isValidElement(c)) return false;
     if (c.type === CardHeader) return true;
-    return c.type === Fragment && contieneHeader(c.props.children);
+    return c.type === Fragment3 && contieneHeader(c.props.children);
   });
 }
 function piega(children, compatta) {
   return Children.map(children, (c) => {
     if (isValidElement(c) && c.type === CardHeader) return c;
-    if (isValidElement(c) && c.type === Fragment)
+    if (isValidElement(c) && c.type === Fragment3)
       return cloneElement(c, void 0, piega(c.props.children, compatta));
     return compatta ? null : c;
   });
 }
-var Card = forwardRef(function Card2({
+var Card = forwardRef3(function Card2({
   className,
   interactive = false,
   collapse = "vertical",
@@ -2734,6 +3187,10 @@ var Card = forwardRef(function Card2({
   onCollapsedChange,
   store = localCollapseStore,
   fill = false,
+  defaultSize,
+  size,
+  sizes,
+  onSizeChange,
   children,
   ...props
 }, ref) {
@@ -2751,9 +3208,16 @@ var Card = forwardRef(function Card2({
     store,
     forzaChiusa: laterale && stretto
   });
-  const idTitolo = useId();
+  const idTitolo = useId2();
+  const misura = useCardSize({
+    size,
+    initial: defaultSize,
+    sizes,
+    id: store ? collapseId ?? props.id : null,
+    onChange: onSizeChange
+  });
   const ctx = attiva ? { compatta, toggle, orientamento, idTitolo } : null;
-  return /* @__PURE__ */ jsx3(CompattaContext.Provider, { value: ctx, children: /* @__PURE__ */ jsx3(
+  return /* @__PURE__ */ jsx6(CompattaContext.Provider, { value: ctx, children: /* @__PURE__ */ jsx6(
     "div",
     {
       ref,
@@ -2764,12 +3228,13 @@ var Card = forwardRef(function Card2({
         interactive && "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
         fill && "flex min-w-0 flex-col lg:h-full lg:min-h-0 lg:overflow-hidden",
         fill && compatta && orientamento === "vertical" && "lg:h-auto lg:self-start",
+        misura?.className,
         className,
         // Important: a folded strip wins over a caller's width, responsive
         // ones (`lg:w-64`) included, which twMerge cannot drop.
         compatta && orientamento === "horizontal" && "!w-12 !flex-none"
       ),
-      children: /* @__PURE__ */ jsx3(FillContext.Provider, { value: fill, children: ctx ? piega(children, compatta) : children })
+      children: /* @__PURE__ */ jsx6(FillContext.Provider, { value: fill, children: /* @__PURE__ */ jsx6(CardSizeContext.Provider, { value: misura, children: ctx ? piega(children, compatta) : children }) })
     }
   ) });
 });
@@ -2782,10 +3247,11 @@ function CardHeader({
   className,
   children
 }) {
-  const c = useContext(CompattaContext);
+  const c = useContext2(CompattaContext);
+  const misura = useContext2(CardSizeContext);
   const striscia = c?.compatta && c.orientamento === "horizontal";
   const chip = c?.compatta && !striscia && riassunto?.length > 0;
-  return /* @__PURE__ */ jsxs2(
+  return /* @__PURE__ */ jsxs4(
     "div",
     {
       className: cn(
@@ -2795,7 +3261,7 @@ function CardHeader({
         striscia && "flex-col-reverse items-center gap-2 px-1 py-3"
       ),
       children: [
-        /* @__PURE__ */ jsxs2(
+        /* @__PURE__ */ jsxs4(
           "div",
           {
             className: cn(
@@ -2803,7 +3269,7 @@ function CardHeader({
               striscia && "contents"
             ),
             children: [
-              /* @__PURE__ */ jsxs2(
+              /* @__PURE__ */ jsxs4(
                 "div",
                 {
                   className: cn(
@@ -2812,13 +3278,13 @@ function CardHeader({
                     striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]")
                   ),
                   children: [
-                    title && /* @__PURE__ */ jsx3(CardTitle, { children: title }),
-                    description && /* @__PURE__ */ jsx3(CardDescription, { className: cn(striscia && "hidden"), children: description }),
+                    title && /* @__PURE__ */ jsx6(CardTitle, { children: title }),
+                    description && /* @__PURE__ */ jsx6(CardDescription, { className: cn(striscia && "hidden"), children: description }),
                     children
                   ]
                 }
               ),
-              actions && !chip && /* @__PURE__ */ jsx3(
+              actions && !chip && /* @__PURE__ */ jsx6(
                 "div",
                 {
                   "data-card-actions": "",
@@ -2829,9 +3295,10 @@ function CardHeader({
             ]
           }
         ),
-        (c || chip) && /* @__PURE__ */ jsxs2("div", { className: "flex shrink-0 items-center gap-2", children: [
-          chip && /* @__PURE__ */ jsx3(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
-          c && /* @__PURE__ */ jsx3(
+        (c || chip || misura) && /* @__PURE__ */ jsxs4("div", { className: "flex shrink-0 items-center gap-2", children: [
+          chip && /* @__PURE__ */ jsx6(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
+          !striscia && /* @__PURE__ */ jsx6(CardSizeMenu, { idTitolo: c?.idTitolo }),
+          c && /* @__PURE__ */ jsx6(
             CollapseToggle,
             {
               compatta: c.compatta,
@@ -2841,29 +3308,30 @@ function CardHeader({
             }
           )
         ] }),
-        striscia && rail && /* @__PURE__ */ jsx3("div", { "data-side-rail": "", className: "order-first flex flex-col items-center gap-1", children: rail })
+        striscia && rail && /* @__PURE__ */ jsx6("div", { "data-side-rail": "", className: "order-first flex flex-col items-center gap-1", children: rail })
       ]
     }
   );
 }
 function CardTitle({ className, children, id, ...props }) {
-  const c = useContext(CompattaContext);
-  return /* @__PURE__ */ jsx3(
+  const c = useContext2(CompattaContext);
+  const misura = useContext2(CardSizeContext);
+  return /* @__PURE__ */ jsx6(
     "h3",
     {
       ...props,
-      id: id ?? c?.idTitolo,
+      id: id ?? c?.idTitolo ?? misura?.idTitolo,
       className: cn("break-words text-base font-semibold leading-tight", className),
       children
     }
   );
 }
 function CardDescription({ className, children, ...props }) {
-  return /* @__PURE__ */ jsx3("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
+  return /* @__PURE__ */ jsx6("p", { ...props, className: cn("text-sm text-muted-foreground", className), children });
 }
 function CardContent({ className, children, ...props }) {
-  const fill = useContext(FillContext);
-  return /* @__PURE__ */ jsx3(
+  const fill = useContext2(FillContext);
+  return /* @__PURE__ */ jsx6(
     "div",
     {
       ...props,
@@ -2874,7 +3342,7 @@ function CardContent({ className, children, ...props }) {
 }
 
 // src/organisms/EmptyState.jsx
-import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
+import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
 function EmptyState({
   icon: Icon,
   title,
@@ -2883,7 +3351,7 @@ function EmptyState({
   action,
   className
 }) {
-  return /* @__PURE__ */ jsxs3(
+  return /* @__PURE__ */ jsxs5(
     "div",
     {
       className: cn(
@@ -2891,23 +3359,23 @@ function EmptyState({
         className
       ),
       children: [
-        Icon && /* @__PURE__ */ jsx4("span", { className: "flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground", children: /* @__PURE__ */ jsx4(Icon, { className: "h-6 w-6", "aria-hidden": true }) }),
-        /* @__PURE__ */ jsxs3("div", { className: "space-y-1", children: [
-          /* @__PURE__ */ jsx4(Title, { className: "text-base font-semibold", children: title }),
-          description && /* @__PURE__ */ jsx4("p", { className: "max-w-sm text-sm text-muted-foreground", children: description })
+        Icon && /* @__PURE__ */ jsx7("span", { className: "flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground", children: /* @__PURE__ */ jsx7(Icon, { className: "h-6 w-6", "aria-hidden": true }) }),
+        /* @__PURE__ */ jsxs5("div", { className: "space-y-1", children: [
+          /* @__PURE__ */ jsx7(Title, { className: "text-base font-semibold", children: title }),
+          description && /* @__PURE__ */ jsx7("p", { className: "max-w-sm text-sm text-muted-foreground", children: description })
         ] }),
-        action && /* @__PURE__ */ jsx4("div", { className: "mt-1", children: action })
+        action && /* @__PURE__ */ jsx7("div", { className: "mt-1", children: action })
       ]
     }
   );
 }
 
 // src/theme/useTheme.js
-import { useCallback as useCallback2, useEffect as useEffect2, useState as useState2 } from "react";
+import { useCallback as useCallback4, useEffect as useEffect5, useState as useState5 } from "react";
 var leggi = () => typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light";
 function useTheme() {
-  const [theme, setThemeState] = useState2(leggi);
-  useEffect2(() => {
+  const [theme, setThemeState] = useState5(leggi);
+  useEffect5(() => {
     const obs = new MutationObserver(() => setThemeState(leggi()));
     obs.observe(document.documentElement, {
       attributes: true,
@@ -2915,7 +3383,7 @@ function useTheme() {
     });
     return () => obs.disconnect();
   }, []);
-  const setTheme = useCallback2((t) => {
+  const setTheme = useCallback4((t) => {
     document.documentElement.classList.toggle("dark", t === "dark");
     try {
       localStorage.setItem("theme", t);
@@ -2923,7 +3391,7 @@ function useTheme() {
     }
     setThemeState(t);
   }, []);
-  const toggleTheme = useCallback2(
+  const toggleTheme = useCallback4(
     () => setTheme(leggi() === "dark" ? "light" : "dark"),
     [setTheme]
   );
@@ -3165,7 +3633,7 @@ function configGraficoBarre({
 }
 
 // src/grafici/GraficoBarre.jsx
-import { jsx as jsx5, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 Chart.register(
   BarController,
   BarElement,
@@ -3186,11 +3654,11 @@ function GraficoBarre({
   segnala,
   className
 }) {
-  const tela = useRef(null);
-  const grafico = useRef(null);
+  const tela = useRef3(null);
+  const grafico = useRef3(null);
   const { theme } = useTheme();
   const vuoto2 = periodi.length === 0 || serie.length === 0;
-  useEffect3(() => {
+  useEffect6(() => {
     if (vuoto2 || !tela.current) return void 0;
     const config = configGraficoBarre({
       periodi,
@@ -3209,13 +3677,13 @@ function GraficoBarre({
     }
     return void 0;
   }, [vuoto2, periodi, serie, impilate, formatValore, onPeriodoClick, theme]);
-  useEffect3(() => {
+  useEffect6(() => {
     if (!vuoto2) return void 0;
     grafico.current?.destroy();
     grafico.current = null;
     return void 0;
   }, [vuoto2]);
-  useEffect3(
+  useEffect6(
     () => () => {
       grafico.current?.destroy();
       grafico.current = null;
@@ -3223,23 +3691,23 @@ function GraficoBarre({
     []
   );
   if (vuoto2)
-    return /* @__PURE__ */ jsx5(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: /* @__PURE__ */ jsx5(EmptyState, { icon: BarChart3, title: empty }) });
+    return /* @__PURE__ */ jsx8(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: /* @__PURE__ */ jsx8(EmptyState, { icon: BarChart3, title: empty }) });
   const ps = normalizzaPeriodi(periodi);
-  return /* @__PURE__ */ jsxs4(Card, { className: cn("p-4", className), ...segnalaAttr(segnala), children: [
-    /* @__PURE__ */ jsx5("div", { style: { height: altezza }, className: "relative", children: /* @__PURE__ */ jsx5("canvas", { ref: tela, role: "img", "aria-label": titolo2 }) }),
-    ps.some((p) => p.parziale) && /* @__PURE__ */ jsx5("p", { className: "mt-2 text-xs text-muted-foreground", children: "* periodo parziale: il filtro lo taglia o non \xE8 ancora chiuso" }),
-    /* @__PURE__ */ jsx5("div", { className: "sr-only", children: /* @__PURE__ */ jsxs4("table", { children: [
-      /* @__PURE__ */ jsx5("caption", { children: titolo2 }),
-      /* @__PURE__ */ jsx5("thead", { children: /* @__PURE__ */ jsxs4("tr", { children: [
-        /* @__PURE__ */ jsx5("th", { scope: "col", children: "Periodo" }),
-        serie.map((s) => /* @__PURE__ */ jsx5("th", { scope: "col", children: s.label }, s.id ?? s.label))
+  return /* @__PURE__ */ jsxs6(Card, { className: cn("p-4", className), ...segnalaAttr(segnala), children: [
+    /* @__PURE__ */ jsx8("div", { style: { height: altezza }, className: "relative", children: /* @__PURE__ */ jsx8("canvas", { ref: tela, role: "img", "aria-label": titolo2 }) }),
+    ps.some((p) => p.parziale) && /* @__PURE__ */ jsx8("p", { className: "mt-2 text-xs text-muted-foreground", children: "* periodo parziale: il filtro lo taglia o non \xE8 ancora chiuso" }),
+    /* @__PURE__ */ jsx8("div", { className: "sr-only", children: /* @__PURE__ */ jsxs6("table", { children: [
+      /* @__PURE__ */ jsx8("caption", { children: titolo2 }),
+      /* @__PURE__ */ jsx8("thead", { children: /* @__PURE__ */ jsxs6("tr", { children: [
+        /* @__PURE__ */ jsx8("th", { scope: "col", children: "Periodo" }),
+        serie.map((s) => /* @__PURE__ */ jsx8("th", { scope: "col", children: s.label }, s.id ?? s.label))
       ] }) }),
-      /* @__PURE__ */ jsx5("tbody", { children: ps.map((p, j) => /* @__PURE__ */ jsxs4("tr", { children: [
-        /* @__PURE__ */ jsxs4("th", { scope: "row", children: [
+      /* @__PURE__ */ jsx8("tbody", { children: ps.map((p, j) => /* @__PURE__ */ jsxs6("tr", { children: [
+        /* @__PURE__ */ jsxs6("th", { scope: "row", children: [
           p.titolo,
           p.parziale ? " (parziale)" : ""
         ] }),
-        serie.map((s) => /* @__PURE__ */ jsx5("td", { children: formatValore(
+        serie.map((s) => /* @__PURE__ */ jsx8("td", { children: formatValore(
           Number(
             Array.isArray(s.valori) ? s.valori[j] : s.valori?.[p.key]
           ) || 0
@@ -3250,7 +3718,7 @@ function GraficoBarre({
 }
 
 // src/grafici/Sparkline.jsx
-import { jsx as jsx6, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
 function Sparkline({
   valori = [],
   larghezza = 80,
@@ -3262,7 +3730,7 @@ function Sparkline({
   const punti = valori.filter((v) => Number.isFinite(v));
   const box = { width: adatta ? "100%" : larghezza, height: altezza };
   if (punti.length < 2)
-    return /* @__PURE__ */ jsx6("span", { "aria-hidden": true, className: cn("inline-block", className), style: box });
+    return /* @__PURE__ */ jsx9("span", { "aria-hidden": true, className: cn("inline-block", className), style: box });
   const min = Math.min(...punti);
   const max = Math.max(...punti);
   const campo = max - min || 1;
@@ -3275,7 +3743,7 @@ function Sparkline({
   const linea = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const [ux, uy] = xy.at(-1);
   const area = `${linea} L${ux.toFixed(1)},${altezza} L${xy[0][0].toFixed(1)},${altezza} Z`;
-  return /* @__PURE__ */ jsxs5(
+  return /* @__PURE__ */ jsxs7(
     "svg",
     {
       viewBox: `0 0 ${larghezza} ${altezza}`,
@@ -3286,8 +3754,8 @@ function Sparkline({
       "aria-hidden": titolo2 ? void 0 : true,
       className: cn("shrink-0 overflow-visible text-primary", className),
       children: [
-        /* @__PURE__ */ jsx6("path", { d: area, fill: "currentColor", opacity: "0.12" }),
-        /* @__PURE__ */ jsx6(
+        /* @__PURE__ */ jsx9("path", { d: area, fill: "currentColor", opacity: "0.12" }),
+        /* @__PURE__ */ jsx9(
           "path",
           {
             d: linea,
@@ -3299,14 +3767,14 @@ function Sparkline({
             vectorEffect: "non-scaling-stroke"
           }
         ),
-        !adatta && /* @__PURE__ */ jsx6("circle", { cx: ux, cy: uy, r: "2", fill: "currentColor" })
+        !adatta && /* @__PURE__ */ jsx9("circle", { cx: ux, cy: uy, r: "2", fill: "currentColor" })
       ]
     }
   );
 }
 
 // src/grafici/GraficoPeriodo.jsx
-import { useEffect as useEffect5, useRef as useRef3, useState as useState5 } from "react";
+import { useEffect as useEffect8, useRef as useRef5, useState as useState8 } from "react";
 import {
   BarController as BarController2,
   BarElement as BarElement2,
@@ -3317,8 +3785,8 @@ import {
 } from "chart.js";
 
 // src/molecules/TabellaGrafico.jsx
-import { useId as useId2, useState as useState3 } from "react";
-import { jsx as jsx7, jsxs as jsxs6 } from "react/jsx-runtime";
+import { useId as useId3, useState as useState6 } from "react";
+import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
 function TabellaGrafico({
   titolo: titolo2,
   intestazioneRiga,
@@ -3327,10 +3795,10 @@ function TabellaGrafico({
   etichette = { mostra: "Mostra la tabella", nascondi: "Nascondi la tabella" },
   className
 }) {
-  const [aperta, setAperta] = useState3(false);
-  const id = useId2();
-  return /* @__PURE__ */ jsxs6("div", { className: cn("mt-2 text-xs", className), children: [
-    /* @__PURE__ */ jsx7(
+  const [aperta, setAperta] = useState6(false);
+  const id = useId3();
+  return /* @__PURE__ */ jsxs8("div", { className: cn("mt-2 text-xs", className), children: [
+    /* @__PURE__ */ jsx10(
       "button",
       {
         type: "button",
@@ -3341,7 +3809,7 @@ function TabellaGrafico({
         children: aperta ? etichette.nascondi : etichette.mostra
       }
     ),
-    aperta && /* @__PURE__ */ jsx7("div", { id, className: "mt-2 max-w-full overflow-x-auto", children: /* @__PURE__ */ jsx7(
+    aperta && /* @__PURE__ */ jsx10("div", { id, className: "mt-2 max-w-full overflow-x-auto", children: /* @__PURE__ */ jsx10(
       TabellaDati,
       {
         titolo: titolo2,
@@ -3353,15 +3821,15 @@ function TabellaGrafico({
   ] });
 }
 function TabellaDati({ titolo: titolo2, intestazioneRiga, colonne: colonne2 = [], righe = [] }) {
-  return /* @__PURE__ */ jsxs6("table", { className: "w-full border-collapse text-sm tabular-nums", children: [
-    /* @__PURE__ */ jsx7("caption", { className: "sr-only", children: titolo2 }),
-    /* @__PURE__ */ jsx7("thead", { children: /* @__PURE__ */ jsxs6("tr", { className: "border-b text-muted-foreground", children: [
-      /* @__PURE__ */ jsx7("th", { scope: "col", className: "py-1 pr-3 text-left font-medium", children: intestazioneRiga }),
-      colonne2.map((c) => /* @__PURE__ */ jsx7("th", { scope: "col", className: "px-2 py-1 text-right font-medium", children: c }, c))
+  return /* @__PURE__ */ jsxs8("table", { className: "w-full border-collapse text-sm tabular-nums", children: [
+    /* @__PURE__ */ jsx10("caption", { className: "sr-only", children: titolo2 }),
+    /* @__PURE__ */ jsx10("thead", { children: /* @__PURE__ */ jsxs8("tr", { className: "border-b text-muted-foreground", children: [
+      /* @__PURE__ */ jsx10("th", { scope: "col", className: "py-1 pr-3 text-left font-medium", children: intestazioneRiga }),
+      colonne2.map((c) => /* @__PURE__ */ jsx10("th", { scope: "col", className: "px-2 py-1 text-right font-medium", children: c }, c))
     ] }) }),
-    /* @__PURE__ */ jsx7("tbody", { children: righe.map((r2) => /* @__PURE__ */ jsxs6("tr", { className: "border-b last:border-0", children: [
-      /* @__PURE__ */ jsx7("th", { scope: "row", className: "py-1 pr-3 text-left font-normal", children: r2.label }),
-      r2.celle.map((c, i) => /* @__PURE__ */ jsx7(
+    /* @__PURE__ */ jsx10("tbody", { children: righe.map((r2) => /* @__PURE__ */ jsxs8("tr", { className: "border-b last:border-0", children: [
+      /* @__PURE__ */ jsx10("th", { scope: "row", className: "py-1 pr-3 text-left font-normal", children: r2.label }),
+      r2.celle.map((c, i) => /* @__PURE__ */ jsx10(
         "td",
         {
           className: cn(
@@ -3377,13 +3845,13 @@ function TabellaDati({ titolo: titolo2, intestazioneRiga, colonne: colonne2 = []
 }
 
 // src/molecules/SuggerimentoDato.jsx
-import { useCallback as useCallback3, useEffect as useEffect4, useLayoutEffect, useRef as useRef2, useState as useState4 } from "react";
-import { createPortal } from "react-dom";
-import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
+import { useCallback as useCallback5, useEffect as useEffect7, useLayoutEffect as useLayoutEffect2, useRef as useRef4, useState as useState7 } from "react";
+import { createPortal as createPortal2 } from "react-dom";
+import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
 function SuggerimentoDato({ righe, x, y }) {
-  const box = useRef2(null);
-  const [pos, setPos] = useState4({ left: x, top: y, visibile: false });
-  useLayoutEffect(() => {
+  const box = useRef4(null);
+  const [pos, setPos] = useState7({ left: x, top: y, visibile: false });
+  useLayoutEffect2(() => {
     const el = box.current;
     if (!el) return;
     const w = el.offsetWidth;
@@ -3396,8 +3864,8 @@ function SuggerimentoDato({ righe, x, y }) {
     });
   }, [righe, x, y]);
   if (!righe?.length || typeof document === "undefined") return null;
-  return createPortal(
-    /* @__PURE__ */ jsx8(
+  return createPortal2(
+    /* @__PURE__ */ jsx11(
       "div",
       {
         ref: box,
@@ -3406,10 +3874,10 @@ function SuggerimentoDato({ righe, x, y }) {
         style: { left: pos.left, top: pos.top, visibility: pos.visibile ? "visible" : "hidden" },
         className: "pointer-events-none fixed z-50 max-w-[min(280px,calc(100vw-16px))] rounded-lg border bg-popover p-2.5 text-xs text-popover-foreground shadow-lg",
         children: righe.map(
-          (r2, i) => Array.isArray(r2) ? /* @__PURE__ */ jsxs7("div", { className: "flex justify-between gap-4", children: [
-            /* @__PURE__ */ jsx8("span", { className: "min-w-0 text-muted-foreground", children: r2[0] }),
-            /* @__PURE__ */ jsx8("span", { className: "shrink-0 whitespace-nowrap font-medium tabular-nums", children: r2[1] })
-          ] }, i) : /* @__PURE__ */ jsx8("div", { className: cn(i ? "mt-1.5 font-medium" : "mb-1 font-semibold"), children: r2 }, i)
+          (r2, i) => Array.isArray(r2) ? /* @__PURE__ */ jsxs9("div", { className: "flex justify-between gap-4", children: [
+            /* @__PURE__ */ jsx11("span", { className: "min-w-0 text-muted-foreground", children: r2[0] }),
+            /* @__PURE__ */ jsx11("span", { className: "shrink-0 whitespace-nowrap font-medium tabular-nums", children: r2[1] })
+          ] }, i) : /* @__PURE__ */ jsx11("div", { className: cn(i ? "mt-1.5 font-medium" : "mb-1 font-semibold"), children: r2 }, i)
         )
       }
     ),
@@ -3419,9 +3887,9 @@ function SuggerimentoDato({ righe, x, y }) {
 var testoRighe = (righe = []) => righe.map((r2) => Array.isArray(r2) ? `${r2[0]} ${r2[1]}` : r2).join(", ");
 var chiudiAperto = null;
 function useSuggerimentoDato() {
-  const [stato, setStato] = useState4(null);
-  const nascondi = useCallback3(() => setStato(null), []);
-  const mostra = useCallback3(
+  const [stato, setStato] = useState7(null);
+  const nascondi = useCallback5(() => setStato(null), []);
+  const mostra = useCallback5(
     (righe, x, y) => {
       if (chiudiAperto && chiudiAperto !== nascondi) chiudiAperto();
       chiudiAperto = nascondi;
@@ -3430,7 +3898,7 @@ function useSuggerimentoDato() {
     [nascondi]
   );
   const aperto = stato !== null;
-  useEffect4(() => {
+  useEffect7(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!e.target?.closest?.("[data-segno]")) nascondi();
@@ -3457,7 +3925,7 @@ function useSuggerimentoDato() {
     },
     onBlur: nascondi
   });
-  const suggerimento = stato ? /* @__PURE__ */ jsx8(SuggerimentoDato, { ...stato }) : null;
+  const suggerimento = stato ? /* @__PURE__ */ jsx11(SuggerimentoDato, { ...stato }) : null;
   return { segna, suggerimento, mostra, nascondi };
 }
 
@@ -3636,7 +4104,7 @@ function configGraficoPeriodo({
 }
 
 // src/grafici/GraficoPeriodo.jsx
-import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
+import { jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
 Chart2.register(BarController2, BarElement2, CategoryScale2, LinearScale2, Tooltip2);
 var PAROLE = { reale: "reale", stima: "stima" };
 function GraficoPeriodo({
@@ -3654,20 +4122,20 @@ function GraficoPeriodo({
   conTabella = true,
   className
 }) {
-  const tela = useRef3(null);
-  const grafico = useRef3(null);
-  const [attivo, setAttivo] = useState5(-1);
+  const tela = useRef5(null);
+  const grafico = useRef5(null);
+  const [attivo, setAttivo] = useState8(-1);
   const { theme } = useTheme();
   const { mostra: apri, nascondi, suggerimento } = useSuggerimentoDato();
-  const dati = useRef3();
+  const dati = useRef5();
   dati.current = { periodi, riferimento, format, parole, dettaglio };
-  const suTooltip = useRef3((t) => {
+  const suTooltip = useRef5((t) => {
     if (!t) return nascondi();
     const d = dati.current;
     const p = d.periodi[t.indice];
     if (p) apri(righePeriodo(p, t.indice, d), t.x, t.y);
   }).current;
-  useEffect5(() => {
+  useEffect8(() => {
     if (!tela.current || !periodi.length) return void 0;
     grafico.current = new Chart2(
       tela.current,
@@ -3711,8 +4179,8 @@ function GraficoPeriodo({
     } else if (e.key === "Escape") mostra(-1);
   };
   const sintesi = periodi[attivo] ? descriviPeriodo(periodi[attivo], { riferimento, format, parole }) : "";
-  return /* @__PURE__ */ jsxs8("figure", { className: cn("m-0 w-full min-w-0", className), children: [
-    /* @__PURE__ */ jsx9("div", { style: { height: altezza }, className: "relative", children: /* @__PURE__ */ jsx9(
+  return /* @__PURE__ */ jsxs10("figure", { className: cn("m-0 w-full min-w-0", className), children: [
+    /* @__PURE__ */ jsx12("div", { style: { height: altezza }, className: "relative", children: /* @__PURE__ */ jsx12(
       "canvas",
       {
         ref: tela,
@@ -3726,9 +4194,9 @@ function GraficoPeriodo({
       }
     ) }),
     suggerimento,
-    /* @__PURE__ */ jsx9("figcaption", { className: "sr-only", children: titolo2 }),
-    /* @__PURE__ */ jsx9("p", { className: "sr-only", "aria-live": "polite", children: sintesi }),
-    conTabella && /* @__PURE__ */ jsx9(
+    /* @__PURE__ */ jsx12("figcaption", { className: "sr-only", children: titolo2 }),
+    /* @__PURE__ */ jsx12("p", { className: "sr-only", "aria-live": "polite", children: sintesi }),
+    conTabella && /* @__PURE__ */ jsx12(
       TabellaGrafico,
       {
         titolo: titolo2,
@@ -3748,11 +4216,11 @@ function GraficoPeriodo({
 import { useMemo } from "react";
 
 // src/organisms/VisteGrafico.jsx
-import { useEffect as useEffect6, useState as useState6 } from "react";
+import { useEffect as useEffect9, useState as useState9 } from "react";
 
 // src/molecules/SegmentedControl.jsx
-import { useRef as useRef4 } from "react";
-import { jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
+import { useRef as useRef6 } from "react";
+import { jsx as jsx13, jsxs as jsxs11 } from "react/jsx-runtime";
 var SIZE = {
   sm: "h-7 max-sm:min-h-11 px-3 text-xs",
   md: "h-9 max-sm:min-h-11 px-4 text-sm"
@@ -3765,13 +4233,13 @@ function SegmentedControl({
   "aria-label": ariaLabel,
   className
 }) {
-  const refs = useRef4([]);
+  const refs = useRef6([]);
   const vai = (i) => {
     const n = (i + options.length) % options.length;
     onChange?.(options[n].value);
     refs.current[n]?.focus();
   };
-  return /* @__PURE__ */ jsx10(
+  return /* @__PURE__ */ jsx13(
     "div",
     {
       role: "radiogroup",
@@ -3780,7 +4248,7 @@ function SegmentedControl({
       children: options.map((o, i) => {
         const attivo = o.value === value;
         const Icon = o.icon;
-        return /* @__PURE__ */ jsxs9(
+        return /* @__PURE__ */ jsxs11(
           "button",
           {
             ref: (el) => {
@@ -3813,7 +4281,7 @@ function SegmentedControl({
               attivo ? "bg-background text-primary shadow" : "text-muted-foreground hover:text-foreground"
             ),
             children: [
-              Icon && /* @__PURE__ */ jsx10(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
+              Icon && /* @__PURE__ */ jsx13(Icon, { className: "h-3.5 w-3.5", "aria-hidden": true }),
               o.label
             ]
           },
@@ -3825,7 +4293,7 @@ function SegmentedControl({
 }
 
 // src/organisms/VisteGrafico.jsx
-import { jsx as jsx11, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx14, jsxs as jsxs12 } from "react/jsx-runtime";
 var leggiHash = (chiave) => typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get(chiave);
 function scriviHash(chiave, valore2) {
   const p = new URLSearchParams(window.location.hash.slice(1));
@@ -3847,11 +4315,11 @@ function VisteGrafico({
   className
 }) {
   const valida2 = (v) => v && viste.some((x) => x.value === v) ? v : void 0;
-  const [propria, setPropria] = useState6(
+  const [propria, setPropria] = useState9(
     () => valida2(chiaveHash ? leggiHash(chiaveHash) : null) ?? valida2(predefinita) ?? viste[0]?.value
   );
   const corrente = valida2(vista) ?? propria;
-  useEffect6(() => {
+  useEffect9(() => {
     if (!chiaveHash) return void 0;
     const sync = () => {
       const h = leggiHash(chiaveHash);
@@ -3866,15 +4334,15 @@ function VisteGrafico({
     onVistaChange?.(v);
   };
   const scelta = viste.find((v) => v.value === corrente);
-  return /* @__PURE__ */ jsxs10(Card, { collapseId, className, ...segnalaAttr(segnala), children: [
-    /* @__PURE__ */ jsx11(
+  return /* @__PURE__ */ jsxs12(Card, { collapseId, className, ...segnalaAttr(segnala), children: [
+    /* @__PURE__ */ jsx14(
       CardHeader,
       {
         title: titolo2,
         description: descrizione,
         riassunto,
         className: "flex-wrap [&>div:first-child]:basis-40",
-        actions: viste.length > 1 && /* @__PURE__ */ jsx11(
+        actions: viste.length > 1 && /* @__PURE__ */ jsx14(
           SegmentedControl,
           {
             "aria-label": `Vista: ${titolo2}`,
@@ -3886,15 +4354,15 @@ function VisteGrafico({
         )
       }
     ),
-    /* @__PURE__ */ jsxs10(CardContent, { className: cn("space-y-3 pt-3"), children: [
-      /* @__PURE__ */ jsx11("div", { "data-vista": corrente, className: "min-w-0", children: scelta?.render() }),
+    /* @__PURE__ */ jsxs12(CardContent, { className: cn("space-y-3 pt-3"), children: [
+      /* @__PURE__ */ jsx14("div", { "data-vista": corrente, className: "min-w-0", children: scelta?.render() }),
       sotto
     ] })
   ] });
 }
 
 // src/grafici/SaldoPerPeriodo.jsx
-import { jsx as jsx12 } from "react/jsx-runtime";
+import { jsx as jsx15 } from "react/jsx-runtime";
 var conSegno = (v) => `${v > 0 ? "+" : ""}${formatNumero(v)}`;
 function saldoPeriodi(periodi, mediaSu = 12) {
   const conSaldo = periodi.map((p) => ({ ...p, valore: p.entrate - p.uscite }));
@@ -3920,7 +4388,7 @@ function SaldoPerPeriodo({
     () => viste.map((v) => ({ ...v, ...saldoPeriodi(v.periodi ?? [], mediaSu) })),
     [viste, mediaSu]
   );
-  return /* @__PURE__ */ jsx12(
+  return /* @__PURE__ */ jsx15(
     VisteGrafico,
     {
       titolo: titolo2,
@@ -3929,7 +4397,7 @@ function SaldoPerPeriodo({
       viste: calcolate.map((v) => ({
         value: v.value,
         label: v.label,
-        render: () => /* @__PURE__ */ jsx12(
+        render: () => /* @__PURE__ */ jsx15(
           GraficoPeriodo,
           {
             periodi: v.periodi,
@@ -3956,13 +4424,13 @@ function SaldoPerPeriodo({
 import {
   Children as Children2,
   cloneElement as cloneElement2,
-  useCallback as useCallback4,
-  useEffect as useEffect7,
-  useId as useId3,
-  useRef as useRef5,
-  useState as useState7
+  useCallback as useCallback6,
+  useEffect as useEffect10,
+  useId as useId4,
+  useRef as useRef7,
+  useState as useState10
 } from "react";
-import { jsx as jsx13, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
 var DELAY_MS = 150;
 var SIDE = {
   top: "bottom-full left-1/2 mb-2 -translate-x-1/2",
@@ -3976,19 +4444,19 @@ function Tooltip3({
   wide = false,
   children
 }) {
-  const id = useId3();
-  const [open, setOpen] = useState7(false);
-  const timer = useRef5(null);
+  const id = useId4();
+  const [open, setOpen] = useState10(false);
+  const timer = useRef7(null);
   const child = Children2.only(children);
-  const show = useCallback4(() => {
+  const show = useCallback6(() => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(true), DELAY_MS);
   }, []);
-  const hide = useCallback4(() => {
+  const hide = useCallback6(() => {
     clearTimeout(timer.current);
     setOpen(false);
   }, []);
-  useEffect7(() => () => clearTimeout(timer.current), []);
+  useEffect10(() => () => clearTimeout(timer.current), []);
   const chain = (name, fn) => (e) => {
     child.props[name]?.(e);
     fn(e);
@@ -4006,9 +4474,9 @@ function Tooltip3({
       hide();
     })
   });
-  return /* @__PURE__ */ jsxs11("span", { className: "relative inline-flex", children: [
+  return /* @__PURE__ */ jsxs13("span", { className: "relative inline-flex", children: [
     trigger,
-    open && content != null && /* @__PURE__ */ jsx13(
+    open && content != null && /* @__PURE__ */ jsx16(
       "span",
       {
         id,
@@ -4025,7 +4493,7 @@ function Tooltip3({
 }
 
 // src/grafici/RighePerVoce.jsx
-import { jsx as jsx14, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
 var W = 240;
 function RighePerVoce({
   voci: voci2 = [],
@@ -4039,9 +4507,9 @@ function RighePerVoce({
   const n = periodi.length;
   const x = (i) => (i + 0.5) / Math.max(n, 1) * W;
   const h = altezzaRiga;
-  return /* @__PURE__ */ jsxs12("figure", { className: cn("m-0 w-full min-w-0", className), children: [
-    /* @__PURE__ */ jsx14("figcaption", { className: "sr-only", children: titolo2 }),
-    /* @__PURE__ */ jsxs12("div", { className: "grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)_auto] items-end gap-x-3 gap-y-1 text-xs", children: [
+  return /* @__PURE__ */ jsxs14("figure", { className: cn("m-0 w-full min-w-0", className), children: [
+    /* @__PURE__ */ jsx17("figcaption", { className: "sr-only", children: titolo2 }),
+    /* @__PURE__ */ jsxs14("div", { className: "grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)_auto] items-end gap-x-3 gap-y-1 text-xs", children: [
       voci2.map((v) => {
         const vs = v.valori;
         const mn = Math.min(...vs);
@@ -4050,13 +4518,13 @@ function RighePerVoce({
         const d = vs.map((val, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(val).toFixed(1)}`).join(" ");
         const ultimo = vs[vs.length - 1];
         const accento = v.attenzione ? cn("font-semibold", TESTO.danger) : "text-muted-foreground";
-        return /* @__PURE__ */ jsxs12("div", { className: "contents", "data-attenzione": v.attenzione ? "" : void 0, children: [
-          /* @__PURE__ */ jsx14("span", { className: cn("max-w-[9rem] truncate pb-1 text-right", accento), title: v.label, children: v.label }),
-          /* @__PURE__ */ jsx14(
+        return /* @__PURE__ */ jsxs14("div", { className: "contents", "data-attenzione": v.attenzione ? "" : void 0, children: [
+          /* @__PURE__ */ jsx17("span", { className: cn("max-w-[9rem] truncate pb-1 text-right", accento), title: v.label, children: v.label }),
+          /* @__PURE__ */ jsx17(
             Tooltip3,
             {
               content: `${v.label} \xB7 ${periodi[vs.length - 1]} ${format(ultimo)} \xB7 da ${format(mn)} a ${format(mx)}`,
-              children: /* @__PURE__ */ jsxs12(
+              children: /* @__PURE__ */ jsxs14(
                 "svg",
                 {
                   role: "img",
@@ -4067,7 +4535,7 @@ function RighePerVoce({
                   className: "block w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   style: { height: h },
                   children: [
-                    /* @__PURE__ */ jsx14(
+                    /* @__PURE__ */ jsx17(
                       "line",
                       {
                         x1: "0",
@@ -4079,7 +4547,7 @@ function RighePerVoce({
                         vectorEffect: "non-scaling-stroke"
                       }
                     ),
-                    oggiIndice !== void 0 && oggiIndice < n - 1 && /* @__PURE__ */ jsx14(
+                    oggiIndice !== void 0 && oggiIndice < n - 1 && /* @__PURE__ */ jsx17(
                       "line",
                       {
                         x1: x(oggiIndice),
@@ -4092,7 +4560,7 @@ function RighePerVoce({
                         vectorEffect: "non-scaling-stroke"
                       }
                     ),
-                    /* @__PURE__ */ jsx14(
+                    /* @__PURE__ */ jsx17(
                       "path",
                       {
                         d,
@@ -4110,11 +4578,11 @@ function RighePerVoce({
               )
             }
           ),
-          /* @__PURE__ */ jsx14("span", { className: cn("pb-1 text-right tabular-nums", accento), children: format(ultimo) })
+          /* @__PURE__ */ jsx17("span", { className: cn("pb-1 text-right tabular-nums", accento), children: format(ultimo) })
         ] }, v.label);
       }),
-      /* @__PURE__ */ jsx14("span", { "aria-hidden": "true" }),
-      /* @__PURE__ */ jsx14(
+      /* @__PURE__ */ jsx17("span", { "aria-hidden": "true" }),
+      /* @__PURE__ */ jsx17(
         "div",
         {
           "aria-hidden": "true",
@@ -4122,7 +4590,7 @@ function RighePerVoce({
           style: { gridTemplateColumns: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` },
           children: periodi.map((p, i) => (
             // One label in two (one in four on phones): a column is narrower than "gen".
-            /* @__PURE__ */ jsx14(
+            /* @__PURE__ */ jsx17(
               "span",
               {
                 className: cn("whitespace-nowrap", i % 2 ? "invisible" : i % 4 && "max-sm:invisible"),
@@ -4133,9 +4601,9 @@ function RighePerVoce({
           ))
         }
       ),
-      /* @__PURE__ */ jsx14("span", { "aria-hidden": "true" })
+      /* @__PURE__ */ jsx17("span", { "aria-hidden": "true" })
     ] }),
-    /* @__PURE__ */ jsx14(
+    /* @__PURE__ */ jsx17(
       TabellaGrafico,
       {
         titolo: titolo2,
@@ -4152,7 +4620,7 @@ function RighePerVoce({
 }
 
 // src/grafici/Imbuto.jsx
-import { jsx as jsx15, jsxs as jsxs13 } from "react/jsx-runtime";
+import { jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
 var pct = (v) => formatNumero(v, { style: "percent", maximumFractionDigits: 1 });
 function Imbuto({
   passi = [],
@@ -4163,15 +4631,15 @@ function Imbuto({
 }) {
   const primo = passi[0]?.valore ?? 0;
   const ultimo = passi[passi.length - 1]?.valore ?? 0;
-  return /* @__PURE__ */ jsxs13("figure", { className: cn("m-0 flex w-full min-w-0 flex-col gap-1 text-sm", className), children: [
-    /* @__PURE__ */ jsx15("figcaption", { className: "sr-only", children: titolo2 }),
-    /* @__PURE__ */ jsx15("ol", { className: "m-0 flex list-none flex-col gap-1 p-0", children: passi.map((s, i) => {
+  return /* @__PURE__ */ jsxs15("figure", { className: cn("m-0 flex w-full min-w-0 flex-col gap-1 text-sm", className), children: [
+    /* @__PURE__ */ jsx18("figcaption", { className: "sr-only", children: titolo2 }),
+    /* @__PURE__ */ jsx18("ol", { className: "m-0 flex list-none flex-col gap-1 p-0", children: passi.map((s, i) => {
       const prima = i > 0 ? passi[i - 1].valore : s.valore;
       const quota = primo > 0 ? s.valore / primo : 0;
       const forte = s.attenzione ? cn("font-semibold", TESTO.danger) : "text-muted-foreground";
-      return /* @__PURE__ */ jsxs13("li", { className: "flex flex-col gap-1", "data-attenzione": s.attenzione ? "" : void 0, children: [
-        i > 0 && /* @__PURE__ */ jsxs13("div", { "data-calo": "", className: cn("flex items-center gap-2 py-0.5 pl-3 text-xs tabular-nums", forte), children: [
-          /* @__PURE__ */ jsx15("span", { "aria-hidden": "true", className: "h-3 w-px bg-border" }),
+      return /* @__PURE__ */ jsxs15("li", { className: "flex flex-col gap-1", "data-attenzione": s.attenzione ? "" : void 0, children: [
+        i > 0 && /* @__PURE__ */ jsxs15("div", { "data-calo": "", className: cn("flex items-center gap-2 py-0.5 pl-3 text-xs tabular-nums", forte), children: [
+          /* @__PURE__ */ jsx18("span", { "aria-hidden": "true", className: "h-3 w-px bg-border" }),
           etichette.calo,
           " \u2212",
           format(prima - s.valore),
@@ -4179,14 +4647,14 @@ function Imbuto({
           pct(prima > 0 ? (prima - s.valore) / prima : 0),
           ")"
         ] }),
-        /* @__PURE__ */ jsxs13("div", { className: "flex items-baseline justify-between gap-3", children: [
-          /* @__PURE__ */ jsx15("span", { className: cn("truncate", s.attenzione && "font-semibold"), children: s.label }),
-          /* @__PURE__ */ jsxs13("span", { className: "flex shrink-0 items-baseline gap-2 tabular-nums", children: [
-            /* @__PURE__ */ jsx15("span", { className: "font-semibold", children: format(s.valore) }),
-            /* @__PURE__ */ jsx15("span", { className: "w-12 text-right text-xs text-muted-foreground", children: pct(quota) })
+        /* @__PURE__ */ jsxs15("div", { className: "flex items-baseline justify-between gap-3", children: [
+          /* @__PURE__ */ jsx18("span", { className: cn("truncate", s.attenzione && "font-semibold"), children: s.label }),
+          /* @__PURE__ */ jsxs15("span", { className: "flex shrink-0 items-baseline gap-2 tabular-nums", children: [
+            /* @__PURE__ */ jsx18("span", { className: "font-semibold", children: format(s.valore) }),
+            /* @__PURE__ */ jsx18("span", { className: "w-12 text-right text-xs text-muted-foreground", children: pct(quota) })
           ] })
         ] }),
-        /* @__PURE__ */ jsx15("div", { className: "h-5 w-full overflow-hidden rounded-sm bg-muted", children: /* @__PURE__ */ jsx15(
+        /* @__PURE__ */ jsx18("div", { className: "h-5 w-full overflow-hidden rounded-sm bg-muted", children: /* @__PURE__ */ jsx18(
           "div",
           {
             className: cn("h-full rounded-sm", s.attenzione ? "bg-destructive" : "bg-muted-foreground/75"),
@@ -4195,20 +4663,20 @@ function Imbuto({
         ) })
       ] }, s.label);
     }) }),
-    passi.length > 1 && /* @__PURE__ */ jsxs13("div", { className: "mt-1 flex items-center justify-between border-t pt-2 text-xs", children: [
-      /* @__PURE__ */ jsx15("span", { className: "text-muted-foreground", children: etichette.totale }),
-      /* @__PURE__ */ jsx15("span", { className: "font-semibold tabular-nums", children: pct(primo > 0 ? ultimo / primo : 0) })
+    passi.length > 1 && /* @__PURE__ */ jsxs15("div", { className: "mt-1 flex items-center justify-between border-t pt-2 text-xs", children: [
+      /* @__PURE__ */ jsx18("span", { className: "text-muted-foreground", children: etichette.totale }),
+      /* @__PURE__ */ jsx18("span", { className: "font-semibold tabular-nums", children: pct(primo > 0 ? ultimo / primo : 0) })
     ] })
   ] });
 }
 
 // src/grafici/MiniCiambella.jsx
-import { jsx as jsx16, jsxs as jsxs14 } from "react/jsx-runtime";
+import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
 var R = 18;
 var C = 2 * Math.PI * R;
 function MiniCiambella({ quota, titolo: titolo2, attenzione, className }) {
   const v = Math.min(1, Math.max(0, Number.isFinite(quota) ? quota : 0));
-  return /* @__PURE__ */ jsxs14(
+  return /* @__PURE__ */ jsxs16(
     "svg",
     {
       role: "img",
@@ -4220,8 +4688,8 @@ function MiniCiambella({ quota, titolo: titolo2, attenzione, className }) {
         className
       ),
       children: [
-        /* @__PURE__ */ jsx16("circle", { cx: "24", cy: "24", r: R, fill: "none", strokeWidth: "7", className: "stroke-muted" }),
-        /* @__PURE__ */ jsx16(
+        /* @__PURE__ */ jsx19("circle", { cx: "24", cy: "24", r: R, fill: "none", strokeWidth: "7", className: "stroke-muted" }),
+        /* @__PURE__ */ jsx19(
           "circle",
           {
             cx: "24",
@@ -4241,7 +4709,7 @@ function MiniCiambella({ quota, titolo: titolo2, attenzione, className }) {
 }
 
 // src/grafici/MiniBarre.jsx
-import { Fragment as Fragment2, jsx as jsx17, jsxs as jsxs15 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
 function MiniBarre({
   valori = [],
   etichette = [],
@@ -4259,14 +4727,14 @@ function MiniBarre({
   const quota = (v) => Math.max(2, (Math.max(v, base) - base) / (max - base) * 100);
   const n = vs.length;
   const righe = suggerimento ?? ((v, i) => [etichette[i] ?? "", ["Valore", format(v)]]);
-  return /* @__PURE__ */ jsxs15("div", { role: "group", "aria-label": titolo2, className: cn("w-full", className), children: [
-    /* @__PURE__ */ jsxs15("div", { className: "relative mt-4 flex h-16 items-end gap-0.5", children: [
+  return /* @__PURE__ */ jsxs17("div", { role: "group", "aria-label": titolo2, className: cn("w-full", className), children: [
+    /* @__PURE__ */ jsxs17("div", { className: "relative mt-4 flex h-16 items-end gap-0.5", children: [
       vs.map((v, i) => {
         const fine = i === n - 1;
         const acceso = anomale.includes(i);
         const h = quota(v);
-        return /* @__PURE__ */ jsxs15("div", { className: "relative flex h-full flex-1 items-end justify-center", children: [
-          /* @__PURE__ */ jsx17(
+        return /* @__PURE__ */ jsxs17("div", { className: "relative flex h-full flex-1 items-end justify-center", children: [
+          /* @__PURE__ */ jsx20(
             "div",
             {
               ...segna(righe(v, i)),
@@ -4279,7 +4747,7 @@ function MiniBarre({
               style: { height: `${h}%` }
             }
           ),
-          fine && /* @__PURE__ */ jsx17(
+          fine && /* @__PURE__ */ jsx20(
             "span",
             {
               "aria-hidden": true,
@@ -4293,8 +4761,8 @@ function MiniBarre({
           )
         ] }, i);
       }),
-      media && /* @__PURE__ */ jsxs15(Fragment2, { children: [
-        /* @__PURE__ */ jsx17(
+      media && /* @__PURE__ */ jsxs17(Fragment4, { children: [
+        /* @__PURE__ */ jsx20(
           "div",
           {
             "aria-hidden": true,
@@ -4303,7 +4771,7 @@ function MiniBarre({
             style: { bottom: `${quota(media.valore)}%` }
           }
         ),
-        /* @__PURE__ */ jsxs15(
+        /* @__PURE__ */ jsxs17(
           "span",
           {
             "aria-hidden": true,
@@ -4318,19 +4786,19 @@ function MiniBarre({
         )
       ] })
     ] }),
-    etichette.length > 0 && /* @__PURE__ */ jsx17("div", { className: "mt-1 flex gap-0.5 text-[11px] text-muted-foreground", "aria-hidden": true, children: vs.map((_, i) => /* @__PURE__ */ jsx17("span", { className: "flex-1 truncate text-center", children: etichette[i] }, i)) }),
+    etichette.length > 0 && /* @__PURE__ */ jsx20("div", { className: "mt-1 flex gap-0.5 text-[11px] text-muted-foreground", "aria-hidden": true, children: vs.map((_, i) => /* @__PURE__ */ jsx20("span", { className: "flex-1 truncate text-center", children: etichette[i] }, i)) }),
     tip
   ] });
 }
 
 // src/grafici/MiniLinea.jsx
-import { useRef as useRef6 } from "react";
+import { useRef as useRef8 } from "react";
 
 // src/lib/useLarghezza.js
-import { useEffect as useEffect8, useState as useState8 } from "react";
+import { useEffect as useEffect11, useState as useState11 } from "react";
 function useLarghezza(ref, riserva = 300) {
-  const [w, setW] = useState8(riserva);
-  useEffect8(() => {
+  const [w, setW] = useState11(riserva);
+  useEffect11(() => {
     const el = ref.current;
     if (!el) return void 0;
     const misura = () => {
@@ -4347,7 +4815,7 @@ function useLarghezza(ref, riserva = 300) {
 }
 
 // src/grafici/MiniLinea.jsx
-import { jsx as jsx18, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
 var SX = 8;
 var DX = 26;
 var righeDefault = (valori, etichette, format, nome) => (v, i) => [
@@ -4365,7 +4833,7 @@ function MiniLinea({
   titolo: titolo2,
   className
 }) {
-  const box = useRef6(null);
+  const box = useRef8(null);
   const W2 = Math.max(200, useLarghezza(box));
   const H = altezza;
   const { segna, suggerimento: tip } = useSuggerimentoDato();
@@ -4379,9 +4847,9 @@ function MiniLinea({
   const ogni = (W2 - SX - DX) / n < 24 ? 2 : 1;
   const righe = suggerimento ?? righeDefault(valori, etichette, format, nome);
   const ultimo = valori[n - 1];
-  return /* @__PURE__ */ jsxs16("div", { ref: box, className: cn("w-full", className), children: [
-    /* @__PURE__ */ jsxs16("svg", { role: "group", "aria-label": titolo2, width: W2, height: H, viewBox: `0 0 ${W2} ${H}`, className: "block max-w-full overflow-visible", children: [
-      /* @__PURE__ */ jsx18(
+  return /* @__PURE__ */ jsxs18("div", { ref: box, className: cn("w-full", className), children: [
+    /* @__PURE__ */ jsxs18("svg", { role: "group", "aria-label": titolo2, width: W2, height: H, viewBox: `0 0 ${W2} ${H}`, className: "block max-w-full overflow-visible", children: [
+      /* @__PURE__ */ jsx21(
         "polyline",
         {
           points: valori.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" "),
@@ -4392,8 +4860,8 @@ function MiniLinea({
       ),
       valori.map((v, i) => {
         const fine = i === n - 1;
-        return /* @__PURE__ */ jsxs16("g", { children: [
-          /* @__PURE__ */ jsx18(
+        return /* @__PURE__ */ jsxs18("g", { children: [
+          /* @__PURE__ */ jsx21(
             "circle",
             {
               ...segna(righe(v, i)),
@@ -4407,10 +4875,10 @@ function MiniLinea({
               )
             }
           ),
-          (n - 1 - i) % ogni === 0 && /* @__PURE__ */ jsx18("text", { x: x(i), y: H - 3, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", "aria-hidden": true, children: etichette[i] })
+          (n - 1 - i) % ogni === 0 && /* @__PURE__ */ jsx21("text", { x: x(i), y: H - 3, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", "aria-hidden": true, children: etichette[i] })
         ] }, i);
       }),
-      /* @__PURE__ */ jsx18(
+      /* @__PURE__ */ jsx21(
         "text",
         {
           x: x(n - 1) - 6,
@@ -4429,7 +4897,7 @@ function MiniLinea({
 }
 
 // src/grafici/TortaQuote.jsx
-import { jsx as jsx19, jsxs as jsxs17 } from "react/jsx-runtime";
+import { jsx as jsx22, jsxs as jsxs19 } from "react/jsx-runtime";
 var R2 = 46;
 var FILL = { gas: "fill-gas", luce: "fill-luce" };
 var percento = (q) => `${Math.round(q * 100)}%`;
@@ -4446,36 +4914,36 @@ function TortaQuote({ parti = [], unita, compatta = false, titolo: titolo2, clas
     return { ...p, q, d };
   });
   const titoloRiga = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  return /* @__PURE__ */ jsxs17("div", { className: cn("flex items-center", compatta ? "gap-2" : "justify-between gap-5", className), children: [
-    /* @__PURE__ */ jsx19("ul", { className: cn("whitespace-nowrap text-sm", compatta ? "space-y-1" : "space-y-3"), "aria-hidden": true, children: fette.map(
-      (f) => compatta ? /* @__PURE__ */ jsxs17("li", { children: [
-        /* @__PURE__ */ jsx19(Campione, { tono: f.tono }),
-        /* @__PURE__ */ jsx19("b", { className: "tabular-nums", children: formatNumero(f.valore) }),
+  return /* @__PURE__ */ jsxs19("div", { className: cn("flex items-center", compatta ? "gap-2" : "justify-between gap-5", className), children: [
+    /* @__PURE__ */ jsx22("ul", { className: cn("whitespace-nowrap text-sm", compatta ? "space-y-1" : "space-y-3"), "aria-hidden": true, children: fette.map(
+      (f) => compatta ? /* @__PURE__ */ jsxs19("li", { children: [
+        /* @__PURE__ */ jsx22(Campione, { tono: f.tono }),
+        /* @__PURE__ */ jsx22("b", { className: "tabular-nums", children: formatNumero(f.valore) }),
         " ",
         f.label,
         " ",
-        /* @__PURE__ */ jsxs17("span", { className: "text-muted-foreground", children: [
+        /* @__PURE__ */ jsxs19("span", { className: "text-muted-foreground", children: [
           "\xB7 ",
           percento(f.q)
         ] })
-      ] }, f.label) : /* @__PURE__ */ jsxs17("li", { children: [
-        /* @__PURE__ */ jsx19("b", { className: "block text-2xl tabular-nums", children: formatNumero(f.valore) }),
-        /* @__PURE__ */ jsxs17("span", { className: "text-muted-foreground", children: [
-          /* @__PURE__ */ jsx19(Campione, { tono: f.tono }),
+      ] }, f.label) : /* @__PURE__ */ jsxs19("li", { children: [
+        /* @__PURE__ */ jsx22("b", { className: "block text-2xl tabular-nums", children: formatNumero(f.valore) }),
+        /* @__PURE__ */ jsxs19("span", { className: "text-muted-foreground", children: [
+          /* @__PURE__ */ jsx22(Campione, { tono: f.tono }),
           f.label,
           " \xB7 ",
           percento(f.q)
         ] })
       ] }, f.label)
     ) }),
-    /* @__PURE__ */ jsx19(
+    /* @__PURE__ */ jsx22(
       "svg",
       {
         role: "group",
         "aria-label": titolo2,
         viewBox: "0 0 100 100",
         className: cn("shrink-0 overflow-visible", compatta ? "h-12 w-12" : "h-28 w-28"),
-        children: fette.map((f) => /* @__PURE__ */ jsx19(
+        children: fette.map((f) => /* @__PURE__ */ jsx22(
           "path",
           {
             ...segna([
@@ -4500,8 +4968,8 @@ function TortaQuote({ parti = [], unita, compatta = false, titolo: titolo2, clas
 }
 
 // src/grafici/BandeAndamento.jsx
-import { useRef as useRef7 } from "react";
-import { jsx as jsx20, jsxs as jsxs18 } from "react/jsx-runtime";
+import { useRef as useRef9 } from "react";
+import { jsx as jsx23, jsxs as jsxs20 } from "react/jsx-runtime";
 var SX2 = 52;
 var DX2 = 50;
 var TONI = {
@@ -4518,17 +4986,17 @@ function BandeAndamento({
   titolo: titolo2,
   className
 }) {
-  const box = useRef7(null);
+  const box = useRef9(null);
   const W2 = Math.max(240, useLarghezza(box));
   const H = altezza;
   const { segna, suggerimento } = useSuggerimentoDato();
   const n = etichette.length || serie[0]?.valori.length || 0;
-  if (!n || !serie.length) return /* @__PURE__ */ jsx20("div", { ref: box });
+  if (!n || !serie.length) return /* @__PURE__ */ jsx23("div", { ref: box });
   const banda = (H - 18) / serie.length;
   const x = (k) => SX2 + (n > 1 ? k * (W2 - SX2 - DX2) / (n - 1) : 0);
   const ogni = (W2 - SX2 - DX2) / n < 24 ? 2 : 1;
-  return /* @__PURE__ */ jsxs18("div", { ref: box, className: cn("w-full", className), children: [
-    /* @__PURE__ */ jsxs18("svg", { role: "group", "aria-label": titolo2, width: W2, height: H, viewBox: `0 0 ${W2} ${H}`, className: "block max-w-full overflow-visible", children: [
+  return /* @__PURE__ */ jsxs20("div", { ref: box, className: cn("w-full", className), children: [
+    /* @__PURE__ */ jsxs20("svg", { role: "group", "aria-label": titolo2, width: W2, height: H, viewBox: `0 0 ${W2} ${H}`, className: "block max-w-full overflow-visible", children: [
       serie.map((s, r2) => {
         const t = TONI[s.tono] ?? TONI.primario;
         const alto = r2 * banda + 6;
@@ -4538,10 +5006,10 @@ function BandeAndamento({
         const y = (v) => basso - (v - lo) / (hi - lo || 1) * (basso - alto);
         const nome = prefisso ? `${prefisso} ${s.nome.toLowerCase()}` : s.nome;
         const ultimo = s.valori[s.valori.length - 1];
-        return /* @__PURE__ */ jsxs18("g", { "data-banda": s.tono ?? "primario", children: [
-          /* @__PURE__ */ jsx20("text", { x: 0, y: (alto + basso) / 2 + 4, fontSize: "11", className: "fill-muted-foreground", "aria-hidden": true, children: s.nome }),
-          r2 > 0 && /* @__PURE__ */ jsx20("line", { x1: SX2, x2: W2 - 4, y1: alto - 6, y2: alto - 6, className: "stroke-border" }),
-          /* @__PURE__ */ jsx20(
+        return /* @__PURE__ */ jsxs20("g", { "data-banda": s.tono ?? "primario", children: [
+          /* @__PURE__ */ jsx23("text", { x: 0, y: (alto + basso) / 2 + 4, fontSize: "11", className: "fill-muted-foreground", "aria-hidden": true, children: s.nome }),
+          r2 > 0 && /* @__PURE__ */ jsx23("line", { x1: SX2, x2: W2 - 4, y1: alto - 6, y2: alto - 6, className: "stroke-border" }),
+          /* @__PURE__ */ jsx23(
             "polyline",
             {
               points: s.valori.map((v, k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" "),
@@ -4552,7 +5020,7 @@ function BandeAndamento({
           ),
           s.valori.map((v, k) => {
             const fine = k === s.valori.length - 1;
-            return /* @__PURE__ */ jsx20(
+            return /* @__PURE__ */ jsx23(
               "circle",
               {
                 ...segna([
@@ -4573,11 +5041,11 @@ function BandeAndamento({
               k
             );
           }),
-          /* @__PURE__ */ jsx20("text", { x: x(n - 1) + 8, y: y(ultimo) + 4, fontSize: "11", fontWeight: "600", className: "fill-foreground", "aria-hidden": true, children: format(ultimo) })
+          /* @__PURE__ */ jsx23("text", { x: x(n - 1) + 8, y: y(ultimo) + 4, fontSize: "11", fontWeight: "600", className: "fill-foreground", "aria-hidden": true, children: format(ultimo) })
         ] }, s.nome);
       }),
       etichette.map(
-        (m, k) => (n - 1 - k) % ogni ? null : /* @__PURE__ */ jsx20("text", { x: x(k), y: H - 3, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", "aria-hidden": true, children: m.split(" ")[0] }, k)
+        (m, k) => (n - 1 - k) % ogni ? null : /* @__PURE__ */ jsx23("text", { x: x(k), y: H - 3, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", "aria-hidden": true, children: m.split(" ")[0] }, k)
       )
     ] }),
     suggerimento
@@ -4585,279 +5053,13 @@ function BandeAndamento({
 }
 
 // src/grafici/PaginaReportCampagna.jsx
-import { useMemo as useMemo3, useState as useState18 } from "react";
+import { useMemo as useMemo3, useState as useState20 } from "react";
 import { BarChart3 as BarChart32 } from "lucide-react";
 
 // src/molecules/AlertStack.jsx
-import { useState as useState10 } from "react";
+import { useState as useState12 } from "react";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle as XCircle2 } from "lucide-react";
-
-// src/atoms/IconButton.jsx
-import { forwardRef as forwardRef3, useEffect as useEffect10 } from "react";
-
-// src/atoms/Button.jsx
-import { forwardRef as forwardRef2 } from "react";
-import { Check, Loader2, XCircle } from "lucide-react";
-
-// src/lib/useAsyncAction.js
-import { useCallback as useCallback5, useEffect as useEffect9, useRef as useRef8, useState as useState9 } from "react";
-function useAsyncAction({ action, resetAfter = 1800, onError }) {
-  const [status, setStatus] = useState9("idle");
-  const phase = useRef8("idle");
-  const runId = useRef8(0);
-  const timer = useRef8(null);
-  const alive = useRef8(true);
-  const act = useRef8(action);
-  const fail = useRef8(onError);
-  useEffect9(() => {
-    act.current = action;
-    fail.current = onError;
-  });
-  const clear = useCallback5(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  }, []);
-  const reset = useCallback5(() => {
-    runId.current += 1;
-    clear();
-    phase.current = "idle";
-    setStatus("idle");
-  }, [clear]);
-  const run = useCallback5(() => {
-    if (phase.current === "pending") return;
-    clear();
-    const id = ++runId.current;
-    phase.current = "pending";
-    setStatus("pending");
-    const settle = (next) => {
-      if (!alive.current || id !== runId.current) return;
-      phase.current = next;
-      setStatus(next);
-      timer.current = setTimeout(() => {
-        if (!alive.current || id !== runId.current) return;
-        phase.current = "idle";
-        setStatus("idle");
-      }, resetAfter);
-    };
-    Promise.resolve().then(() => act.current()).then(
-      () => settle("success"),
-      (error) => {
-        fail.current?.(error);
-        settle("error");
-      }
-    );
-  }, [clear, resetAfter]);
-  useEffect9(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-      clear();
-    };
-  }, [clear]);
-  return { status, run, reset, pending: status === "pending" };
-}
-
-// src/atoms/Button.jsx
-import { Fragment as Fragment3, jsx as jsx21, jsxs as jsxs19 } from "react/jsx-runtime";
-var VARIANTI = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
-  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-  outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-  ghost: "hover:bg-accent hover:text-accent-foreground disabled:bg-transparent disabled:opacity-75",
-  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
-  link: "text-primary underline-offset-4 hover:underline disabled:bg-transparent disabled:opacity-75"
-};
-var TAGLIE = {
-  // dense rows only (24px, the WCAG 2.2 target minimum), phones included
-  xs: "h-6 px-2 text-xs gap-1",
-  sm: "h-8 max-sm:min-h-11 px-3 text-xs gap-1.5",
-  md: "h-10 max-sm:min-h-11 px-4 text-sm gap-2",
-  lg: "h-12 px-6 text-base gap-2"
-};
-var buttonClasses = (variant = "primary", size = "md") => cn(
-  "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-  "active:scale-[0.98] disabled:pointer-events-none disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none",
-  VARIANTI[variant],
-  TAGLIE[size]
-);
-var ROTOLO = "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none";
-function Rotolo({ risultato, children }) {
-  return /* @__PURE__ */ jsxs19("span", { className: "relative inline-grid overflow-hidden", children: [
-    /* @__PURE__ */ jsx21(
-      "span",
-      {
-        className: cn(
-          ROTOLO,
-          "group-hover/risultato:-translate-y-full group-hover/risultato:opacity-0 group-focus-visible/risultato:-translate-y-full group-focus-visible/risultato:opacity-0"
-        ),
-        children
-      }
-    ),
-    /* @__PURE__ */ jsx21(
-      "span",
-      {
-        "data-risultato": "",
-        className: cn(
-          ROTOLO,
-          "translate-y-full opacity-0 group-hover/risultato:translate-y-0 group-hover/risultato:opacity-100 group-focus-visible/risultato:translate-y-0 group-focus-visible/risultato:opacity-100"
-        ),
-        children: risultato
-      }
-    )
-  ] });
-}
-var ETICHETTE = { success: "Fatto", error: "Riprova" };
-var ESITO = {
-  success: "!border-transparent !bg-success !text-success-foreground",
-  error: "!border-transparent !bg-destructive !text-destructive-foreground"
-};
-var ICONA_ESITO = { success: Check, error: XCircle };
-var niente = () => {
-};
-function Avanzamento({ valore: valore2 }) {
-  const noto = typeof valore2 === "number";
-  const pct2 = noto ? Math.round(Math.min(100, Math.max(0, valore2))) : void 0;
-  return /* @__PURE__ */ jsxs19(Fragment3, { children: [
-    noto && /* @__PURE__ */ jsxs19("span", { className: "min-w-8 font-mono text-xs tabular-nums opacity-70", children: [
-      pct2,
-      "%"
-    ] }),
-    /* @__PURE__ */ jsx21(
-      "span",
-      {
-        role: "progressbar",
-        "aria-label": "Avanzamento",
-        "aria-valuemin": 0,
-        "aria-valuemax": 100,
-        "aria-valuenow": pct2,
-        className: "absolute inset-x-0 bottom-0 h-[3px] overflow-hidden",
-        children: noto ? /* @__PURE__ */ jsx21(
-          "span",
-          {
-            className: "absolute inset-0 origin-left bg-current transition-transform duration-150 ease-linear",
-            style: { transform: `scaleX(${pct2 / 100})` }
-          }
-        ) : /* @__PURE__ */ jsx21("span", { className: "absolute inset-y-0 w-1/3 animate-indet bg-current" })
-      }
-    )
-  ] });
-}
-var Button = forwardRef2(function Button2({
-  variant = "primary",
-  size = "md",
-  loading = false,
-  icon: Icon,
-  iconRight: IconRight,
-  fullWidth,
-  className,
-  children,
-  type = "button",
-  disabled,
-  risultato,
-  onAction,
-  actionLabels,
-  resetAfter,
-  onActionError,
-  progress,
-  onClick,
-  ...props
-}, ref) {
-  const ciclo = useAsyncAction({
-    action: onAction ?? niente,
-    resetAfter,
-    onError: onActionError
-  });
-  const stato = onAction ? ciclo.status : "idle";
-  const etichette = { ...ETICHETTE, ...actionLabels };
-  const haProgress = progress !== void 0 && progress !== null && progress !== false;
-  const barra = haProgress && (onAction ? stato === "pending" : true);
-  const occupato = loading || stato === "pending" || barra;
-  const rotola = risultato !== void 0 && risultato !== null && stato === "idle" && !occupato;
-  const IconaEsito = ICONA_ESITO[stato];
-  const testo2 = stato === "pending" ? etichette.pending ?? children : etichette[stato] ?? children;
-  return /* @__PURE__ */ jsxs19(
-    "button",
-    {
-      ref,
-      type,
-      ...props,
-      disabled: disabled || occupato,
-      "aria-busy": occupato || void 0,
-      "data-state": onAction ? stato : void 0,
-      onClick: (e) => {
-        onClick?.(e);
-        if (onAction && !e.defaultPrevented) ciclo.run();
-      },
-      className: cn(
-        buttonClasses(variant, size),
-        fullWidth && "w-full",
-        rotola && "group/risultato",
-        barra && "relative overflow-hidden",
-        ESITO[stato],
-        className
-      ),
-      children: [
-        barra ? null : occupato ? /* @__PURE__ */ jsx21(Loader2, { className: "h-4 w-4 animate-spin", "aria-hidden": true }) : IconaEsito ? /* @__PURE__ */ jsx21(IconaEsito, { className: "h-4 w-4 animate-fade-in", "aria-hidden": true }) : Icon && /* @__PURE__ */ jsx21(Icon, { className: "h-4 w-4", "aria-hidden": true }),
-        rotola ? /* @__PURE__ */ jsx21(Rotolo, { risultato, children }) : onAction ? (
-          // Live region present from the start, so the outcome is announced.
-          /* @__PURE__ */ jsx21("span", { "aria-live": "polite", children: testo2 })
-        ) : children,
-        barra && /* @__PURE__ */ jsx21(Avanzamento, { valore: progress }),
-        !occupato && stato === "idle" && IconRight && /* @__PURE__ */ jsx21(IconRight, { className: "h-4 w-4", "aria-hidden": true })
-      ]
-    }
-  );
-});
-var Button_default = Button;
-
-// src/atoms/IconButton.jsx
-import { jsx as jsx22 } from "react/jsx-runtime";
-var QUADRATI = {
-  xs: "h-6 w-6",
-  sm: "h-8 w-8 max-sm:min-h-11 max-sm:min-w-11",
-  md: "h-10 w-10 max-sm:min-h-11 max-sm:min-w-11",
-  lg: "h-12 w-12"
-};
-var haAvvisatoSenzaEtichetta = false;
-var ambienteNode = typeof process !== "undefined" ? process.env : void 0;
-var IconButton = forwardRef3(function IconButton2({
-  icon: Icon,
-  label,
-  "aria-label": ariaLabel,
-  variant = "ghost",
-  size = "md",
-  className,
-  type = "button",
-  ...props
-}, ref) {
-  useEffect10(() => {
-    if (!label && !ariaLabel && !haAvvisatoSenzaEtichetta && ambienteNode && ambienteNode.NODE_ENV !== "production") {
-      console.warn("IconButton richiede label o aria-label per essere accessibile.");
-      haAvvisatoSenzaEtichetta = true;
-    }
-  }, [ariaLabel, label]);
-  return /* @__PURE__ */ jsx22(
-    "button",
-    {
-      ref,
-      type,
-      "aria-label": ariaLabel || label,
-      ...props,
-      className: cn(
-        buttonClasses(variant, size),
-        "px-0 gap-0",
-        QUADRATI[size],
-        className
-      ),
-      children: Icon && /* @__PURE__ */ jsx22(Icon, { className: "h-4 w-4", "aria-hidden": true })
-    }
-  );
-});
-var IconButton_default = IconButton;
-
-// src/molecules/AlertStack.jsx
-import { jsx as jsx23, jsxs as jsxs20 } from "react/jsx-runtime";
+import { jsx as jsx24, jsxs as jsxs21 } from "react/jsx-runtime";
 var TONI2 = {
   info: { box: "border-border bg-muted", icon: "text-muted-foreground", Icona: Info },
   success: {
@@ -4879,7 +5081,7 @@ var TONI2 = {
 function Avviso({ tone = "info", title, children, onClose, className }) {
   const t = TONI2[tone] ?? TONI2.info;
   const urgente = tone === "danger" || tone === "warning";
-  return /* @__PURE__ */ jsxs20(
+  return /* @__PURE__ */ jsxs21(
     "div",
     {
       role: urgente ? "alert" : "status",
@@ -4890,13 +5092,13 @@ function Avviso({ tone = "info", title, children, onClose, className }) {
         className
       ),
       children: [
-        /* @__PURE__ */ jsx23(t.Icona, { className: cn("mt-0.5 h-5 w-5 shrink-0", t.icon), "aria-hidden": true }),
-        /* @__PURE__ */ jsxs20("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
-          title && /* @__PURE__ */ jsx23("p", { className: "font-semibold", children: title }),
+        /* @__PURE__ */ jsx24(t.Icona, { className: cn("mt-0.5 h-5 w-5 shrink-0", t.icon), "aria-hidden": true }),
+        /* @__PURE__ */ jsxs21("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
+          title && /* @__PURE__ */ jsx24("p", { className: "font-semibold", children: title }),
           children && // Under a title the body is secondary; alone it is the message.
-          /* @__PURE__ */ jsx23("div", { className: cn(title && "text-xs text-muted-foreground"), children })
+          /* @__PURE__ */ jsx24("div", { className: cn(title && "text-xs text-muted-foreground"), children })
         ] }),
-        onClose && /* @__PURE__ */ jsx23(
+        onClose && /* @__PURE__ */ jsx24(
           IconButton_default,
           {
             icon: X,
@@ -4912,14 +5114,14 @@ function Avviso({ tone = "info", title, children, onClose, className }) {
 }
 
 // src/organisms/Alert.jsx
-import { jsx as jsx24 } from "react/jsx-runtime";
+import { jsx as jsx25 } from "react/jsx-runtime";
 function Alert(props) {
-  return /* @__PURE__ */ jsx24(Avviso, { ...props });
+  return /* @__PURE__ */ jsx25(Avviso, { ...props });
 }
 
 // src/templates/Section.jsx
-import { useId as useId4 } from "react";
-import { jsx as jsx25, jsxs as jsxs21 } from "react/jsx-runtime";
+import { useId as useId5 } from "react";
+import { jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
 function Section({
   id,
   title,
@@ -4945,23 +5147,23 @@ function Section({
     onCollapsedChange,
     store
   });
-  const idTitolo = useId4();
-  return /* @__PURE__ */ jsxs21(
+  const idTitolo = useId5();
+  return /* @__PURE__ */ jsxs22(
     "section",
     {
       id,
       "data-collapsed": attiva ? String(compatta) : void 0,
       className: cn("space-y-3", className),
       children: [
-        (title || description || actions) && /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
-          /* @__PURE__ */ jsxs21("div", { className: "min-w-0", children: [
-            title && /* @__PURE__ */ jsx25("h2", { id: idTitolo, className: "text-lg font-semibold", children: title }),
-            description && /* @__PURE__ */ jsx25("p", { className: "text-sm text-muted-foreground", children: description })
+        (title || description || actions) && /* @__PURE__ */ jsxs22("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
+          /* @__PURE__ */ jsxs22("div", { className: "min-w-0", children: [
+            title && /* @__PURE__ */ jsx26("h2", { id: idTitolo, className: "text-lg font-semibold", children: title }),
+            description && /* @__PURE__ */ jsx26("p", { className: "text-sm text-muted-foreground", children: description })
           ] }),
-          (actions || attiva) && /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center gap-2", children: [
+          (actions || attiva) && /* @__PURE__ */ jsxs22("div", { className: "flex flex-wrap items-center gap-2", children: [
             actions,
-            compatta && /* @__PURE__ */ jsx25(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
-            attiva && /* @__PURE__ */ jsx25(
+            compatta && /* @__PURE__ */ jsx26(ChipRiassunto, { voci: riassunto, className: "max-sm:hidden" }),
+            attiva && /* @__PURE__ */ jsx26(
               CollapseToggle,
               {
                 compatta,
@@ -4979,7 +5181,7 @@ function Section({
 
 // src/grafici/report/AndamentoCampagna.jsx
 import { History } from "lucide-react";
-import { jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
+import { jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
 function AndamentoCampagna({
   periodi = [],
   serie = [],
@@ -4989,20 +5191,20 @@ function AndamentoCampagna({
   altezza = 300
 }) {
   if (periodi.length < 2)
-    return /* @__PURE__ */ jsxs22(Card, { className: "flex items-start gap-3 p-4", role: "status", children: [
-      /* @__PURE__ */ jsx26(
+    return /* @__PURE__ */ jsxs23(Card, { className: "flex items-start gap-3 p-4", role: "status", children: [
+      /* @__PURE__ */ jsx27(
         History,
         {
           className: "mt-0.5 h-5 w-5 shrink-0 text-muted-foreground",
           "aria-hidden": true
         }
       ),
-      /* @__PURE__ */ jsxs22("div", { className: "space-y-0.5 text-sm", children: [
-        /* @__PURE__ */ jsx26("p", { className: "font-medium", children: inCostruzione ?? "Storico in costruzione." }),
-        /* @__PURE__ */ jsx26("p", { className: "text-muted-foreground", children: "Il grafico compare dal secondo periodo: per ora i numeri sono nella tabella qui sotto." })
+      /* @__PURE__ */ jsxs23("div", { className: "space-y-0.5 text-sm", children: [
+        /* @__PURE__ */ jsx27("p", { className: "font-medium", children: inCostruzione ?? "Storico in costruzione." }),
+        /* @__PURE__ */ jsx27("p", { className: "text-muted-foreground", children: "Il grafico compare dal secondo periodo: per ora i numeri sono nella tabella qui sotto." })
       ] })
     ] });
-  return /* @__PURE__ */ jsx26(
+  return /* @__PURE__ */ jsx27(
     GraficoBarre,
     {
       titolo: titolo2,
@@ -5019,7 +5221,7 @@ function AndamentoCampagna({
 import { RotateCcw as RotateCcw2 } from "lucide-react";
 
 // src/molecules/CampoData.jsx
-import { forwardRef as forwardRef5, useEffect as useEffect12, useId as useId5, useRef as useRef10, useState as useState12 } from "react";
+import { forwardRef as forwardRef5, useEffect as useEffect13, useId as useId6, useRef as useRef11, useState as useState14 } from "react";
 import { CalendarDays } from "lucide-react";
 
 // src/lib/dataIt.js
@@ -5044,8 +5246,8 @@ var isoGiorno = (d) => `${d.getUTCFullYear()}-${due2(d.getUTCMonth() + 1)}-${due
 
 // src/atoms/Input.jsx
 import { forwardRef as forwardRef4 } from "react";
-import { jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
-var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+import { jsx as jsx28, jsxs as jsxs24 } from "react/jsx-runtime";
+var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground";
 var campoClasses = (invalid) => cn(
   CAMPO,
   // Error wired from outside (Field sets aria-invalid) must look invalid without the prop.
@@ -5053,7 +5255,7 @@ var campoClasses = (invalid) => cn(
   invalid ? "border-destructive focus-visible:ring-destructive/40" : "border-input hover:border-ring/60 focus-visible:border-ring focus-visible:ring-ring"
 );
 var Input = forwardRef4(function Input2({ invalid, icon: Icon, className, ...props }, ref) {
-  const input = /* @__PURE__ */ jsx27(
+  const input = /* @__PURE__ */ jsx28(
     "input",
     {
       ref,
@@ -5068,8 +5270,8 @@ var Input = forwardRef4(function Input2({ invalid, icon: Icon, className, ...pro
     }
   );
   if (!Icon) return input;
-  return /* @__PURE__ */ jsxs23("div", { className: "relative w-full", children: [
-    /* @__PURE__ */ jsx27(
+  return /* @__PURE__ */ jsxs24("div", { className: "relative w-full", children: [
+    /* @__PURE__ */ jsx28(
       Icon,
       {
         className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground",
@@ -5081,9 +5283,9 @@ var Input = forwardRef4(function Input2({ invalid, icon: Icon, className, ...pro
 });
 
 // src/molecules/CalendarioMese.jsx
-import { useEffect as useEffect11, useRef as useRef9, useState as useState11 } from "react";
+import { useEffect as useEffect12, useRef as useRef10, useState as useState13 } from "react";
 import { ChevronLeft as ChevronLeft2, ChevronRight as ChevronRight2 } from "lucide-react";
-import { jsx as jsx28, jsxs as jsxs24 } from "react/jsx-runtime";
+import { jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
 var GIORNO2 = 864e5;
 var SETTIMANA = ["lu", "ma", "me", "gi", "ve", "sa", "do"];
 var TITOLO = new Intl.DateTimeFormat("it-IT", {
@@ -5111,11 +5313,11 @@ function CalendarioMese({
   autoFocus = false,
   className
 }) {
-  const [fuoco, setFuoco] = useState11(value || oggi);
-  const [mese2, setMese] = useState11(() => primoDelMese(daIso(value || oggi)));
-  const griglia$ = useRef9(null);
-  const daFocalizzare = useRef9(autoFocus);
-  useEffect11(() => {
+  const [fuoco, setFuoco] = useState13(value || oggi);
+  const [mese2, setMese] = useState13(() => primoDelMese(daIso(value || oggi)));
+  const griglia$ = useRef10(null);
+  const daFocalizzare = useRef10(autoFocus);
+  useEffect12(() => {
     if (!daFocalizzare.current) return;
     daFocalizzare.current = false;
     griglia$.current?.querySelector(`[data-giorno="${fuoco}"]`)?.focus();
@@ -5144,20 +5346,20 @@ function CalendarioMese({
   };
   const giorni = griglia(mese2);
   const tabbabile = giorni.some((d) => isoGiorno(d) === fuoco) ? fuoco : isoGiorno(mese2);
-  return /* @__PURE__ */ jsxs24("div", { className: cn("w-72 select-none p-3", className), children: [
-    /* @__PURE__ */ jsxs24("div", { className: "mb-2 flex items-center justify-between", children: [
-      /* @__PURE__ */ jsx28(IconButton_default, { icon: ChevronLeft2, label: "Mese precedente", size: "sm", onClick: () => setMese(spostaMese(mese2, -1)) }),
-      /* @__PURE__ */ jsx28("span", { className: "text-sm font-semibold capitalize", "aria-live": "polite", children: TITOLO.format(mese2) }),
-      /* @__PURE__ */ jsx28(IconButton_default, { icon: ChevronRight2, label: "Mese successivo", size: "sm", onClick: () => setMese(spostaMese(mese2, 1)) })
+  return /* @__PURE__ */ jsxs25("div", { className: cn("w-72 select-none p-3", className), children: [
+    /* @__PURE__ */ jsxs25("div", { className: "mb-2 flex items-center justify-between", children: [
+      /* @__PURE__ */ jsx29(IconButton_default, { icon: ChevronLeft2, label: "Mese precedente", size: "sm", onClick: () => setMese(spostaMese(mese2, -1)) }),
+      /* @__PURE__ */ jsx29("span", { className: "text-sm font-semibold capitalize", "aria-live": "polite", children: TITOLO.format(mese2) }),
+      /* @__PURE__ */ jsx29(IconButton_default, { icon: ChevronRight2, label: "Mese successivo", size: "sm", onClick: () => setMese(spostaMese(mese2, 1)) })
     ] }),
-    /* @__PURE__ */ jsxs24("div", { role: "grid", "aria-label": TITOLO.format(mese2), ref: griglia$, onKeyDown: tasto, children: [
-      /* @__PURE__ */ jsx28("div", { role: "row", className: "grid grid-cols-7 text-center text-xs text-muted-foreground", children: SETTIMANA.map((g) => /* @__PURE__ */ jsx28("span", { role: "columnheader", className: "py-1", children: g }, g)) }),
-      [0, 1, 2, 3, 4, 5].map((s) => /* @__PURE__ */ jsx28("div", { role: "row", className: "grid grid-cols-7", children: giorni.slice(s * 7, s * 7 + 7).map((d) => {
+    /* @__PURE__ */ jsxs25("div", { role: "grid", "aria-label": TITOLO.format(mese2), ref: griglia$, onKeyDown: tasto, children: [
+      /* @__PURE__ */ jsx29("div", { role: "row", className: "grid grid-cols-7 text-center text-xs text-muted-foreground", children: SETTIMANA.map((g) => /* @__PURE__ */ jsx29("span", { role: "columnheader", className: "py-1", children: g }, g)) }),
+      [0, 1, 2, 3, 4, 5].map((s) => /* @__PURE__ */ jsx29("div", { role: "row", className: "grid grid-cols-7", children: giorni.slice(s * 7, s * 7 + 7).map((d) => {
         const iso = isoGiorno(d);
         const scelto = iso === value;
         const altroMese = d.getUTCMonth() !== mese2.getUTCMonth();
         const disattivo = fuori(iso);
-        return /* @__PURE__ */ jsx28(
+        return /* @__PURE__ */ jsx29(
           "button",
           {
             type: "button",
@@ -5188,7 +5390,7 @@ function CalendarioMese({
 }
 
 // src/molecules/CampoData.jsx
-import { jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
+import { jsx as jsx30, jsxs as jsxs26 } from "react/jsx-runtime";
 var CampoData = forwardRef5(function CampoData2({
   value,
   onChange,
@@ -5206,20 +5408,20 @@ var CampoData = forwardRef5(function CampoData2({
   onKeyDown: onKeyDownProp,
   ...rest
 }, ref) {
-  const [testo2, setTesto] = useState12(formatDataIt(value));
-  const [errore, setErrore] = useState12(null);
-  const [aperto, setAperto] = useState12(false);
-  const radice = useRef10(null);
-  const pannello = useId5();
-  const erroreId = useId5();
+  const [testo2, setTesto] = useState14(formatDataIt(value));
+  const [errore, setErrore] = useState14(null);
+  const [aperto, setAperto] = useState14(false);
+  const radice = useRef11(null);
+  const pannello = useId6();
+  const erroreId = useId6();
   const errato = errore !== null;
   const nonValido = invalid || errato || ariaInvalid === true || ariaInvalid === "true";
   const descritto = [ariaDescribedBy, errore === "formato" ? erroreId : null].filter(Boolean).join(" ") || void 0;
-  useEffect12(() => {
+  useEffect13(() => {
     setTesto(formatDataIt(value));
     setErrore(null);
   }, [value]);
-  useEffect12(() => {
+  useEffect13(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!radice.current?.contains(e.target)) setAperto(false);
@@ -5244,7 +5446,7 @@ var CampoData = forwardRef5(function CampoData2({
     onChange?.(iso);
     radice.current?.querySelector("input")?.focus();
   };
-  return /* @__PURE__ */ jsxs25(
+  return /* @__PURE__ */ jsxs26(
     "div",
     {
       ref: radice,
@@ -5257,7 +5459,7 @@ var CampoData = forwardRef5(function CampoData2({
         }
       },
       children: [
-        /* @__PURE__ */ jsx29(
+        /* @__PURE__ */ jsx30(
           "input",
           {
             ...rest,
@@ -5288,8 +5490,8 @@ var CampoData = forwardRef5(function CampoData2({
             )
           }
         ),
-        errore === "formato" && /* @__PURE__ */ jsx29("span", { id: erroreId, className: "sr-only", children: "Data non valida, usa il formato gg/mm/aaaa" }),
-        /* @__PURE__ */ jsx29(
+        errore === "formato" && /* @__PURE__ */ jsx30("span", { id: erroreId, className: "sr-only", children: "Data non valida, usa il formato gg/mm/aaaa" }),
+        /* @__PURE__ */ jsx30(
           IconButton_default,
           {
             icon: CalendarDays,
@@ -5302,14 +5504,14 @@ var CampoData = forwardRef5(function CampoData2({
             className: "absolute right-0.5 top-1/2 h-8 w-8 max-sm:min-h-11 max-sm:min-w-11 -translate-y-1/2"
           }
         ),
-        aperto && /* @__PURE__ */ jsx29(
+        aperto && /* @__PURE__ */ jsx30(
           "div",
           {
             id: pannello,
             role: "dialog",
             "aria-label": "Scegli una data",
             className: "absolute left-0 top-full z-50 mt-1 animate-fade-in rounded-lg border bg-popover text-popover-foreground shadow-lg",
-            children: /* @__PURE__ */ jsx29(CalendarioMese, { value, onChange: scegli, min, max, autoFocus: true })
+            children: /* @__PURE__ */ jsx30(CalendarioMese, { value, onChange: scegli, min, max, autoFocus: true })
           }
         )
       ]
@@ -5319,16 +5521,16 @@ var CampoData = forwardRef5(function CampoData2({
 var CampoData_default = CampoData;
 
 // src/organisms/BarraFiltriPeriodo.jsx
-import { useId as useId6 } from "react";
+import { useId as useId7 } from "react";
 import { RotateCcw } from "lucide-react";
-import { jsx as jsx30, jsxs as jsxs26 } from "react/jsx-runtime";
+import { jsx as jsx31, jsxs as jsxs27 } from "react/jsx-runtime";
 var GRANULARITA_REPORT = [
   { value: "settimana", label: "Settimana" },
   { value: "mese", label: "Mese" }
 ];
 
 // src/grafici/report/FiltriReport.jsx
-import { jsx as jsx31, jsxs as jsxs27 } from "react/jsx-runtime";
+import { jsx as jsx32, jsxs as jsxs28 } from "react/jsx-runtime";
 var FILTRI_VUOTI = { dal: null, al: null, granularita: "mese" };
 function FiltriReport({
   value = FILTRI_VUOTI,
@@ -5344,16 +5546,16 @@ function FiltriReport({
   const p = { ...FILTRI_VUOTI, ...predefinito };
   const modificato = v.dal !== p.dal || v.al !== p.al || v.granularita !== p.granularita;
   const etichetta2 = "text-xs font-medium text-muted-foreground";
-  return /* @__PURE__ */ jsxs27("div", { className: cn("space-y-1", className), children: [
-    /* @__PURE__ */ jsxs27(
+  return /* @__PURE__ */ jsxs28("div", { className: cn("space-y-1", className), children: [
+    /* @__PURE__ */ jsxs28(
       "div",
       {
         role: "group",
         "aria-label": "Filtri del periodo",
         className: "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2",
         children: [
-          /* @__PURE__ */ jsx31("span", { className: etichetta2, children: "Periodo" }),
-          /* @__PURE__ */ jsx31("div", { className: "w-36", children: /* @__PURE__ */ jsx31(
+          /* @__PURE__ */ jsx32("span", { className: etichetta2, children: "Periodo" }),
+          /* @__PURE__ */ jsx32("div", { className: "w-36", children: /* @__PURE__ */ jsx32(
             CampoData_default,
             {
               "aria-label": "Dal",
@@ -5364,8 +5566,8 @@ function FiltriReport({
               invalid: invertito
             }
           ) }),
-          /* @__PURE__ */ jsx31("span", { className: etichetta2, "aria-hidden": true, children: "\u2013" }),
-          /* @__PURE__ */ jsx31("div", { className: "w-36", children: /* @__PURE__ */ jsx31(
+          /* @__PURE__ */ jsx32("span", { className: etichetta2, "aria-hidden": true, children: "\u2013" }),
+          /* @__PURE__ */ jsx32("div", { className: "w-36", children: /* @__PURE__ */ jsx32(
             CampoData_default,
             {
               "aria-label": "Al",
@@ -5376,8 +5578,8 @@ function FiltriReport({
               invalid: invertito
             }
           ) }),
-          /* @__PURE__ */ jsx31("span", { className: cn(etichetta2, "ml-2"), "aria-hidden": true, children: "Per" }),
-          /* @__PURE__ */ jsx31(
+          /* @__PURE__ */ jsx32("span", { className: cn(etichetta2, "ml-2"), "aria-hidden": true, children: "Per" }),
+          /* @__PURE__ */ jsx32(
             SegmentedControl,
             {
               "aria-label": "Raggruppa per",
@@ -5386,7 +5588,7 @@ function FiltriReport({
               options: GRANULARITA_REPORT
             }
           ),
-          /* @__PURE__ */ jsx31(
+          /* @__PURE__ */ jsx32(
             Button_default,
             {
               variant: "ghost",
@@ -5401,13 +5603,13 @@ function FiltriReport({
         ]
       }
     ),
-    invertito && /* @__PURE__ */ jsx31("p", { role: "alert", className: "text-xs text-destructive", children: "La data iniziale \xE8 dopo quella finale." })
+    invertito && /* @__PURE__ */ jsx32("p", { role: "alert", className: "text-xs text-destructive", children: "La data iniziale \xE8 dopo quella finale." })
   ] });
 }
 
 // src/molecules/Tabs.jsx
-import { useId as useId7, useLayoutEffect as useLayoutEffect2, useRef as useRef11, useState as useState13 } from "react";
-import { jsx as jsx32, jsxs as jsxs28 } from "react/jsx-runtime";
+import { useId as useId8, useLayoutEffect as useLayoutEffect3, useRef as useRef12, useState as useState15 } from "react";
+import { jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
 var tabId = (prefix, id) => prefix ? `${prefix}-tab-${id}` : `tab-${id}`;
 var panelId = (prefix, id) => prefix ? `${prefix}-panel-${id}` : `panel-${id}`;
 function Tabs({
@@ -5419,22 +5621,22 @@ function Tabs({
   controllaPannello,
   className
 }) {
-  const refs = useRef11([]);
-  const listRef = useRef11(null);
+  const refs = useRef12([]);
+  const listRef = useRef12(null);
   const idAttivo = panelId(idPrefix, value);
-  const [pannelloPresente, setPannelloPresente] = useState13(false);
-  useLayoutEffect2(() => {
+  const [pannelloPresente, setPannelloPresente] = useState15(false);
+  useLayoutEffect3(() => {
     if (controllaPannello !== void 0) return;
     const doc = listRef.current?.ownerDocument;
     setPannelloPresente(Boolean(doc?.getElementById(idAttivo)));
   });
   const collega = controllaPannello ?? pannelloPresente;
-  const [altroADestra, setAltroADestra] = useState13(false);
+  const [altroADestra, setAltroADestra] = useState15(false);
   const misura = () => {
     const el = listRef.current;
     if (el) setAltroADestra(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   };
-  useLayoutEffect2(() => {
+  useLayoutEffect3(() => {
     misura();
     if (typeof ResizeObserver === "undefined" || !listRef.current) return void 0;
     const ro = new ResizeObserver(misura);
@@ -5446,7 +5648,7 @@ function Tabs({
     onChange?.(items[n].id);
     refs.current[n]?.focus();
   };
-  return /* @__PURE__ */ jsx32(
+  return /* @__PURE__ */ jsx33(
     "div",
     {
       ref: listRef,
@@ -5462,7 +5664,7 @@ function Tabs({
       children: items.map((t, i) => {
         const attiva = t.id === value;
         const Icon = t.icon;
-        return /* @__PURE__ */ jsxs28(
+        return /* @__PURE__ */ jsxs29(
           "button",
           {
             ref: (el) => {
@@ -5496,9 +5698,9 @@ function Tabs({
               attiva ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
             ),
             children: [
-              Icon && /* @__PURE__ */ jsx32(Icon, { className: "h-4 w-4", "aria-hidden": true }),
+              Icon && /* @__PURE__ */ jsx33(Icon, { className: "h-4 w-4", "aria-hidden": true }),
               t.label,
-              t.count != null && /* @__PURE__ */ jsx32("span", { className: "rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground", children: t.count })
+              t.count != null && /* @__PURE__ */ jsx33("span", { className: "rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground", children: t.count })
             ]
           },
           t.id
@@ -5509,7 +5711,7 @@ function Tabs({
 }
 
 // src/grafici/report/IntestazioneCampagna.jsx
-import { jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
+import { jsx as jsx34, jsxs as jsxs30 } from "react/jsx-runtime";
 function IntestazioneCampagna({
   campagne = [],
   campagna,
@@ -5520,10 +5722,10 @@ function IntestazioneCampagna({
   meta,
   azioni
 }) {
-  return /* @__PURE__ */ jsxs29("header", { className: "space-y-4", children: [
-    campagne.length > 0 && /* @__PURE__ */ jsxs29("div", { className: "flex flex-wrap items-end gap-x-4 gap-y-1", children: [
-      /* @__PURE__ */ jsx33("span", { className: "pb-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground", children: "Campagna" }),
-      /* @__PURE__ */ jsx33(
+  return /* @__PURE__ */ jsxs30("header", { className: "space-y-4", children: [
+    campagne.length > 0 && /* @__PURE__ */ jsxs30("div", { className: "flex flex-wrap items-end gap-x-4 gap-y-1", children: [
+      /* @__PURE__ */ jsx34("span", { className: "pb-2.5 text-xs font-medium uppercase tracking-wide text-muted-foreground", children: "Campagna" }),
+      /* @__PURE__ */ jsx34(
         Tabs,
         {
           "aria-label": "Campagna",
@@ -5534,20 +5736,20 @@ function IntestazioneCampagna({
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs29("div", { className: "flex flex-wrap items-start justify-between gap-4", children: [
-      /* @__PURE__ */ jsxs29("div", { className: "min-w-0 space-y-1", children: [
-        /* @__PURE__ */ jsx33("h1", { className: "text-3xl font-bold tracking-tight", children: titolo2 }),
-        situazione && /* @__PURE__ */ jsx33("p", { className: "text-sm font-medium text-foreground", children: situazione }),
-        descrizione && /* @__PURE__ */ jsx33("p", { className: "max-w-3xl text-sm text-muted-foreground", children: descrizione }),
-        meta && /* @__PURE__ */ jsx33("p", { className: "text-xs text-muted-foreground", children: meta })
+    /* @__PURE__ */ jsxs30("div", { className: "flex flex-wrap items-start justify-between gap-4", children: [
+      /* @__PURE__ */ jsxs30("div", { className: "min-w-0 space-y-1", children: [
+        /* @__PURE__ */ jsx34("h1", { className: "text-3xl font-bold tracking-tight", children: titolo2 }),
+        situazione && /* @__PURE__ */ jsx34("p", { className: "text-sm font-medium text-foreground", children: situazione }),
+        descrizione && /* @__PURE__ */ jsx34("p", { className: "max-w-3xl text-sm text-muted-foreground", children: descrizione }),
+        meta && /* @__PURE__ */ jsx34("p", { className: "text-xs text-muted-foreground", children: meta })
       ] }),
-      azioni && /* @__PURE__ */ jsx33("div", { className: "flex shrink-0 items-center gap-2", children: azioni })
+      azioni && /* @__PURE__ */ jsx34("div", { className: "flex shrink-0 items-center gap-2", children: azioni })
     ] })
   ] });
 }
 
 // src/atoms/Badge.jsx
-import { jsx as jsx34, jsxs as jsxs30 } from "react/jsx-runtime";
+import { jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
 function Badge({
   tone = "neutral",
   dot = false,
@@ -5556,7 +5758,7 @@ function Badge({
   children,
   ...props
 }) {
-  return /* @__PURE__ */ jsxs30(
+  return /* @__PURE__ */ jsxs31(
     "span",
     {
       ...props,
@@ -5567,7 +5769,7 @@ function Badge({
         className
       ),
       children: [
-        dot && /* @__PURE__ */ jsx34(
+        dot && /* @__PURE__ */ jsx35(
           "span",
           {
             className: cn("h-1.5 w-1.5 rounded-full", PIENI[tone]),
@@ -5632,7 +5834,7 @@ function esportaCsv(nomeFile, rows, columns) {
 }
 
 // src/molecules/PulsanteEsportaCsv.jsx
-import { jsx as jsx35 } from "react/jsx-runtime";
+import { jsx as jsx36 } from "react/jsx-runtime";
 function PulsanteEsportaCsv({
   nomeFile = "esportazione",
   rows,
@@ -5644,7 +5846,7 @@ function PulsanteEsportaCsv({
   ...props
 }) {
   const vuoto2 = Array.isArray(rows) && rows.length === 0;
-  return /* @__PURE__ */ jsx35(
+  return /* @__PURE__ */ jsx36(
     Button_default,
     {
       variant,
@@ -5659,8 +5861,8 @@ function PulsanteEsportaCsv({
 }
 
 // src/molecules/Toggle.jsx
-import { useId as useId8 } from "react";
-import { jsx as jsx36, jsxs as jsxs31 } from "react/jsx-runtime";
+import { useId as useId9 } from "react";
+import { jsx as jsx37, jsxs as jsxs32 } from "react/jsx-runtime";
 function Toggle({
   checked,
   onChange,
@@ -5672,13 +5874,13 @@ function Toggle({
   "aria-describedby": describedBy,
   ...rest
 }) {
-  const uid = useId8();
+  const uid = useId9();
   const cambia = () => {
     if (!disabled) onChange?.(!checked);
   };
   const descrizione = [describedBy, description ? `${uid}-d` : null].filter(Boolean).join(" ") || void 0;
-  return /* @__PURE__ */ jsxs31("div", { className: cn("flex items-start gap-3", className), children: [
-    /* @__PURE__ */ jsx36(
+  return /* @__PURE__ */ jsxs32("div", { className: cn("flex items-start gap-3", className), children: [
+    /* @__PURE__ */ jsx37(
       "button",
       {
         "aria-labelledby": label ? `${uid}-l` : void 0,
@@ -5693,10 +5895,10 @@ function Toggle({
         className: cn(
           "relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors after:absolute after:-inset-3 after:content-['']",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
+          "active:scale-95 disabled:cursor-not-allowed disabled:opacity-60",
           checked ? "bg-primary hover:bg-primary/90" : "bg-muted-foreground/30 hover:bg-muted-foreground/40"
         ),
-        children: /* @__PURE__ */ jsx36(
+        children: /* @__PURE__ */ jsx37(
           "span",
           {
             "aria-hidden": true,
@@ -5708,8 +5910,8 @@ function Toggle({
         )
       }
     ),
-    (label || description) && /* @__PURE__ */ jsxs31("div", { className: "min-w-0", children: [
-      label && /* @__PURE__ */ jsx36(
+    (label || description) && /* @__PURE__ */ jsxs32("div", { className: "min-w-0", children: [
+      label && /* @__PURE__ */ jsx37(
         "div",
         {
           id: `${uid}-l`,
@@ -5717,12 +5919,12 @@ function Toggle({
           "data-no-row-click": true,
           className: cn(
             "select-none text-sm font-medium text-foreground",
-            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+            disabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"
           ),
           children: label
         }
       ),
-      description && /* @__PURE__ */ jsx36(
+      description && /* @__PURE__ */ jsx37(
         "div",
         {
           id: `${uid}-d`,
@@ -5736,23 +5938,23 @@ function Toggle({
 }
 
 // src/organisms/DataTable.jsx
-import { useEffect as useEffect15, useState as useState17 } from "react";
+import { useEffect as useEffect16, useState as useState19 } from "react";
 import { ChevronDown as ChevronDown2, ChevronUp, ChevronsUpDown, Inbox } from "lucide-react";
 
 // src/molecules/TopScrollX.jsx
-import { useEffect as useEffect13, useRef as useRef12, useState as useState14 } from "react";
-import { Fragment as Fragment4, jsx as jsx37, jsxs as jsxs32 } from "react/jsx-runtime";
+import { useEffect as useEffect14, useRef as useRef13, useState as useState16 } from "react";
+import { Fragment as Fragment5, jsx as jsx38, jsxs as jsxs33 } from "react/jsx-runtime";
 function TopScrollX({
   children,
   className,
   ariaLabel = "Tabella scorrevole"
 }) {
-  const topRef = useRef12(null);
-  const bodyRef = useRef12(null);
-  const syncing = useRef12(false);
-  const [scrollWidth, setScrollWidth] = useState14(0);
-  const [overflow, setOverflow] = useState14(false);
-  useEffect13(() => {
+  const topRef = useRef13(null);
+  const bodyRef = useRef13(null);
+  const syncing = useRef13(false);
+  const [scrollWidth, setScrollWidth] = useState16(0);
+  const [overflow, setOverflow] = useState16(false);
+  useEffect14(() => {
     const body = bodyRef.current;
     if (!body) return void 0;
     const measure = () => {
@@ -5776,8 +5978,8 @@ function TopScrollX({
       to.current.scrollLeft = from.current.scrollLeft;
     }
   };
-  return /* @__PURE__ */ jsxs32(Fragment4, { children: [
-    overflow && /* @__PURE__ */ jsx37(
+  return /* @__PURE__ */ jsxs33(Fragment5, { children: [
+    overflow && /* @__PURE__ */ jsx38(
       "div",
       {
         ref: topRef,
@@ -5785,10 +5987,10 @@ function TopScrollX({
         onScroll: () => follow(topRef, bodyRef),
         className: "overflow-x-auto overflow-y-hidden border-b",
         "aria-hidden": "true",
-        children: /* @__PURE__ */ jsx37("div", { style: { width: scrollWidth, height: 1 } })
+        children: /* @__PURE__ */ jsx38("div", { style: { width: scrollWidth, height: 1 } })
       }
     ),
-    /* @__PURE__ */ jsx37(
+    /* @__PURE__ */ jsx38(
       "div",
       {
         ref: bodyRef,
@@ -5807,9 +6009,9 @@ function TopScrollX({
 }
 
 // src/organisms/Skeleton.jsx
-import { jsx as jsx38, jsxs as jsxs33 } from "react/jsx-runtime";
+import { jsx as jsx39, jsxs as jsxs34 } from "react/jsx-runtime";
 function Skeleton({ className, ...props }) {
-  return /* @__PURE__ */ jsx38(
+  return /* @__PURE__ */ jsx39(
     "div",
     {
       "aria-hidden": true,
@@ -5819,16 +6021,16 @@ function Skeleton({ className, ...props }) {
   );
 }
 function SkeletonTable({ rows = 5, cols = 4 }) {
-  return /* @__PURE__ */ jsxs33("div", { className: "space-y-3", role: "status", "aria-busy": "true", "aria-label": "Caricamento", children: [
-    /* @__PURE__ */ jsx38("span", { className: "sr-only", children: "Caricamento\u2026" }),
-    /* @__PURE__ */ jsx38("div", { className: "flex gap-4", children: Array.from({ length: cols }, (_, c) => /* @__PURE__ */ jsx38(Skeleton, { className: "h-4 flex-1" }, c)) }),
-    Array.from({ length: rows }, (_, r2) => /* @__PURE__ */ jsx38("div", { className: "flex gap-4", children: Array.from({ length: cols }, (_2, c) => /* @__PURE__ */ jsx38(Skeleton, { className: "h-6 flex-1" }, c)) }, r2))
+  return /* @__PURE__ */ jsxs34("div", { className: "space-y-3", role: "status", "aria-busy": "true", "aria-label": "Caricamento", children: [
+    /* @__PURE__ */ jsx39("span", { className: "sr-only", children: "Caricamento\u2026" }),
+    /* @__PURE__ */ jsx39("div", { className: "flex gap-4", children: Array.from({ length: cols }, (_, c) => /* @__PURE__ */ jsx39(Skeleton, { className: "h-4 flex-1" }, c)) }),
+    Array.from({ length: rows }, (_, r2) => /* @__PURE__ */ jsx39("div", { className: "flex gap-4", children: Array.from({ length: cols }, (_2, c) => /* @__PURE__ */ jsx39(Skeleton, { className: "h-6 flex-1" }, c)) }, r2))
   ] });
 }
 
 // src/organisms/Pagination.jsx
 import { ChevronLeft as ChevronLeft3, ChevronRight as ChevronRight3 } from "lucide-react";
-import { jsx as jsx39, jsxs as jsxs34 } from "react/jsx-runtime";
+import { jsx as jsx40, jsxs as jsxs35 } from "react/jsx-runtime";
 function Pagination({
   page,
   pageSize,
@@ -5841,23 +6043,23 @@ function Pagination({
   const p = Math.min(Math.max(1, page), pagine);
   const da = (p - 1) * pageSize + 1;
   const a = Math.min(p * pageSize, total);
-  return /* @__PURE__ */ jsxs34(
+  return /* @__PURE__ */ jsxs35(
     "nav",
     {
       "aria-label": "Paginazione",
       className: cn("flex items-center justify-between gap-3", className),
       children: [
-        /* @__PURE__ */ jsxs34("p", { "aria-live": "polite", className: "text-sm text-muted-foreground tabular-nums", children: [
+        /* @__PURE__ */ jsxs35("p", { "aria-live": "polite", className: "text-sm text-muted-foreground tabular-nums", children: [
           total > 0 ? `${formatNumero(da)}\u2013${formatNumero(a)} di ${formatNumero(total)}` : "Nessun risultato",
-          /* @__PURE__ */ jsxs34("span", { className: "sr-only", children: [
+          /* @__PURE__ */ jsxs35("span", { className: "sr-only", children: [
             "Pagina ",
             p,
             " di ",
             pagine
           ] })
         ] }),
-        /* @__PURE__ */ jsxs34("div", { className: "flex items-center gap-2", children: [
-          /* @__PURE__ */ jsx39(
+        /* @__PURE__ */ jsxs35("div", { className: "flex items-center gap-2", children: [
+          /* @__PURE__ */ jsx40(
             Button_default,
             {
               variant: "outline",
@@ -5870,7 +6072,7 @@ function Pagination({
               children: "Precedente"
             }
           ),
-          /* @__PURE__ */ jsx39(
+          /* @__PURE__ */ jsx40(
             Button_default,
             {
               variant: "outline",
@@ -5890,7 +6092,7 @@ function Pagination({
 }
 
 // src/organisms/useSort.js
-import { useCallback as useCallback6, useMemo as useMemo2, useState as useState15 } from "react";
+import { useCallback as useCallback7, useMemo as useMemo2, useState as useState17 } from "react";
 function normalizza(v) {
   const x = v instanceof Date ? v.valueOf() : v;
   return typeof x === "number" && Number.isNaN(x) ? null : x;
@@ -5904,8 +6106,8 @@ function compare(a, b) {
   });
 }
 function useSort(rows, { initial = null, accessors = {} } = {}) {
-  const [sort, setSort] = useState15(initial);
-  const toggle = useCallback6((key) => {
+  const [sort, setSort] = useState17(initial);
+  const toggle = useCallback7((key) => {
     setSort(
       (prev) => prev && prev.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }
     );
@@ -5927,7 +6129,7 @@ function useSort(rows, { initial = null, accessors = {} } = {}) {
 }
 
 // src/organisms/BarraInline.jsx
-import { jsx as jsx40, jsxs as jsxs35 } from "react/jsx-runtime";
+import { jsx as jsx41, jsxs as jsxs36 } from "react/jsx-runtime";
 var valoreBarra = (c, row) => {
   const v = c.barValue ? c.barValue(row) : c.sortAccessor ? c.sortAccessor(row) : row[c.key];
   const n = Number(v);
@@ -5939,14 +6141,14 @@ var massimiBarre = (columns, rows) => Object.fromEntries(
 function BarraInline({ value, max, children, className }) {
   const pct2 = max > 0 ? Math.min(Math.max(value / max, 0), 1) * 100 : 0;
   const larghezza = pct2 > 0 && pct2 < 2 ? 2 : pct2;
-  return /* @__PURE__ */ jsxs35("div", { className: cn("flex items-center justify-end gap-2", className), children: [
-    /* @__PURE__ */ jsx40(
+  return /* @__PURE__ */ jsxs36("div", { className: cn("flex items-center justify-end gap-2", className), children: [
+    /* @__PURE__ */ jsx41(
       "div",
       {
         className: "h-1.5 min-w-[3rem] flex-1 overflow-hidden rounded-full bg-muted",
         "aria-hidden": true,
         "data-barra": "",
-        children: /* @__PURE__ */ jsx40(
+        children: /* @__PURE__ */ jsx41(
           "div",
           {
             className: "h-full rounded-full bg-primary/70 transition-all duration-300",
@@ -5955,17 +6157,17 @@ function BarraInline({ value, max, children, className }) {
         )
       }
     ),
-    /* @__PURE__ */ jsx40("span", { className: "shrink-0 tabular-nums", children })
+    /* @__PURE__ */ jsx41("span", { className: "shrink-0 tabular-nums", children })
   ] });
 }
 
 // src/organisms/DataTableCards.jsx
-import { jsx as jsx41, jsxs as jsxs36 } from "react/jsx-runtime";
+import { jsx as jsx42, jsxs as jsxs37 } from "react/jsx-runtime";
 var INTERATTIVI = "a,button,input,textarea,select,[role=listbox],[role=option],[role=switch],[role=checkbox],[data-no-row-click]";
 function valoreCella(colonna, riga, massimi) {
   const contenuto = colonna.cell ? colonna.cell(riga) : riga[colonna.key] ?? "";
   if (!colonna.bar) return contenuto;
-  return /* @__PURE__ */ jsx41(BarraInline, { value: valoreBarra(colonna, riga), max: massimi[colonna.key], children: contenuto });
+  return /* @__PURE__ */ jsx42(BarraInline, { value: valoreBarra(colonna, riga), max: massimi[colonna.key], children: contenuto });
 }
 function DataTableCards({
   columns,
@@ -5978,7 +6180,7 @@ function DataTableCards({
     const hit = event.target.closest?.(INTERATTIVI);
     if (!hit || !event.currentTarget.contains(hit)) onRowClick(riga);
   };
-  return /* @__PURE__ */ jsx41("div", { className: "space-y-3 p-3 sm:hidden", children: rows.map((riga) => /* @__PURE__ */ jsx41(
+  return /* @__PURE__ */ jsx42("div", { className: "space-y-3 p-3 sm:hidden", children: rows.map((riga) => /* @__PURE__ */ jsx42(
     Card,
     {
       role: onRowClick ? "button" : void 0,
@@ -5994,9 +6196,9 @@ function DataTableCards({
         "p-4",
         onRowClick && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       ),
-      children: /* @__PURE__ */ jsx41("dl", { className: "space-y-2", children: columns.map((colonna) => /* @__PURE__ */ jsxs36("div", { className: "grid grid-cols-2 gap-3 text-sm", children: [
-        /* @__PURE__ */ jsx41("dt", { className: colonna.srOnly ? "sr-only" : "text-muted-foreground", children: colonna.header }),
-        /* @__PURE__ */ jsx41("dd", { className: cn("min-w-0 text-right", colonna.srOnly && "col-span-2"), children: valoreCella(colonna, riga, massimi) })
+      children: /* @__PURE__ */ jsx42("dl", { className: "space-y-2", children: columns.map((colonna) => /* @__PURE__ */ jsxs37("div", { className: "grid grid-cols-2 gap-3 text-sm", children: [
+        /* @__PURE__ */ jsx42("dt", { className: colonna.srOnly ? "sr-only" : "text-muted-foreground", children: colonna.header }),
+        /* @__PURE__ */ jsx42("dd", { className: cn("min-w-0 text-right", colonna.srOnly && "col-span-2"), children: valoreCella(colonna, riga, massimi) })
       ] }, colonna.key)) })
     },
     rowKey(riga)
@@ -6004,12 +6206,12 @@ function DataTableCards({
 }
 
 // src/organisms/DataTableModifica.jsx
-import { useEffect as useEffect14, useRef as useRef13, useState as useState16 } from "react";
-import { Check as Check2, Pencil } from "lucide-react";
-import { jsx as jsx42, jsxs as jsxs37 } from "react/jsx-runtime";
+import { useEffect as useEffect15, useRef as useRef14, useState as useState18 } from "react";
+import { Check as Check3, Pencil } from "lucide-react";
+import { jsx as jsx43, jsxs as jsxs38 } from "react/jsx-runtime";
 function BarraModifica({ attiva, onToggle, esito }) {
-  return /* @__PURE__ */ jsxs37("div", { className: "flex items-center justify-between gap-3 border-b px-3 py-2", children: [
-    /* @__PURE__ */ jsx42(
+  return /* @__PURE__ */ jsxs38("div", { className: "flex items-center justify-between gap-3 border-b px-3 py-2", children: [
+    /* @__PURE__ */ jsx43(
       "p",
       {
         role: "status",
@@ -6018,12 +6220,12 @@ function BarraModifica({ attiva, onToggle, esito }) {
         children: esito?.testo ?? (attiva ? "Clic o Invio modifica, Tab e frecce spostano, Esc annulla." : "")
       }
     ),
-    /* @__PURE__ */ jsx42(
+    /* @__PURE__ */ jsx43(
       Button_default,
       {
         size: "sm",
         variant: attiva ? "primary" : "outline",
-        icon: attiva ? Check2 : Pencil,
+        icon: attiva ? Check3 : Pencil,
         "aria-pressed": attiva,
         onClick: onToggle,
         className: "shrink-0",
@@ -6045,13 +6247,13 @@ function CellaModificabile({
   children,
   ...resto
 }) {
-  const [bozza, setBozza] = useState16(null);
-  const [fase, setFase] = useState16(null);
-  const td = useRef13(null);
-  const chiuso = useRef13(true);
-  const vivo = useRef13(true);
-  const timer = useRef13(null);
-  useEffect14(() => {
+  const [bozza, setBozza] = useState18(null);
+  const [fase, setFase] = useState18(null);
+  const td = useRef14(null);
+  const chiuso = useRef14(true);
+  const vivo = useRef14(true);
+  const timer = useRef14(null);
+  useEffect15(() => {
     vivo.current = true;
     return () => {
       vivo.current = false;
@@ -6131,7 +6333,7 @@ function CellaModificabile({
       onEsito?.("Modifica annullata.");
     }
   };
-  return /* @__PURE__ */ jsx42(
+  return /* @__PURE__ */ jsx43(
     "td",
     {
       ...resto,
@@ -6151,7 +6353,7 @@ function CellaModificabile({
         fase?.nome === "salvo" && "opacity-60",
         fase?.nome === "salvato" && "bg-success/20"
       ),
-      children: bozza !== null ? /* @__PURE__ */ jsx42(
+      children: bozza !== null ? /* @__PURE__ */ jsx43(
         "input",
         {
           autoFocus: true,
@@ -6173,7 +6375,7 @@ function CellaModificabile({
 }
 
 // src/organisms/DataTable.jsx
-import { Fragment as Fragment5, jsx as jsx43, jsxs as jsxs38 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx44, jsxs as jsxs39 } from "react/jsx-runtime";
 var INTERATTIVI2 = "a,button,input,textarea,select,[role=listbox],[role=option],[role=switch],[role=checkbox],[data-no-row-click]";
 var ALIGN = { left: "text-left", right: "text-right", center: "text-center" };
 var JUSTIFY = {
@@ -6185,7 +6387,7 @@ var haAvvisatoSenzaCaption = false;
 var ambienteNode2 = typeof process !== "undefined" ? process.env : void 0;
 function SortIcon({ dir }) {
   const Icon = dir === "asc" ? ChevronUp : dir === "desc" ? ChevronDown2 : ChevronsUpDown;
-  return /* @__PURE__ */ jsx43(Icon, { className: cn("h-3.5 w-3.5", !dir && "opacity-40"), "aria-hidden": true });
+  return /* @__PURE__ */ jsx44(Icon, { className: cn("h-3.5 w-3.5", !dir && "opacity-40"), "aria-hidden": true });
 }
 function DataTable({
   columns,
@@ -6206,9 +6408,9 @@ function DataTable({
   onCellSave
 }) {
   const modificabile = Boolean(onCellSave) && columns.some((c) => c.editable);
-  const [inModifica, setInModifica] = useState17(false);
-  const [esito, setEsito] = useState17(null);
-  useEffect15(() => {
+  const [inModifica, setInModifica] = useState19(false);
+  const [esito, setEsito] = useState19(null);
+  useEffect16(() => {
     if (!caption && !haAvvisatoSenzaCaption && ambienteNode2 && ambienteNode2.NODE_ENV !== "production") {
       console.warn("DataTable richiede caption per essere accessibile.");
       haAvvisatoSenzaCaption = true;
@@ -6222,25 +6424,25 @@ function DataTable({
     initial: initialSort,
     accessors
   });
-  const [pagina, setPagina] = useState17(1);
-  useEffect15(() => setPagina(1), [sort, rows.length]);
+  const [pagina, setPagina] = useState19(1);
+  useEffect16(() => setPagina(1), [sort, rows.length]);
   const visibili = pageSize ? sorted.slice((pagina - 1) * pageSize, pagina * pageSize) : sorted;
   const pad = dense ? "px-3 py-1.5" : "px-3 py-2.5";
   const massimi = massimiBarre(columns, rows);
   let body;
   if (error !== void 0 && error !== null) {
-    body = /* @__PURE__ */ jsx43(Alert, { tone: "danger", children: /* @__PURE__ */ jsxs38("div", { className: "space-y-3", children: [
-      /* @__PURE__ */ jsx43("div", { children: error }),
-      onRetry && /* @__PURE__ */ jsx43(Button_default, { onClick: onRetry, children: "Riprova" })
+    body = /* @__PURE__ */ jsx44(Alert, { tone: "danger", children: /* @__PURE__ */ jsxs39("div", { className: "space-y-3", children: [
+      /* @__PURE__ */ jsx44("div", { children: error }),
+      onRetry && /* @__PURE__ */ jsx44(Button_default, { onClick: onRetry, children: "Riprova" })
     ] }) });
   } else if (loading && rows.length === 0) {
-    body = /* @__PURE__ */ jsx43("div", { className: "p-4", children: /* @__PURE__ */ jsx43(SkeletonTable, { rows: 5, cols: columns.length }) });
+    body = /* @__PURE__ */ jsx44("div", { className: "p-4", children: /* @__PURE__ */ jsx44(SkeletonTable, { rows: 5, cols: columns.length }) });
   } else if (rows.length === 0) {
-    body = empty === void 0 ? /* @__PURE__ */ jsx43(EmptyState, { icon: Inbox, title: "Nessun dato" }) : typeof empty === "string" ? /* @__PURE__ */ jsx43("p", { className: "px-6 py-12 text-center text-sm text-muted-foreground", children: empty }) : empty;
+    body = empty === void 0 ? /* @__PURE__ */ jsx44(EmptyState, { icon: Inbox, title: "Nessun dato" }) : typeof empty === "string" ? /* @__PURE__ */ jsx44("p", { className: "px-6 py-12 text-center text-sm text-muted-foreground", children: empty }) : empty;
   }
-  return /* @__PURE__ */ jsxs38(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
-    body ? body : /* @__PURE__ */ jsxs38(Fragment5, { children: [
-      modificabile && /* @__PURE__ */ jsx43(
+  return /* @__PURE__ */ jsxs39(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
+    body ? body : /* @__PURE__ */ jsxs39(Fragment6, { children: [
+      modificabile && /* @__PURE__ */ jsx44(
         BarraModifica,
         {
           attiva: inModifica,
@@ -6251,17 +6453,17 @@ function DataTable({
           }
         }
       ),
-      /* @__PURE__ */ jsx43(
+      /* @__PURE__ */ jsx44(
         TopScrollX,
         {
           ariaLabel: caption,
           className: mobileCards ? "hidden sm:block" : void 0,
-          children: /* @__PURE__ */ jsxs38("table", { className: "w-full text-sm", "aria-busy": loading, children: [
-            caption && /* @__PURE__ */ jsx43("caption", { className: "sr-only", children: caption }),
-            /* @__PURE__ */ jsx43("thead", { className: "border-b bg-muted/50 font-medium text-muted-foreground", children: /* @__PURE__ */ jsx43("tr", { children: columns.map((c) => {
+          children: /* @__PURE__ */ jsxs39("table", { className: "w-full text-sm", "aria-busy": loading, children: [
+            caption && /* @__PURE__ */ jsx44("caption", { className: "sr-only", children: caption }),
+            /* @__PURE__ */ jsx44("thead", { className: "border-b bg-muted/50 font-medium text-muted-foreground", children: /* @__PURE__ */ jsx44("tr", { children: columns.map((c) => {
               const active = sort && sort.key === c.key ? sort.dir : null;
               const align = ALIGN[c.align] || ALIGN.left;
-              return /* @__PURE__ */ jsx43(
+              return /* @__PURE__ */ jsx44(
                 "th",
                 {
                   scope: "col",
@@ -6274,7 +6476,7 @@ function DataTable({
                     align,
                     c.className
                   ),
-                  children: c.sortable ? /* @__PURE__ */ jsxs38(
+                  children: c.sortable ? /* @__PURE__ */ jsxs39(
                     "button",
                     {
                       type: "button",
@@ -6286,15 +6488,15 @@ function DataTable({
                       ),
                       children: [
                         c.header,
-                        /* @__PURE__ */ jsx43(SortIcon, { dir: active })
+                        /* @__PURE__ */ jsx44(SortIcon, { dir: active })
                       ]
                     }
-                  ) : c.srOnly ? /* @__PURE__ */ jsx43("span", { className: "sr-only", children: c.header }) : c.header
+                  ) : c.srOnly ? /* @__PURE__ */ jsx44("span", { className: "sr-only", children: c.header }) : c.header
                 },
                 c.key
               );
             }) }) }),
-            /* @__PURE__ */ jsx43("tbody", { className: "divide-y", children: visibili.map((row, ri) => /* @__PURE__ */ jsx43(
+            /* @__PURE__ */ jsx44("tbody", { className: "divide-y", children: visibili.map((row, ri) => /* @__PURE__ */ jsx44(
               "tr",
               {
                 tabIndex: onRowClick ? 0 : void 0,
@@ -6314,8 +6516,8 @@ function DataTable({
                 children: columns.map((c, ci) => {
                   const classe = cn(pad, ALIGN[c.align] || ALIGN.left, c.className);
                   const testo2 = c.cell ? c.cell(row) : row[c.key] ?? "";
-                  const dentro = c.bar ? /* @__PURE__ */ jsx43(BarraInline, { value: valoreBarra(c, row), max: massimi[c.key], children: testo2 }) : testo2;
-                  return modificabile && c.editable ? /* @__PURE__ */ jsx43(
+                  const dentro = c.bar ? /* @__PURE__ */ jsx44(BarraInline, { value: valoreBarra(c, row), max: massimi[c.key], children: testo2 }) : testo2;
+                  return modificabile && c.editable ? /* @__PURE__ */ jsx44(
                     CellaModificabile,
                     {
                       ...segnalaAttr(c.segnala),
@@ -6331,7 +6533,7 @@ function DataTable({
                       children: dentro
                     },
                     c.key
-                  ) : /* @__PURE__ */ jsx43("td", { ...segnalaAttr(c.segnala), className: classe, children: dentro }, c.key);
+                  ) : /* @__PURE__ */ jsx44("td", { ...segnalaAttr(c.segnala), className: classe, children: dentro }, c.key);
                 })
               },
               rowKey(row)
@@ -6339,7 +6541,7 @@ function DataTable({
           ] })
         }
       ),
-      mobileCards && /* @__PURE__ */ jsx43(
+      mobileCards && /* @__PURE__ */ jsx44(
         DataTableCards,
         {
           columns,
@@ -6350,7 +6552,7 @@ function DataTable({
         }
       )
     ] }),
-    pageSize && !body && /* @__PURE__ */ jsx43(
+    pageSize && !body && /* @__PURE__ */ jsx44(
       Pagination,
       {
         page: pagina,
@@ -6547,7 +6749,7 @@ function prossimaFotoMensile(data) {
 var situazioneAl = (riga) => riga ? `Situazione al ${formatData(`${riga.data_riferimento}T12:00:00Z`)}` : "Situazione";
 
 // src/grafici/report/StoricoCampagna.jsx
-import { Fragment as Fragment6, jsx as jsx44, jsxs as jsxs39 } from "react/jsx-runtime";
+import { Fragment as Fragment7, jsx as jsx45, jsxs as jsxs40 } from "react/jsx-runtime";
 function colonneStorico(elenco) {
   return [
     {
@@ -6561,7 +6763,7 @@ function colonneStorico(elenco) {
     {
       key: "mensile",
       header: "Foto",
-      cell: (r2) => r2.mensile ? /* @__PURE__ */ jsx44(Badge, { tone: "primary", children: "mensile" }) : /* @__PURE__ */ jsx44("span", { className: "text-muted-foreground", children: "giornaliera" }),
+      cell: (r2) => r2.mensile ? /* @__PURE__ */ jsx45(Badge, { tone: "primary", children: "mensile" }) : /* @__PURE__ */ jsx45("span", { className: "text-muted-foreground", children: "giornaliera" }),
       csv: (r2) => r2.mensile ? "mensile" : "giornaliera"
     },
     ...elenco.map((v) => {
@@ -6590,16 +6792,16 @@ function StoricoCampagna({
   nomeFile = "storico_campagna",
   pageSize = 10
 }) {
-  return /* @__PURE__ */ jsx44(
+  return /* @__PURE__ */ jsx45(
     Section,
     {
       title: "Storico delle foto",
       description: "Una riga per foto: lo stato della campagna in quel giorno. Clicca un'intestazione per ordinare.",
-      actions: /* @__PURE__ */ jsxs39(Fragment6, { children: [
-        /* @__PURE__ */ jsx44(Toggle, { checked: soloMensili, onChange: onSoloMensili, label: "Solo foto mensili" }),
-        /* @__PURE__ */ jsx44(PulsanteEsportaCsv, { nomeFile, rows: righe, columns: colonne2 })
+      actions: /* @__PURE__ */ jsxs40(Fragment7, { children: [
+        /* @__PURE__ */ jsx45(Toggle, { checked: soloMensili, onChange: onSoloMensili, label: "Solo foto mensili" }),
+        /* @__PURE__ */ jsx45(PulsanteEsportaCsv, { nomeFile, rows: righe, columns: colonne2 })
       ] }),
-      children: /* @__PURE__ */ jsx44(
+      children: /* @__PURE__ */ jsx45(
         DataTable,
         {
           columns: colonne2,
@@ -6621,7 +6823,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 // src/molecules/InfoTip.jsx
 import { HelpCircle } from "lucide-react";
-import { jsx as jsx45 } from "react/jsx-runtime";
+import { jsx as jsx46 } from "react/jsx-runtime";
 var LONG = 40;
 function InfoTip({
   children,
@@ -6630,19 +6832,19 @@ function InfoTip({
   wide
 }) {
   const long = wide ?? (typeof children === "string" && children.length > LONG);
-  return /* @__PURE__ */ jsx45(Tooltip3, { content: children, side, wide: long, children: /* @__PURE__ */ jsx45(
+  return /* @__PURE__ */ jsx46(Tooltip3, { content: children, side, wide: long, children: /* @__PURE__ */ jsx46(
     "button",
     {
       type: "button",
       "aria-label": label,
       className: "inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      children: /* @__PURE__ */ jsx45(HelpCircle, { className: "h-4 w-4", "aria-hidden": true })
+      children: /* @__PURE__ */ jsx46(HelpCircle, { className: "h-4 w-4", "aria-hidden": true })
     }
   ) });
 }
 
 // src/grafici/report/TesseraKpi.jsx
-import { jsx as jsx46, jsxs as jsxs40 } from "react/jsx-runtime";
+import { jsx as jsx47, jsxs as jsxs41 } from "react/jsx-runtime";
 function TesseraKpi({
   label,
   valore: valore2,
@@ -6662,15 +6864,15 @@ function TesseraKpi({
   const giu = delta < 0;
   const buono = meglio && (su || giu) ? meglio === "su" === su : null;
   const Freccia = giu ? ArrowDownRight : ArrowUpRight;
-  return /* @__PURE__ */ jsxs40(
+  return /* @__PURE__ */ jsxs41(
     Card,
     {
       className: cn("flex min-h-[8.5rem] flex-col p-4 data-[collapsed=true]:min-h-0", className),
       collapseId,
       notCollapsible,
       children: [
-        /* @__PURE__ */ jsx46(CardHeader, { className: "items-center gap-2 p-0", children: /* @__PURE__ */ jsxs40("div", { className: "flex items-center gap-1", children: [
-          /* @__PURE__ */ jsx46(
+        /* @__PURE__ */ jsx47(CardHeader, { className: "items-center gap-2 p-0", children: /* @__PURE__ */ jsxs41("div", { className: "flex items-center gap-1", children: [
+          /* @__PURE__ */ jsx47(
             CardTitle,
             {
               className: "truncate text-xs font-medium uppercase leading-normal tracking-wide text-muted-foreground",
@@ -6678,9 +6880,9 @@ function TesseraKpi({
               children: label
             }
           ),
-          aiuto && /* @__PURE__ */ jsx46(InfoTip, { children: aiuto })
+          aiuto && /* @__PURE__ */ jsx47(InfoTip, { children: aiuto })
         ] }) }),
-        loading ? /* @__PURE__ */ jsx46(Skeleton, { className: "mt-2 h-7 w-24" }) : /* @__PURE__ */ jsx46(
+        loading ? /* @__PURE__ */ jsx47(Skeleton, { className: "mt-2 h-7 w-24" }) : /* @__PURE__ */ jsx47(
           "p",
           {
             className: cn(
@@ -6690,9 +6892,9 @@ function TesseraKpi({
             children: valore2
           }
         ),
-        /* @__PURE__ */ jsxs40("div", { className: "mt-auto flex items-end justify-between gap-2 pt-2", children: [
-          /* @__PURE__ */ jsxs40("div", { className: "min-w-0 text-xs", children: [
-            !loading && deltaTesto ? /* @__PURE__ */ jsxs40(
+        /* @__PURE__ */ jsxs41("div", { className: "mt-auto flex items-end justify-between gap-2 pt-2", children: [
+          /* @__PURE__ */ jsxs41("div", { className: "min-w-0 text-xs", children: [
+            !loading && deltaTesto ? /* @__PURE__ */ jsxs41(
               "span",
               {
                 className: cn(
@@ -6702,14 +6904,14 @@ function TesseraKpi({
                   buono === null && "text-muted-foreground"
                 ),
                 children: [
-                  (su || giu) && /* @__PURE__ */ jsx46(Freccia, { className: "h-3.5 w-3.5", "aria-hidden": true }),
+                  (su || giu) && /* @__PURE__ */ jsx47(Freccia, { className: "h-3.5 w-3.5", "aria-hidden": true }),
                   deltaTesto
                 ]
               }
             ) : null,
-            !loading && deltaNota && /* @__PURE__ */ jsx46("span", { className: "block truncate text-muted-foreground", children: deltaNota })
+            !loading && deltaNota && /* @__PURE__ */ jsx47("span", { className: "block truncate text-muted-foreground", children: deltaNota })
           ] }),
-          /* @__PURE__ */ jsx46(
+          /* @__PURE__ */ jsx47(
             Sparkline,
             {
               valori: andamento,
@@ -6724,7 +6926,7 @@ function TesseraKpi({
 
 // src/organisms/MatriceCalore.jsx
 import { Inbox as Inbox2 } from "lucide-react";
-import { Fragment as Fragment7, jsx as jsx47, jsxs as jsxs41 } from "react/jsx-runtime";
+import { Fragment as Fragment8, jsx as jsx48, jsxs as jsxs42 } from "react/jsx-runtime";
 var num2 = (v) => Number.isFinite(Number(v)) ? Number(v) : 0;
 var somma = (xs) => xs.reduce((a, b) => a + b, 0);
 var percento2 = (v) => formatNumero(v, { style: "percent", maximumFractionDigits: 1 });
@@ -6740,13 +6942,13 @@ function Cella({ valore: valore2, massimo, format, nd }) {
   const mancante = nd !== void 0 && (valore2 === null || valore2 === void 0);
   const t = mancante ? 0 : intensita(valore2, massimo);
   const alfa = t > 0 ? 0.08 + (ALFA_MASSIMA - 0.08) * t : 0;
-  return /* @__PURE__ */ jsx47(
+  return /* @__PURE__ */ jsx48(
     "td",
     {
       className: "px-3 py-2 text-right tabular-nums text-foreground transition-colors",
       style: alfa ? { backgroundColor: `hsl(var(--primary) / ${alfa.toFixed(3)})` } : void 0,
       "data-intensita": t.toFixed(3),
-      children: mancante ? /* @__PURE__ */ jsx47("span", { className: "text-muted-foreground", children: nd }) : valore2 || nd !== void 0 && valore2 === 0 ? format(valore2) : /* @__PURE__ */ jsx47("span", { className: "text-muted-foreground", children: "\u2013" })
+      children: mancante ? /* @__PURE__ */ jsx48("span", { className: "text-muted-foreground", children: nd }) : valore2 || nd !== void 0 && valore2 === 0 ? format(valore2) : /* @__PURE__ */ jsx48("span", { className: "text-muted-foreground", children: "\u2013" })
     }
   );
 }
@@ -6783,12 +6985,12 @@ function MatriceCalore({
   const parziali = cols.some((c) => c.parziale);
   const intest = "px-3 py-2 font-medium whitespace-nowrap";
   if (righe.length === 0 || cols.length === 0)
-    return /* @__PURE__ */ jsx47(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: /* @__PURE__ */ jsx47(EmptyState, { icon: Inbox2, title: empty }) });
-  return /* @__PURE__ */ jsxs41(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
-    /* @__PURE__ */ jsx47(TopScrollX, { ariaLabel: caption || etichettaRighe, className: "scrollbar-thin", children: /* @__PURE__ */ jsxs41("table", { className: "w-full text-sm", children: [
-      caption && /* @__PURE__ */ jsx47("caption", { className: "sr-only", children: caption }),
-      /* @__PURE__ */ jsx47("thead", { className: "border-b bg-muted/50 text-muted-foreground", children: /* @__PURE__ */ jsxs41("tr", { children: [
-        /* @__PURE__ */ jsx47(
+    return /* @__PURE__ */ jsx48(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: /* @__PURE__ */ jsx48(EmptyState, { icon: Inbox2, title: empty }) });
+  return /* @__PURE__ */ jsxs42(Card, { className: cn("p-0", className), ...segnalaAttr(segnala), children: [
+    /* @__PURE__ */ jsx48(TopScrollX, { ariaLabel: caption || etichettaRighe, className: "scrollbar-thin", children: /* @__PURE__ */ jsxs42("table", { className: "w-full text-sm", children: [
+      caption && /* @__PURE__ */ jsx48("caption", { className: "sr-only", children: caption }),
+      /* @__PURE__ */ jsx48("thead", { className: "border-b bg-muted/50 text-muted-foreground", children: /* @__PURE__ */ jsxs42("tr", { children: [
+        /* @__PURE__ */ jsx48(
           "th",
           {
             scope: "col",
@@ -6796,7 +6998,7 @@ function MatriceCalore({
             children: etichettaRighe
           }
         ),
-        cols.map((c) => /* @__PURE__ */ jsxs41(
+        cols.map((c) => /* @__PURE__ */ jsxs42(
           "th",
           {
             scope: "col",
@@ -6804,18 +7006,18 @@ function MatriceCalore({
             title: c.parziale ? "Periodo parziale" : void 0,
             children: [
               c.label,
-              c.parziale && /* @__PURE__ */ jsxs41(Fragment7, { children: [
-                /* @__PURE__ */ jsx47("span", { "aria-hidden": true, children: "*" }),
-                /* @__PURE__ */ jsx47("span", { className: "sr-only", children: " (parziale)" })
+              c.parziale && /* @__PURE__ */ jsxs42(Fragment8, { children: [
+                /* @__PURE__ */ jsx48("span", { "aria-hidden": true, children: "*" }),
+                /* @__PURE__ */ jsx48("span", { className: "sr-only", children: " (parziale)" })
               ] })
             ]
           },
           c.key
         )),
-        totale && /* @__PURE__ */ jsx47("th", { scope: "col", className: cn(intest, "text-right"), children: "Totale" }),
-        quota && /* @__PURE__ */ jsx47("th", { scope: "col", className: cn(intest, "text-right"), children: "Quota" })
+        totale && /* @__PURE__ */ jsx48("th", { scope: "col", className: cn(intest, "text-right"), children: "Totale" }),
+        quota && /* @__PURE__ */ jsx48("th", { scope: "col", className: cn(intest, "text-right"), children: "Quota" })
       ] }) }),
-      /* @__PURE__ */ jsx47("tbody", { className: "divide-y", children: righe.map((r2, i) => /* @__PURE__ */ jsxs41(
+      /* @__PURE__ */ jsx48("tbody", { className: "divide-y", children: righe.map((r2, i) => /* @__PURE__ */ jsxs42(
         "tr",
         {
           tabIndex: onRigaClick ? 0 : void 0,
@@ -6830,7 +7032,7 @@ function MatriceCalore({
             onRigaClick && "cursor-pointer hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           ),
           children: [
-            /* @__PURE__ */ jsx47(
+            /* @__PURE__ */ jsx48(
               "th",
               {
                 scope: "row",
@@ -6838,7 +7040,7 @@ function MatriceCalore({
                 children: r2.label
               }
             ),
-            cols.map((c) => /* @__PURE__ */ jsx47(
+            cols.map((c) => /* @__PURE__ */ jsx48(
               Cella,
               {
                 valore: grezzo(r2, c.key),
@@ -6848,14 +7050,14 @@ function MatriceCalore({
               },
               c.key
             )),
-            totale && /* @__PURE__ */ jsx47("td", { className: "px-3 py-2 text-right font-semibold tabular-nums", children: (r2.format ?? formatValore)(totaliRiga[i]) }),
-            quota && /* @__PURE__ */ jsx47("td", { className: "px-3 py-2 text-right tabular-nums text-muted-foreground", children: generale > 0 ? percento2(totaliRiga[i] / generale) : "\u2013" })
+            totale && /* @__PURE__ */ jsx48("td", { className: "px-3 py-2 text-right font-semibold tabular-nums", children: (r2.format ?? formatValore)(totaliRiga[i]) }),
+            quota && /* @__PURE__ */ jsx48("td", { className: "px-3 py-2 text-right tabular-nums text-muted-foreground", children: generale > 0 ? percento2(totaliRiga[i] / generale) : "\u2013" })
           ]
         },
         r2.id ?? r2.label
       )) }),
-      rigaTotali && /* @__PURE__ */ jsx47("tfoot", { className: "border-t-2 bg-muted/30 font-semibold", children: /* @__PURE__ */ jsxs41("tr", { children: [
-        /* @__PURE__ */ jsx47(
+      rigaTotali && /* @__PURE__ */ jsx48("tfoot", { className: "border-t-2 bg-muted/30 font-semibold", children: /* @__PURE__ */ jsxs42("tr", { children: [
+        /* @__PURE__ */ jsx48(
           "th",
           {
             scope: "row",
@@ -6863,7 +7065,7 @@ function MatriceCalore({
             children: "Totale"
           }
         ),
-        totaliColonna.map((t, i) => /* @__PURE__ */ jsx47(
+        totaliColonna.map((t, i) => /* @__PURE__ */ jsx48(
           "td",
           {
             className: "px-3 py-2 text-right tabular-nums",
@@ -6871,25 +7073,25 @@ function MatriceCalore({
           },
           cols[i].key
         )),
-        totale && /* @__PURE__ */ jsx47("td", { className: "px-3 py-2 text-right tabular-nums", children: formatValore(generale) }),
-        quota && /* @__PURE__ */ jsx47("td", { className: "px-3 py-2 text-right tabular-nums text-muted-foreground", children: generale > 0 ? percento2(1) : "\u2013" })
+        totale && /* @__PURE__ */ jsx48("td", { className: "px-3 py-2 text-right tabular-nums", children: formatValore(generale) }),
+        quota && /* @__PURE__ */ jsx48("td", { className: "px-3 py-2 text-right tabular-nums text-muted-foreground", children: generale > 0 ? percento2(1) : "\u2013" })
       ] }) })
     ] }) }),
-    parziali && /* @__PURE__ */ jsx47("p", { className: "border-t px-4 py-2 text-xs text-muted-foreground", children: "* periodo parziale: il filtro lo taglia o non \xE8 ancora chiuso" })
+    parziali && /* @__PURE__ */ jsx48("p", { className: "border-t px-4 py-2 text-xs text-muted-foreground", children: "* periodo parziale: il filtro lo taglia o non \xE8 ancora chiuso" })
   ] });
 }
 
 // src/grafici/report/VariazioniCampagna.jsx
-import { jsx as jsx48, jsxs as jsxs42 } from "react/jsx-runtime";
+import { jsx as jsx49, jsxs as jsxs43 } from "react/jsx-runtime";
 var PERIODI_MATRICE = 3;
 function VariazioniCampagna({ righe = [], periodi = [] }) {
   if (periodi.length < PERIODI_MATRICE)
-    return /* @__PURE__ */ jsxs42("p", { className: "text-sm text-muted-foreground", children: [
+    return /* @__PURE__ */ jsxs43("p", { className: "text-sm text-muted-foreground", children: [
       "La matrice delle variazioni compare con almeno ",
       PERIODI_MATRICE,
       " periodi."
     ] });
-  return /* @__PURE__ */ jsx48(
+  return /* @__PURE__ */ jsx49(
     MatriceCalore,
     {
       righe,
@@ -6905,7 +7107,7 @@ function VariazioniCampagna({ righe = [], periodi = [] }) {
 }
 
 // src/grafici/PaginaReportCampagna.jsx
-import { jsx as jsx49, jsxs as jsxs43 } from "react/jsx-runtime";
+import { jsx as jsx50, jsxs as jsxs44 } from "react/jsx-runtime";
 var NESSUNA = [];
 var IMPILATE = ["forniture_attive", "maturati", "storni"];
 var giornoIt = (iso) => formatData(`${iso}T12:00:00Z`);
@@ -6924,12 +7126,12 @@ function PaginaReportCampagna({
   oggi
 }) {
   const elenco = useMemo3(() => normalizzaCampagne(campagne), [campagne]);
-  const [sceltaInterna, setSceltaInterna] = useState18(null);
+  const [sceltaInterna, setSceltaInterna] = useState20(null);
   const campagna = campagnaControllata ?? sceltaInterna ?? elenco[0]?.id ?? null;
   const scegli = (id) => onCampagnaChange ? onCampagnaChange(id) : setSceltaInterna(id);
   const nome = elenco.find((c) => c.id === campagna)?.label ?? "Report campagna";
-  const [filtri, setFiltri] = useState18({ ...FILTRI_VUOTI, ...filtriIniziali });
-  const [soloMensili, setSoloMensili] = useState18(null);
+  const [filtri, setFiltri] = useState20({ ...FILTRI_VUOTI, ...filtriIniziali });
+  const [soloMensili, setSoloMensili] = useState20(null);
   const giorni = useMemo3(
     () => unisciPerGiorno(
       righe.filter(
@@ -6967,7 +7169,7 @@ function PaginaReportCampagna({
   const rif = foto?.riferimento;
   const prossima = ultima ? prossimaFotoMensile(ultima.data_riferimento) : "";
   const inCostruzione = `Storico in costruzione, ${giorni.some((g) => g.mensile) ? "prossima" : "prima"} foto mensile il ${prossima}.`;
-  const intestazione = /* @__PURE__ */ jsx49(
+  const intestazione = /* @__PURE__ */ jsx50(
     IntestazioneCampagna,
     {
       campagne: elenco,
@@ -6981,9 +7183,9 @@ function PaginaReportCampagna({
     }
   );
   if (!caricando && !errore && giorni.length === 0)
-    return /* @__PURE__ */ jsxs43("div", { className: "space-y-6", children: [
+    return /* @__PURE__ */ jsxs44("div", { className: "space-y-6", children: [
       intestazione,
-      /* @__PURE__ */ jsx49(
+      /* @__PURE__ */ jsx50(
         EmptyState,
         {
           icon: BarChart32,
@@ -6992,10 +7194,10 @@ function PaginaReportCampagna({
         }
       )
     ] });
-  return /* @__PURE__ */ jsxs43("div", { className: "space-y-8", children: [
+  return /* @__PURE__ */ jsxs44("div", { className: "space-y-8", children: [
     intestazione,
-    errore && /* @__PURE__ */ jsx49(Alert, { tone: "danger", title: "Report non disponibile", children: errore }),
-    /* @__PURE__ */ jsx49(
+    errore && /* @__PURE__ */ jsx50(Alert, { tone: "danger", title: "Report non disponibile", children: errore }),
+    /* @__PURE__ */ jsx50(
       "section",
       {
         "aria-label": "Indicatori",
@@ -7004,7 +7206,7 @@ function PaginaReportCampagna({
           const d = foto?.delta?.[v.key];
           const valore2 = ultima ? v.leggi(ultima) : null;
           const negativo = v.key === "guadagno_netto" && Number(valore2) < 0;
-          return /* @__PURE__ */ jsx49(
+          return /* @__PURE__ */ jsx50(
             TesseraKpi,
             {
               label: v.label,
@@ -7023,7 +7225,7 @@ function PaginaReportCampagna({
         })
       }
     ),
-    /* @__PURE__ */ jsx49(
+    /* @__PURE__ */ jsx50(
       FiltriReport,
       {
         value: filtri,
@@ -7031,12 +7233,12 @@ function PaginaReportCampagna({
         predefinito: { ...FILTRI_VUOTI, ...filtriIniziali }
       }
     ),
-    /* @__PURE__ */ jsx49(
+    /* @__PURE__ */ jsx50(
       Section,
       {
         title: "Andamento",
         description: "Una barra per periodo: lo stato all'ultima foto del periodo, non una somma. * = periodo non ancora chiuso o tagliato dal filtro.",
-        children: /* @__PURE__ */ jsx49(
+        children: /* @__PURE__ */ jsx50(
           AndamentoCampagna,
           {
             periodi,
@@ -7047,7 +7249,7 @@ function PaginaReportCampagna({
         )
       }
     ),
-    /* @__PURE__ */ jsx49(
+    /* @__PURE__ */ jsx50(
       StoricoCampagna,
       {
         righe: storico,
@@ -7057,12 +7259,12 @@ function PaginaReportCampagna({
         nomeFile: `report_${campagna ?? "campagna"}`
       }
     ),
-    /* @__PURE__ */ jsx49(
+    /* @__PURE__ */ jsx50(
       Section,
       {
         title: "Variazioni per periodo",
         description: "Di quanto \xE8 cambiato ogni indicatore rispetto alla foto del periodo prima; il colore \xE8 proporzionale al valore della riga. Totale = variazione netta nell'intervallo.",
-        children: /* @__PURE__ */ jsx49(VariazioniCampagna, { righe: matrice, periodi })
+        children: /* @__PURE__ */ jsx50(VariazioniCampagna, { righe: matrice, periodi })
       }
     )
   ] });

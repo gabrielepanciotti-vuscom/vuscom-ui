@@ -3363,7 +3363,7 @@ import { Plus as Plus2 } from "lucide-react";
 // src/atoms/Input.jsx
 import { forwardRef as forwardRef3 } from "react";
 import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
-var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground";
 var campoClasses = (invalid) => cn(
   CAMPO,
   // Error wired from outside (Field sets aria-invalid) must look invalid without the prop.
@@ -3650,9 +3650,9 @@ function Select({
                 onClick: () => scegli(o),
                 className: cn(
                   "flex cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors",
-                  o.disabled && "cursor-not-allowed opacity-50",
                   i === active && "bg-muted",
                   sel ? "text-primary" : "text-foreground",
+                  o.disabled && "cursor-not-allowed text-muted-foreground",
                   o.clear && "italic text-muted-foreground"
                 ),
                 children: [

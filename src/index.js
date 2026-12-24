@@ -45,6 +45,10 @@ export {
 } from "./lib/compatta.js";
 export { default as KpiCard } from "./organisms/KpiCard.jsx";
 export { default as KpiStrip } from "./organisms/KpiStrip.jsx";
+export { default as StepChain } from "./molecules/StepChain.jsx";
+export { default as DayTrack, DayMarkSign, DAY_TRACK_LABELS } from "./organisms/DayTrack.jsx";
+export { default as Roadmap, ROADMAP_LABELS } from "./organisms/Roadmap.jsx";
+export { CardGrid, CARD_SIZES, CARD_SIZE_LABELS } from "./organisms/CardGrid.jsx";
 export { default as MasterDetail } from "./organisms/MasterDetail.jsx";
 export { STATE_WORDS } from "./lib/stateWords.js";
 // Dashboard kit (life-private#522).

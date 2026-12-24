@@ -12,6 +12,7 @@ import Feedback from "./sezioni/Feedback.jsx";
 import Access from "./sezioni/Access.jsx";
 import Report from "./sezioni/Report.jsx";
 import Cruscotto from "./sezioni/Cruscotto.jsx";
+import Plancia from "./sezioni/Plancia.jsx";
 import Struttura from "./sezioni/Struttura.jsx";
 import Email from "./sezioni/Email.jsx";
 import {
@@ -72,15 +73,18 @@ export default function Catalogo() {
             description="Ogni componente di @vuscom/ui con varianti e stati. Cambia tema dall'interruttore."
             icon={LayoutDashboard}
           />
-          {/* ?kit = only the dashboard kit, ?struttura = only the common pieces: their own links */}
+          {/* ?kit = only the dashboard kit, ?struttura = only the common pieces, ?plancia = the pieces of its pages: their own links */}
           {SOLO_KIT ? (
             <Cruscotto />
           ) : PARAMETRI.has("struttura") ? (
             <Struttura />
+          ) : PARAMETRI.has("plancia") ? (
+            <Plancia />
           ) : (
             <div className="space-y-12 pb-16">
               <Azioni />
               <Struttura />
+              <Plancia />
               <Moduli />
               <Dati />
               <Cruscotto />

@@ -11,6 +11,7 @@ import {
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn.js";
 import ChipRiassunto from "../molecules/ChipRiassunto.jsx";
+import { CardSizeContext, CardSizeMenu, useCardSize } from "./CardGrid.jsx";
 import {
   CARD_COLLAPSE_LABELS,
   localCollapseStore,
@@ -87,6 +88,8 @@ function piega(children, compatta) {
  * - `store` {get,set}: where the state is remembered (null = nowhere).
  * - `fill`: as tall as its grid or flex row from lg up, the CardContent scrolls
  *   (the row must have a height).
+ * - `defaultSize` (or controlled `size`), `sizes`, `onSizeChange`: width in a CardGrid,
+ *   chosen from the header and remembered like the folded state.
  * Below lg a horizontal card starts folded, to its header row.
  */
 export const Card = forwardRef(function Card(
@@ -101,6 +104,10 @@ export const Card = forwardRef(function Card(
     onCollapsedChange,
     store = localCollapseStore,
     fill = false,
+    defaultSize,
+    size,
+    sizes,
+    onSizeChange,
     children,
     ...props
   },
@@ -121,6 +128,13 @@ export const Card = forwardRef(function Card(
     forzaChiusa: laterale && stretto,
   });
   const idTitolo = useId();
+  const misura = useCardSize({
+    size,
+    initial: defaultSize,
+    sizes,
+    id: store ? (collapseId ?? props.id) : null,
+    onChange: onSizeChange,
+  });
   const ctx = attiva ? { compatta, toggle, orientamento, idTitolo } : null;
   return (
     <CompattaContext.Provider value={ctx}>
@@ -134,6 +148,7 @@ export const Card = forwardRef(function Card(
             "transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40",
           fill && "flex min-w-0 flex-col lg:h-full lg:min-h-0 lg:overflow-hidden",
           fill && compatta && orientamento === "vertical" && "lg:h-auto lg:self-start",
+          misura?.className,
           className,
           // Important: a folded strip wins over a caller's width, responsive
           // ones (`lg:w-64`) included, which twMerge cannot drop.
@@ -141,7 +156,9 @@ export const Card = forwardRef(function Card(
         )}
       >
         <FillContext.Provider value={fill}>
-          {ctx ? piega(children, compatta) : children}
+          <CardSizeContext.Provider value={misura}>
+            {ctx ? piega(children, compatta) : children}
+          </CardSizeContext.Provider>
         </FillContext.Provider>
       </div>
     </CompattaContext.Provider>
@@ -162,6 +179,7 @@ export function CardHeader({
   children,
 }) {
   const c = useContext(CompattaContext);
+  const misura = useContext(CardSizeContext);
   // A strip: the toggle on top, the title read sideways below it. Same tree as
   // open (only classes change), so the toggle keeps focus.
   const striscia = c?.compatta && c.orientamento === "horizontal";
@@ -206,9 +224,10 @@ export function CardHeader({
           </div>
         )}
       </div>
-      {(c || chip) && (
+      {(c || chip || misura) && (
         <div className="flex shrink-0 items-center gap-2">
           {chip && <ChipRiassunto voci={riassunto} className="max-sm:hidden" />}
+          {!striscia && <CardSizeMenu idTitolo={c?.idTitolo} />}
           {c && (
             <CollapseToggle
               compatta={c.compatta}
@@ -231,10 +250,11 @@ export function CardHeader({
 
 export function CardTitle({ className, children, id, ...props }) {
   const c = useContext(CompattaContext);
+  const misura = useContext(CardSizeContext);
   return (
     <h3
       {...props}
-      id={id ?? c?.idTitolo}
+      id={id ?? c?.idTitolo ?? misura?.idTitolo}
       className={cn("break-words text-base font-semibold leading-tight", className)}
     >
       {children}

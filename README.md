@@ -84,6 +84,10 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 | `KpiStrip` | `items` (`{id,label,value,note,state,icon,chart,active,onClick}`; `state` = success, warning, danger, info, solo se il numero dice uno stato) — numeri in un'unica fascia; con `onClick` il numero è un pulsante che filtra la pagina. Due per riga sotto `md`. Per un numero da solo c'è `KpiCard` |
 | `MasterDetail` | `list`, `detail`, `open`, `onBack`, `backLabel`, `columns` (valore CSS) — lista e dettaglio affiancati; sotto `lg` il dettaglio prende il posto della lista, con il pulsante per tornare. L'altezza si dà con `className` |
 | `Card fill` | la card è alta quanto la sua riga da `lg` e scorre solo `CardContent`; la riga deve avere un'altezza |
+| `CardGrid` + `Card defaultSize` | griglia a dodici colonne da `lg`; ogni card prende `defaultSize` (`small`, `medium`, `large`, `wide`, `full`) o `size` controllata, `sizes` (quelle ammesse), `onSizeChange`. La persona la cambia dal pulsante «Dimensione» nell'intestazione; con `collapseId` la scelta è ricordata. Sotto `lg` una card per riga, senza pulsante |
+| `StepChain` | `steps` (`{id,title,state,stateLabel,executor,trailing,duration,detail}`), `label`, `openId`, `onOpenChange` — i passi di un servizio e com'è andato ognuno; con `detail` il passo si apre sul posto. Per una procedura da compilare c'è `Stepper` |
+| `DayTrack` | `rows` (`{id,title,description,trailing,marks,color,emptyText}`; mark = `{id,at,state,label}`, `at` in ore 0-24), `label`, `now`, `selected`, `onSelect(riga, segno?)` — la giornata ora per ora. Oltre 20 giri riusciti diventano una figura sola; sul telefono si sceglie la riga |
+| `Roadmap` | `from`, `weeks`, `today`, `rows` (`{id,title,description,color,bars,milestone}`; barra = `{id,title,from,to,state,progress,note}`), `label`, `selected`, `onSelect` — tappe nel tempo. Le barre che si sovrappongono vanno su righe diverse; sul telefono ogni tappa ha la sua riga |
 | `STATE_WORDS` | parola e colore di ogni stato dell'API (`STATE_WORDS.to_approve` → `{label:"Da approvare",state:"warning"}`): `<Badge tone={x.state}>{x.label}</Badge>` |
 | `KpiCard` | `label`, `value` (`null`/`NaN` → «—»), `hint`, `delta` (`{value,label}`), `tone` (anche `info`), `icon`, `loading`, `help`, `segnala` (vedi Segnalazioni), `collapseId`, `notCollapsible` (si compatta sull'etichetta) |
 | `TopScrollX` | `children`, `className`, `ariaLabel` (predefinito: «Tabella scorrevole») — contenitore a scorrimento orizzontale con una seconda barra in alto, sincronizzata con quella in fondo, visibile solo se il contenuto deborda (dalla 1.18.0). `DataTable` lo usa già; per una tabella scritta a mano avvolgila qui. Senza `ResizeObserver` misura una volta sola |
@@ -323,6 +327,7 @@ righe tutte uguali: si raggruppa per categoria, voci corte con etichetta, il res
 npm run catalogo   # vite su catalogo/ → http://localhost:3399
 npx playwright install chromium
 npm run test:structure  # KpiStrip, MasterDetail, Card fill, pulsanti spenti, card stretta: 1440 e 390 px, due temi
+npm run test:plancia  # StepChain, DayTrack, Roadmap, CardGrid: 1440 e 390 px, due temi, axe
 npm run test:axe  # WCAG 2.2 A/AA, entrambi i temi a 1440 e 390 px, overflow di main a 390 px
 ```
 

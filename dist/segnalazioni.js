@@ -3346,7 +3346,7 @@ import { forwardRef as forwardRef4 } from "react";
 // src/atoms/Input.jsx
 import { forwardRef as forwardRef3 } from "react";
 import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
-var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+var CAMPO = "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground";
 var campoClasses = (invalid) => cn(
   CAMPO,
   // Error wired from outside (Field sets aria-invalid) must look invalid without the prop.
@@ -3436,7 +3436,7 @@ function Checkbox({
         className: cn(
           "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors after:absolute after:-inset-3 after:content-['']",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "active:scale-90 disabled:cursor-not-allowed disabled:opacity-50",
+          "active:scale-90 disabled:cursor-not-allowed disabled:opacity-60",
           on ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-input bg-background hover:border-ring/60"
         ),
         children: indeterminate ? /* @__PURE__ */ jsx6(Minus, { className: "h-3 w-3", strokeWidth: 3, "aria-hidden": true }) : checked && /* @__PURE__ */ jsx6(Check2, { className: "h-3 w-3", strokeWidth: 3, "aria-hidden": true })
@@ -3450,7 +3450,7 @@ function Checkbox({
         "data-no-row-click": true,
         className: cn(
           "select-none text-sm text-foreground",
-          disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+          disabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"
         ),
         children: label
       }
@@ -3765,9 +3765,9 @@ function Select({
                 onClick: () => scegli(o),
                 className: cn(
                   "flex cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors",
-                  o.disabled && "cursor-not-allowed opacity-50",
                   i === active && "bg-muted",
                   sel ? "text-primary" : "text-foreground",
+                  o.disabled && "cursor-not-allowed text-muted-foreground",
                   o.clear && "italic text-muted-foreground"
                 ),
                 children: [
