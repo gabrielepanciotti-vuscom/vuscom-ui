@@ -84,7 +84,7 @@ export default function FileDrop({
         className={cn(
           "flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-input bg-background p-6 text-center transition-colors",
           sopra && "border-primary bg-primary/5",
-          disabled && "opacity-50",
+          disabled && "bg-muted",
         )}
       >
         {loading ? (
@@ -92,7 +92,7 @@ export default function FileDrop({
         ) : (
           <UploadCloud className="h-8 w-8 text-muted-foreground" aria-hidden />
         )}
-        <p id={`${uid}-t`} className="text-sm font-medium text-foreground">
+        <p id={`${uid}-t`} className={cn("text-sm font-medium", disabled ? "text-muted-foreground" : "text-foreground")}>
           {label}
         </p>
         {hint && (

@@ -4784,11 +4784,11 @@ function FileDrop({
         className: cn(
           "flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-input bg-background p-6 text-center transition-colors",
           sopra && "border-primary bg-primary/5",
-          disabled && "opacity-50"
+          disabled && "bg-muted"
         ),
         children: [
           loading ? /* @__PURE__ */ jsx27(Spinner, { size: "md", label: "Caricamento in corso" }) : /* @__PURE__ */ jsx27(UploadCloud, { className: "h-8 w-8 text-muted-foreground", "aria-hidden": true }),
-          /* @__PURE__ */ jsx27("p", { id: `${uid}-t`, className: "text-sm font-medium text-foreground", children: label }),
+          /* @__PURE__ */ jsx27("p", { id: `${uid}-t`, className: cn("text-sm font-medium", disabled ? "text-muted-foreground" : "text-foreground"), children: label }),
           hint && /* @__PURE__ */ jsx27("p", { id: `${uid}-h`, className: "text-xs text-muted-foreground", children: hint }),
           /* @__PURE__ */ jsx27(
             Button_default,
