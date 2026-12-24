@@ -68,6 +68,26 @@ try {
     console.log("ok", w, colorScheme);
     await page.close();
   }));
+  // Between the phone and the desktop: a card may be narrow on a wide window.
+  for (const w of [767, 768, 1024]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
+    await open(page, "steps", () => page.goto(`${server.resolvedUrls.local[0]}?plancia`));
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/vus-plancia-${w}-light.png`, fullPage: true });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `sideways scroll ${w}`);
+    for (const id of ["day", "stages", "projects"]) {
+      const card = page.getByTestId(id);
+      const box = await card.boundingBox();
+      const track = await card.locator(id === "day" ? "[data-now]" : "[data-today]").first().locator("..").boundingBox();
+      assert.ok(track.width > 300, `${id} ${w}: track ${track.width}`);
+      for (const m of await card.locator("[data-milestone], [data-week]").all()) {
+        const b = await m.boundingBox();
+        assert.ok(b.x >= box.x && b.x + b.width <= box.x + box.width + 1, `${id} ${w}: label out of the card`);
+      }
+    }
+    if (w < 1024) for (const b of await page.getByTestId("day").locator("li button").all()) assert.ok((await b.boundingBox()).height >= 40);
+    console.log("ok", w);
+    await page.close();
+  }
 } finally {
   await browser?.close();
   await server.close();

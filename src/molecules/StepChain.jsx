@@ -1,18 +1,20 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Badge from "../atoms/Badge.jsx";
 import { cn } from "../lib/cn.js";
 import { STATE_WORDS } from "../lib/stateWords.js";
 
 /** The steps a service is made of, in order, with how each one went; one opens in place. A flow to fill in is a Stepper. */
-export default function StepChain({ steps, label, openId = null, onOpenChange, className, ...props }) {
+export default function StepChain({ steps, label, openId, onOpenChange, className, ...props }) {
   const uid = useId();
+  const [inner, setInner] = useState(null); // the page may leave it to the chain
+  const current = openId === undefined ? inner : openId;
   return (
     <ol aria-label={label} className={cn("m-0 list-none overflow-hidden rounded-md border border-border p-0", className)} {...props}>
       {steps.map((s, i) => {
         const word = STATE_WORDS[s.state];
         const canOpen = s.detail != null;
-        const open = canOpen && s.id === openId;
+        const open = canOpen && s.id === current;
         const row = "flex min-h-10 max-sm:min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left";
         const line = (
           <>
@@ -33,7 +35,10 @@ export default function StepChain({ steps, label, openId = null, onOpenChange, c
                 type="button"
                 aria-expanded={open}
                 aria-controls={open ? `${uid}-${s.id}` : undefined}
-                onClick={() => onOpenChange?.(open ? null : s.id)}
+                onClick={() => {
+                  setInner(open ? null : s.id);
+                  onOpenChange?.(open ? null : s.id);
+                }}
                 className={cn(row, "transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}
               >
                 {line}

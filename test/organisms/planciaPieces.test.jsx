@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Card, CardContent, CardGrid, CardHeader, CardTitle, DayTrack, FactList, Meter, Roadmap, StepChain, Timeline } from "../../src/index.js";
+import { markGroups, targets } from "../../src/organisms/DayTrack.jsx";
 import { barLanes } from "../../src/organisms/Roadmap.jsx";
 
 describe("StepChain", () => {
@@ -28,6 +29,12 @@ describe("StepChain", () => {
     expect(screen.queryByText("Database fermo")).toBeNull();
   });
 
+  it("opens by itself when the page does not hold the state", () => {
+    render(<StepChain label="Passi" steps={steps} />);
+    fireEvent.click(screen.getByRole("button", { name: /Scrivi/ }));
+    expect(screen.getByText("Database fermo")).toBeVisible();
+  });
+
   it("a step without a detail is not a button", () => {
     render(<StepChain label="Passi" steps={steps} />);
     expect(screen.queryByRole("button", { name: /Avvisa/ })).toBeNull();
@@ -48,11 +55,41 @@ describe("DayTrack", () => {
     expect(screen.getByText("11:30")).toBeInTheDocument();
   });
 
-  it("more than twenty done marks are one picture; the others stay buttons", () => {
-    const marks = [...Array.from({ length: 21 }, (_, i) => mark(i)), mark(60, "queued")];
-    render(<DayTrack label="Ore" rows={[{ id: "s", title: "Coda", marks }]} onSelect={() => {}} />);
-    expect(screen.getByRole("img", { name: "Coda: 21 giri riusciti oggi" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+  it("runs too close to click share a button no wider than a target, that opens its own failure", () => {
+    const onSelect = vi.fn();
+    // every 5 minutes, all day; two failures far apart
+    const marks = Array.from({ length: 288 }, (_, i) => ({ id: `m${i}`, at: i / 12, state: i === 36 || i === 180 ? ("failed") : ("done"), label: `giro ${i}` }));
+    render(<DayTrack label="Ore" rows={[{ id: "s", title: "Coda", marks }]} onSelect={onSelect} selected={{ row: "s", mark: "m180" }} />);
+    const bad = screen.getAllByRole("button", { name: /non riuscito 1/ });
+    expect(bad).toHaveLength(2);
+    bad.forEach((b) => fireEvent.click(b));
+    expect(onSelect.mock.calls).toEqual([["s", "m36"], ["s", "m180"]]);
+    expect(bad[1]).toHaveAccessibleName(/scelto: giro 180/);
+    const left = screen.getAllByRole("button", { name: /^Coda,/ }).map((b) => parseFloat(b.style.left));
+    left.slice(1).forEach((x, i) => expect(((x - left[i]) / 100) * 672).toBeGreaterThanOrEqual(24 - 1e-6)); // 900px less the names
+  });
+
+  it("groups by the room there is, and half-hourly runs never chain into one", () => {
+    const marks = Array.from({ length: 48 }, (_, i) => mark(i * 2));
+    expect(Math.max(...markGroups(marks, 700).map((g) => g.length))).toBe(2);
+    expect(markGroups(marks, 2400)).toHaveLength(48);
+  });
+
+  it("every mark is inside its own button, and no two buttons overlap", () => {
+    const track = 705;
+    const px = (h) => (h / 24) * track;
+    const days = [[8, 8.75, 9.083], Array.from({ length: 96 }, (_, i) => i / 4), Array.from({ length: 300 }, (_, i) => (i * 7.31) % 24), [23.5, 23.9, 24]];
+    for (const day of days) {
+      const groups = markGroups(day.map((at, i) => ({ id: `${i}`, at, state: "done", label: "" })), track);
+      const from = targets(groups, track);
+      groups.forEach((g, i) => {
+        if (i) expect(from[i] - from[i - 1]).toBeGreaterThanOrEqual(24 - 1e-6);
+        g.forEach((m) => {
+          expect(px(m.at)).toBeGreaterThanOrEqual(from[i] - 1e-6);
+          expect(px(m.at)).toBeLessThan(from[i] + 24);
+        });
+      });
+    }
   });
 
   it("an empty day says why", () => {
@@ -95,10 +132,42 @@ describe("Roadmap", () => {
         rows={[{ id: "1", title: "Analisi", bars: [bar("a", "2026-12-01", "2026-12-10")] }, { id: "2", title: "ETL", bars: [bar("b", "2026-12-08", "2026-12-20"), bar("c", "2026-12-21", "2027-01-05")], milestone: { date: "2027-01-10", label: "promesso 10 gen", late: true } }]} />,
     );
     expect(screen.getByRole("button", { name: /Tappa a.*1 dic – 10 dic.*In corso/ })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Tappa c, 21 dic – 5 gen, In corso" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tappa c, 21 dic – 5 gen, 40%, In corso" }));
     expect(onSelect).toHaveBeenCalledWith("c");
     expect(screen.getByText("promesso 10 gen")).toBeInTheDocument();
     expect(screen.getByText("oggi, 16 dic")).toBeInTheDocument();
+  });
+
+  it("draws a bar and today where their days fall", () => {
+    const { container } = render(<Roadmap label="R" from="2026-12-01" weeks={2} today="2026-12-08" rows={[{ id: "p", title: "ETL", bars: [bar("a", "2026-12-08", "2026-12-14"), bar("b", "2026-12-01", "2026-12-01")] }]} />);
+    const a = container.querySelector("[data-bar=a]");
+    expect(a.style.left).toBe("calc(50% + 2px)");
+    expect(a.style.width).toContain("50%");
+    expect(container.querySelector("[data-today]").style.left).toBe("50%");
+  });
+
+  it("stages without days or outside the period are still named and can be chosen", () => {
+    const onSelect = vi.fn();
+    const none = { id: "n", title: "Senza giorni", from: null, to: "", state: "todo" };
+    const wrong = { id: "w", title: "Giorno sbagliato", from: "2026-13-40", to: "2026-12-20", state: "todo" };
+    render(
+      <Roadmap label="R" from="2026-12-01" weeks={2} today="2026-12-15" onSelect={onSelect}
+        rows={[
+          { id: "1", title: "Sola", bars: [none] },
+          { id: "3", title: "Sola lontana", bars: [bar("s", "2027-03-01", "2027-03-05")] },
+          { id: "2", title: "ETL", bars: [bar("a", "2026-12-02", "2026-12-04"), wrong, bar("z", "2027-12-20", "2028-01-10"), bar("r", "2026-12-09", "2026-12-03"), bar("f", "2026-02-30", "2026-12-03")], milestone: { date: "2027-03-10", label: "promesso 10 mar" } },
+        ]} />,
+    );
+    expect(screen.getByRole("button", { name: /Senza giorni.*senza date/ })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "ETL" })).toContainElement(screen.getByRole("button", { name: "Giorno sbagliato, entro 20 dic, Da fare" }));
+    fireEvent.click(screen.getByRole("button", { name: /Tappa z, 20 dic 2027 – 10 gen 2028, dopo questo periodo/ }));
+    expect(onSelect).toHaveBeenCalledWith("z");
+    expect(screen.getByRole("button", { name: /Tappa s ?1 mar 2027 – 5 mar 2027, dopo questo periodo/ })).toBeInTheDocument();
+    // an end before the start, and a day that does not exist, are said and not drawn
+    expect(screen.getByRole("button", { name: /Tappa r, 9 dic – 3 dic/ }).style.left).toBe("");
+    expect(screen.getByRole("button", { name: /Tappa f, entro 3 dic/ }).style.left).toBe("");
+    expect(screen.getByText("promesso 10 mar").closest("[data-milestone]")).toHaveAttribute("data-milestone", "after");
+    expect(screen.queryByText(/^oggi/)).toBeNull(); // the day after the period is not in it
   });
 });
 

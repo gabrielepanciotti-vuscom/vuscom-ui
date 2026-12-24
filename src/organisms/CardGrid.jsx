@@ -157,5 +157,5 @@ export function CardSizeMenu({ idTitolo }) {
 
 /** Twelve columns from lg up for cards with a `size`; below, one card per row. */
 export function CardGrid({ className, ...props }) {
-  return <div {...props} className={cn("grid grid-cols-1 gap-4 lg:grid-flow-dense lg:grid-cols-12", className)} />;
+  return <div {...props} className={cn("grid grid-cols-1 gap-4 lg:grid-cols-12", className)} />;
 }
