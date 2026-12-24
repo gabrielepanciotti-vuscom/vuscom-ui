@@ -6028,14 +6028,14 @@ function Timeline({ items, className, ...props }) {
 import { useRef as useRef11 } from "react";
 
 // src/lib/useLarghezza.js
-import { useEffect as useEffect12, useState as useState18 } from "react";
+import { useLayoutEffect as useLayoutEffect3, useState as useState18 } from "react";
 function useLarghezza(ref, riserva = 300) {
   const [w, setW] = useState18(riserva);
-  useEffect12(() => {
+  useLayoutEffect3(() => {
     const el = ref.current;
     if (!el) return void 0;
     const misura = () => {
-      const v = el.getBoundingClientRect().width;
+      const v = el.clientWidth;
       if (v > 0) setW(v);
     };
     misura();
@@ -6068,7 +6068,7 @@ function look(state, color) {
   if (state === "in_progress")
     return { className: "border border-foreground bg-[repeating-linear-gradient(135deg,hsl(var(--foreground))_0_2px,transparent_2px_4px)] motion-safe:animate-pulse" };
   if (state === "queued" || state === "todo") return { className: "border border-dashed border-muted-foreground bg-card" };
-  return { className: "bg-muted-foreground/40" };
+  return { className: "bg-muted-foreground/80" };
 }
 function DayMarkSign({ state, color, className }) {
   const l = look(state, color);
@@ -6375,7 +6375,7 @@ function Roadmap({ from, weeks, today, rows, label, selected, onSelect, classNam
 }
 
 // src/organisms/MasterDetail.jsx
-import { useLayoutEffect as useLayoutEffect3, useRef as useRef13 } from "react";
+import { useLayoutEffect as useLayoutEffect4, useRef as useRef13 } from "react";
 import { ArrowLeft } from "lucide-react";
 import { jsx as jsx47, jsxs as jsxs39 } from "react/jsx-runtime";
 function MasterDetail({
@@ -6393,7 +6393,7 @@ function MasterDetail({
   const elenco = useRef13(null);
   const origine = useRef13(null);
   const eraAperto = useRef13(open);
-  useLayoutEffect3(() => {
+  useLayoutEffect4(() => {
     if (eraAperto.current === open) return;
     eraAperto.current = open;
     if (open) {
@@ -6439,7 +6439,7 @@ function MasterDetail({
 }
 
 // src/molecules/Provenienza.jsx
-import { useEffect as useEffect13, useId as useId14, useRef as useRef14, useState as useState19 } from "react";
+import { useEffect as useEffect12, useId as useId14, useRef as useRef14, useState as useState19 } from "react";
 import { Info as Info2 } from "lucide-react";
 import { jsx as jsx48, jsxs as jsxs40 } from "react/jsx-runtime";
 var ETICHETTE_PROVENIENZA = {
@@ -6462,7 +6462,7 @@ function Provenienza({
   const box = useRef14(null);
   const pulsante = useRef14(null);
   const id = useId14();
-  useEffect13(() => {
+  useEffect12(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (box.current && !box.current.contains(e.target)) setAperto(false);
@@ -6673,7 +6673,7 @@ function RigaProblema({
 }
 
 // src/organisms/VisteGrafico.jsx
-import { useEffect as useEffect14, useState as useState20 } from "react";
+import { useEffect as useEffect13, useState as useState20 } from "react";
 import { jsx as jsx51, jsxs as jsxs43 } from "react/jsx-runtime";
 var leggiHash = (chiave2) => typeof window === "undefined" ? null : new URLSearchParams(window.location.hash.slice(1)).get(chiave2);
 function scriviHash(chiave2, valore2) {
@@ -6700,7 +6700,7 @@ function VisteGrafico({
     () => valida2(chiaveHash ? leggiHash(chiaveHash) : null) ?? valida2(predefinita) ?? viste[0]?.value
   );
   const corrente = valida2(vista) ?? propria;
-  useEffect14(() => {
+  useEffect13(() => {
     if (!chiaveHash) return void 0;
     const sync = () => {
       const h = leggiHash(chiaveHash);
@@ -6743,13 +6743,13 @@ function VisteGrafico({
 }
 
 // src/molecules/SuggerimentoDato.jsx
-import { useCallback as useCallback6, useEffect as useEffect15, useLayoutEffect as useLayoutEffect4, useRef as useRef15, useState as useState21 } from "react";
+import { useCallback as useCallback6, useEffect as useEffect14, useLayoutEffect as useLayoutEffect5, useRef as useRef15, useState as useState21 } from "react";
 import { createPortal as createPortal3 } from "react-dom";
 import { jsx as jsx52, jsxs as jsxs44 } from "react/jsx-runtime";
 function SuggerimentoDato({ righe, x, y }) {
   const box = useRef15(null);
   const [pos, setPos] = useState21({ left: x, top: y, visibile: false });
-  useLayoutEffect4(() => {
+  useLayoutEffect5(() => {
     const el = box.current;
     if (!el) return;
     const w = el.offsetWidth;
@@ -6796,7 +6796,7 @@ function useSuggerimentoDato() {
     [nascondi]
   );
   const aperto = stato !== null;
-  useEffect15(() => {
+  useEffect14(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!e.target?.closest?.("[data-segno]")) nascondi();
@@ -7009,11 +7009,11 @@ function Pagination({
 }
 
 // src/organisms/DataTable.jsx
-import { useEffect as useEffect18, useState as useState26 } from "react";
+import { useEffect as useEffect17, useState as useState26 } from "react";
 import { ChevronDown as ChevronDown5, ChevronUp, ChevronsUpDown, Inbox } from "lucide-react";
 
 // src/molecules/TopScrollX.jsx
-import { useEffect as useEffect16, useRef as useRef16, useState as useState23 } from "react";
+import { useEffect as useEffect15, useRef as useRef16, useState as useState23 } from "react";
 import { Fragment as Fragment12, jsx as jsx57, jsxs as jsxs49 } from "react/jsx-runtime";
 function TopScrollX({
   children,
@@ -7025,7 +7025,7 @@ function TopScrollX({
   const syncing = useRef16(false);
   const [scrollWidth, setScrollWidth] = useState23(0);
   const [overflow, setOverflow] = useState23(false);
-  useEffect16(() => {
+  useEffect15(() => {
     const body = bodyRef.current;
     if (!body) return void 0;
     const measure = () => {
@@ -7194,7 +7194,7 @@ function DataTableCards({
 }
 
 // src/organisms/DataTableModifica.jsx
-import { useEffect as useEffect17, useRef as useRef17, useState as useState25 } from "react";
+import { useEffect as useEffect16, useRef as useRef17, useState as useState25 } from "react";
 import { Check as Check6, Pencil as Pencil2 } from "lucide-react";
 import { jsx as jsx60, jsxs as jsxs52 } from "react/jsx-runtime";
 function BarraModifica({ attiva, onToggle, esito }) {
@@ -7241,7 +7241,7 @@ function CellaModificabile({
   const chiuso = useRef17(true);
   const vivo = useRef17(true);
   const timer = useRef17(null);
-  useEffect17(() => {
+  useEffect16(() => {
     vivo.current = true;
     return () => {
       vivo.current = false;
@@ -7398,7 +7398,7 @@ function DataTable({
   const modificabile = Boolean(onCellSave) && columns.some((c) => c.editable);
   const [inModifica, setInModifica] = useState26(false);
   const [esito, setEsito] = useState26(null);
-  useEffect18(() => {
+  useEffect17(() => {
     if (!caption && !haAvvisatoSenzaCaption && ambienteNode2 && ambienteNode2.NODE_ENV !== "production") {
       console.warn("DataTable richiede caption per essere accessibile.");
       haAvvisatoSenzaCaption = true;
@@ -7413,7 +7413,7 @@ function DataTable({
     accessors
   });
   const [pagina, setPagina] = useState26(1);
-  useEffect18(() => setPagina(1), [sort, rows.length]);
+  useEffect17(() => setPagina(1), [sort, rows.length]);
   const visibili = pageSize ? sorted.slice((pagina - 1) * pageSize, pagina * pageSize) : sorted;
   const pad = dense ? "px-3 py-1.5" : "px-3 py-2.5";
   const massimi = massimiBarre(columns, rows);
@@ -7838,11 +7838,11 @@ function formatDataIt(iso) {
 var isoGiorno = (d) => `${d.getUTCFullYear()}-${due2(d.getUTCMonth() + 1)}-${due2(d.getUTCDate())}`;
 
 // src/molecules/CampoData.jsx
-import { forwardRef as forwardRef7, useEffect as useEffect20, useId as useId16, useRef as useRef19, useState as useState28 } from "react";
+import { forwardRef as forwardRef7, useEffect as useEffect19, useId as useId16, useRef as useRef19, useState as useState28 } from "react";
 import { CalendarDays } from "lucide-react";
 
 // src/molecules/CalendarioMese.jsx
-import { useEffect as useEffect19, useRef as useRef18, useState as useState27 } from "react";
+import { useEffect as useEffect18, useRef as useRef18, useState as useState27 } from "react";
 import { ChevronLeft as ChevronLeft4, ChevronRight as ChevronRight6 } from "lucide-react";
 import { jsx as jsx63, jsxs as jsxs55 } from "react/jsx-runtime";
 var GIORNO2 = 864e5;
@@ -7876,7 +7876,7 @@ function CalendarioMese({
   const [mese2, setMese] = useState27(() => primoDelMese(daIso(value || oggi)));
   const griglia$ = useRef18(null);
   const daFocalizzare = useRef18(autoFocus);
-  useEffect19(() => {
+  useEffect18(() => {
     if (!daFocalizzare.current) return;
     daFocalizzare.current = false;
     griglia$.current?.querySelector(`[data-giorno="${fuoco}"]`)?.focus();
@@ -7976,11 +7976,11 @@ var CampoData = forwardRef7(function CampoData2({
   const errato = errore !== null;
   const nonValido = invalid || errato || ariaInvalid === true || ariaInvalid === "true";
   const descritto = [ariaDescribedBy, errore === "formato" ? erroreId : null].filter(Boolean).join(" ") || void 0;
-  useEffect20(() => {
+  useEffect19(() => {
     setTesto(formatDataIt(value));
     setErrore(null);
   }, [value]);
-  useEffect20(() => {
+  useEffect19(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!radice.current?.contains(e.target)) setAperto(false);
@@ -8399,7 +8399,7 @@ function PulsanteEsportaCsv({
 }
 
 // src/organisms/Dialog.jsx
-import { useEffect as useEffect21, useId as useId18, useRef as useRef20 } from "react";
+import { useEffect as useEffect20, useId as useId18, useRef as useRef20 } from "react";
 import { createPortal as createPortal4 } from "react-dom";
 import { X as X4 } from "lucide-react";
 import { jsx as jsx70, jsxs as jsxs61 } from "react/jsx-runtime";
@@ -8435,7 +8435,7 @@ function Dialog({
   const panelRef = useRef20(null);
   const onCloseRef = useRef20(onClose);
   onCloseRef.current = onClose;
-  useEffect21(() => {
+  useEffect20(() => {
     if (!open) return void 0;
     const opener = document.activeElement;
     const token = {};
@@ -8555,7 +8555,7 @@ function Dialog({
 }
 
 // src/organisms/ConfirmDialog.jsx
-import { useEffect as useEffect22, useRef as useRef21, useState as useState29 } from "react";
+import { useEffect as useEffect21, useRef as useRef21, useState as useState29 } from "react";
 import { Fragment as Fragment15, jsx as jsx71, jsxs as jsxs62 } from "react/jsx-runtime";
 function ConfirmDialog({
   open,
@@ -8573,7 +8573,7 @@ function ConfirmDialog({
   const [loading, setLoading] = useState29(false);
   const [errore, setErrore] = useState29(null);
   const [testo2, setTesto] = useState29("");
-  useEffect22(() => {
+  useEffect21(() => {
     if (!open) {
       generazione.current += 1;
       inCorso2.current = false;
@@ -8652,7 +8652,7 @@ import {
   createContext as createContext3,
   useCallback as useCallback8,
   useContext as useContext3,
-  useEffect as useEffect23,
+  useEffect as useEffect22,
   useMemo as useMemo3,
   useRef as useRef22,
   useState as useState30
@@ -8751,7 +8751,7 @@ function ToastProvider({ children }) {
     },
     [avviaTimer]
   );
-  useEffect23(() => {
+  useEffect22(() => {
     const attivi = timers.current;
     return () => {
       attivi.forEach((timer) => clearTimeout(timer.timer));
@@ -8804,7 +8804,7 @@ function useToast() {
 }
 
 // src/organisms/VediCome.jsx
-import { useEffect as useEffect24, useId as useId19, useRef as useRef23, useState as useState31 } from "react";
+import { useEffect as useEffect23, useId as useId19, useRef as useRef23, useState as useState31 } from "react";
 import { Check as Check7, ChevronDown as ChevronDown6, Eye, RotateCcw as RotateCcw2 } from "lucide-react";
 import { jsx as jsx73, jsxs as jsxs64 } from "react/jsx-runtime";
 function VediCome({
@@ -8820,7 +8820,7 @@ function VediCome({
   const [open, setOpen] = useState31(false);
   const boxRef = useRef23(null);
   const uid = useId19();
-  useEffect24(() => {
+  useEffect23(() => {
     if (!open) return void 0;
     const fuori = (e) => {
       if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
@@ -8953,7 +8953,7 @@ function VediCome({
 import {
   createContext as createContext4,
   useContext as useContext4,
-  useEffect as useEffect25,
+  useEffect as useEffect24,
   useId as useId20,
   useMemo as useMemo4,
   useRef as useRef24,
@@ -8967,7 +8967,7 @@ var NESSUNA_VOCE = [];
 var CompattaContext2 = createContext4(null);
 function useSidebarCompatta(attiva = true) {
   const richiedi = useContext4(CompattaContext2);
-  useEffect25(() => {
+  useEffect24(() => {
     if (!attiva || !richiedi) return void 0;
     return richiedi();
   }, [attiva, richiedi]);
@@ -9022,7 +9022,7 @@ function AppShell({
     },
     []
   );
-  useEffect25(() => {
+  useEffect24(() => {
     if (richieste === 0) setCompattaQui(null);
   }, [richieste]);
   const [apertaQui, setApertaQui] = useState32(false);
@@ -9032,7 +9032,7 @@ function AppShell({
   const [expanded, setExpanded] = useState32(
     () => new Set(activeGroupIds([...mainTree, ...adminTree], pathname))
   );
-  useEffect25(() => {
+  useEffect24(() => {
     if (!isOpen) return void 0;
     function chiudiConEsc(e) {
       if (e.key !== "Escape") return;
@@ -9045,7 +9045,7 @@ function AppShell({
   const mainRef = useRef24(null);
   const treesRef = useRef24(null);
   treesRef.current = [...mainTree, ...adminTree];
-  useEffect25(() => {
+  useEffect24(() => {
     const attivi = activeGroupIds(treesRef.current, pathname);
     if (attivi.length > 0)
       setExpanded(
@@ -9253,7 +9253,7 @@ import { useId as useId22, useState as useState37 } from "react";
 import { Eye as Eye2, EyeOff } from "lucide-react";
 
 // src/accesso/useAccessoMicrosoft.js
-import { useCallback as useCallback9, useEffect as useEffect26, useState as useState33 } from "react";
+import { useCallback as useCallback9, useEffect as useEffect25, useState as useState33 } from "react";
 
 // src/accesso/destinazioneLogin.js
 var CHIAVE = "vuscomLoginDestinazione";
@@ -9326,7 +9326,7 @@ function useAccessoMicrosoft({ base = BASE_MICROSOFT, onAccesso } = {}) {
   const [disponibile, setDisponibile] = useState33(false);
   const [inCorso2, setInCorso] = useState33(false);
   const [errore, setErrore] = useState33("");
-  useEffect26(() => {
+  useEffect25(() => {
     let attivo = true;
     const automatico = chiestoDaAltroPortale();
     const { biglietto, errore: codice } = leggiFrammento();
@@ -9630,7 +9630,7 @@ function ReimpostaPassword({
 }
 
 // src/accesso/Registrazione.jsx
-import { useCallback as useCallback10, useEffect as useEffect27, useState as useState36 } from "react";
+import { useCallback as useCallback10, useEffect as useEffect26, useState as useState36 } from "react";
 import { Check as Check8, Circle } from "lucide-react";
 
 // src/accesso/statoLogin.js
@@ -9744,7 +9744,7 @@ function RegistrazionePage({
     },
     [onVaiAlLogin]
   );
-  useEffect27(() => {
+  useEffect26(() => {
     if (!token) return alLogin(null, "Link non valido: token mancante.");
     let vivo = true;
     fetch(`${base}/invito?token=${encodeURIComponent(token)}`, { headers: { Accept: "application/json" } }).then(async (r2) => ({ ok: r2.ok, data: await r2.json().catch(() => ({})) })).then(({ ok, data }) => {
@@ -9982,7 +9982,7 @@ function LoginPage({
 }
 
 // src/accesso/sessioneVuscom.js
-import { useEffect as useEffect28, useState as useState38 } from "react";
+import { useEffect as useEffect27, useState as useState38 } from "react";
 var BASE_SSO = "/api/auth/sso";
 var inCorso = null;
 function scambiaSessioneVuscom({ base = BASE_SSO } = {}) {
@@ -10008,7 +10008,7 @@ async function esciSessioneVuscom({ base = BASE_SSO } = {}) {
 }
 function useSessioneVuscom({ autenticato, onAccesso, base = BASE_SSO } = {}) {
   const [verificando, setVerificando] = useState38(!autenticato);
-  useEffect28(() => {
+  useEffect27(() => {
     if (autenticato) {
       setVerificando(false);
       return void 0;

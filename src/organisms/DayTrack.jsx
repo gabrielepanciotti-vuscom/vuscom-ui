@@ -27,7 +27,7 @@ function look(state, color) {
   if (state === "in_progress")
     return { className: "border border-foreground bg-[repeating-linear-gradient(135deg,hsl(var(--foreground))_0_2px,transparent_2px_4px)] motion-safe:animate-pulse" };
   if (state === "queued" || state === "todo") return { className: "border border-dashed border-muted-foreground bg-card" };
-  return { className: "bg-muted-foreground/40" };
+  return { className: "bg-muted-foreground/80" };
 }
 
 /** The mark alone, for a legend or a list beside the track. */

@@ -4795,14 +4795,14 @@ function MiniBarre({
 import { useRef as useRef8 } from "react";
 
 // src/lib/useLarghezza.js
-import { useEffect as useEffect11, useState as useState11 } from "react";
+import { useLayoutEffect as useLayoutEffect3, useState as useState11 } from "react";
 function useLarghezza(ref, riserva = 300) {
   const [w, setW] = useState11(riserva);
-  useEffect11(() => {
+  useLayoutEffect3(() => {
     const el = ref.current;
     if (!el) return void 0;
     const misura = () => {
-      const v = el.getBoundingClientRect().width;
+      const v = el.clientWidth;
       if (v > 0) setW(v);
     };
     misura();
@@ -5221,7 +5221,7 @@ function AndamentoCampagna({
 import { RotateCcw as RotateCcw2 } from "lucide-react";
 
 // src/molecules/CampoData.jsx
-import { forwardRef as forwardRef5, useEffect as useEffect13, useId as useId6, useRef as useRef11, useState as useState14 } from "react";
+import { forwardRef as forwardRef5, useEffect as useEffect12, useId as useId6, useRef as useRef11, useState as useState14 } from "react";
 import { CalendarDays } from "lucide-react";
 
 // src/lib/dataIt.js
@@ -5283,7 +5283,7 @@ var Input = forwardRef4(function Input2({ invalid, icon: Icon, className, ...pro
 });
 
 // src/molecules/CalendarioMese.jsx
-import { useEffect as useEffect12, useRef as useRef10, useState as useState13 } from "react";
+import { useEffect as useEffect11, useRef as useRef10, useState as useState13 } from "react";
 import { ChevronLeft as ChevronLeft2, ChevronRight as ChevronRight2 } from "lucide-react";
 import { jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
 var GIORNO2 = 864e5;
@@ -5317,7 +5317,7 @@ function CalendarioMese({
   const [mese2, setMese] = useState13(() => primoDelMese(daIso(value || oggi)));
   const griglia$ = useRef10(null);
   const daFocalizzare = useRef10(autoFocus);
-  useEffect12(() => {
+  useEffect11(() => {
     if (!daFocalizzare.current) return;
     daFocalizzare.current = false;
     griglia$.current?.querySelector(`[data-giorno="${fuoco}"]`)?.focus();
@@ -5417,11 +5417,11 @@ var CampoData = forwardRef5(function CampoData2({
   const errato = errore !== null;
   const nonValido = invalid || errato || ariaInvalid === true || ariaInvalid === "true";
   const descritto = [ariaDescribedBy, errore === "formato" ? erroreId : null].filter(Boolean).join(" ") || void 0;
-  useEffect13(() => {
+  useEffect12(() => {
     setTesto(formatDataIt(value));
     setErrore(null);
   }, [value]);
-  useEffect13(() => {
+  useEffect12(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!radice.current?.contains(e.target)) setAperto(false);
@@ -5608,7 +5608,7 @@ function FiltriReport({
 }
 
 // src/molecules/Tabs.jsx
-import { useId as useId8, useLayoutEffect as useLayoutEffect3, useRef as useRef12, useState as useState15 } from "react";
+import { useId as useId8, useLayoutEffect as useLayoutEffect4, useRef as useRef12, useState as useState15 } from "react";
 import { jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
 var tabId = (prefix, id) => prefix ? `${prefix}-tab-${id}` : `tab-${id}`;
 var panelId = (prefix, id) => prefix ? `${prefix}-panel-${id}` : `panel-${id}`;
@@ -5625,7 +5625,7 @@ function Tabs({
   const listRef = useRef12(null);
   const idAttivo = panelId(idPrefix, value);
   const [pannelloPresente, setPannelloPresente] = useState15(false);
-  useLayoutEffect3(() => {
+  useLayoutEffect4(() => {
     if (controllaPannello !== void 0) return;
     const doc = listRef.current?.ownerDocument;
     setPannelloPresente(Boolean(doc?.getElementById(idAttivo)));
@@ -5636,7 +5636,7 @@ function Tabs({
     const el = listRef.current;
     if (el) setAltroADestra(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   };
-  useLayoutEffect3(() => {
+  useLayoutEffect4(() => {
     misura();
     if (typeof ResizeObserver === "undefined" || !listRef.current) return void 0;
     const ro = new ResizeObserver(misura);
@@ -5938,11 +5938,11 @@ function Toggle({
 }
 
 // src/organisms/DataTable.jsx
-import { useEffect as useEffect16, useState as useState19 } from "react";
+import { useEffect as useEffect15, useState as useState19 } from "react";
 import { ChevronDown as ChevronDown2, ChevronUp, ChevronsUpDown, Inbox } from "lucide-react";
 
 // src/molecules/TopScrollX.jsx
-import { useEffect as useEffect14, useRef as useRef13, useState as useState16 } from "react";
+import { useEffect as useEffect13, useRef as useRef13, useState as useState16 } from "react";
 import { Fragment as Fragment5, jsx as jsx38, jsxs as jsxs33 } from "react/jsx-runtime";
 function TopScrollX({
   children,
@@ -5954,7 +5954,7 @@ function TopScrollX({
   const syncing = useRef13(false);
   const [scrollWidth, setScrollWidth] = useState16(0);
   const [overflow, setOverflow] = useState16(false);
-  useEffect14(() => {
+  useEffect13(() => {
     const body = bodyRef.current;
     if (!body) return void 0;
     const measure = () => {
@@ -6206,7 +6206,7 @@ function DataTableCards({
 }
 
 // src/organisms/DataTableModifica.jsx
-import { useEffect as useEffect15, useRef as useRef14, useState as useState18 } from "react";
+import { useEffect as useEffect14, useRef as useRef14, useState as useState18 } from "react";
 import { Check as Check3, Pencil } from "lucide-react";
 import { jsx as jsx43, jsxs as jsxs38 } from "react/jsx-runtime";
 function BarraModifica({ attiva, onToggle, esito }) {
@@ -6253,7 +6253,7 @@ function CellaModificabile({
   const chiuso = useRef14(true);
   const vivo = useRef14(true);
   const timer = useRef14(null);
-  useEffect15(() => {
+  useEffect14(() => {
     vivo.current = true;
     return () => {
       vivo.current = false;
@@ -6410,7 +6410,7 @@ function DataTable({
   const modificabile = Boolean(onCellSave) && columns.some((c) => c.editable);
   const [inModifica, setInModifica] = useState19(false);
   const [esito, setEsito] = useState19(null);
-  useEffect16(() => {
+  useEffect15(() => {
     if (!caption && !haAvvisatoSenzaCaption && ambienteNode2 && ambienteNode2.NODE_ENV !== "production") {
       console.warn("DataTable richiede caption per essere accessibile.");
       haAvvisatoSenzaCaption = true;
@@ -6425,7 +6425,7 @@ function DataTable({
     accessors
   });
   const [pagina, setPagina] = useState19(1);
-  useEffect16(() => setPagina(1), [sort, rows.length]);
+  useEffect15(() => setPagina(1), [sort, rows.length]);
   const visibili = pageSize ? sorted.slice((pagina - 1) * pageSize, pagina * pageSize) : sorted;
   const pad = dense ? "px-3 py-1.5" : "px-3 py-2.5";
   const massimi = massimiBarre(columns, rows);
