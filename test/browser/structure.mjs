@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createServer } from "vite";
+import { open } from "./open.mjs";
 
 const SHOTS = process.env.STRUCTURE_SHOTS;
 const server = await createServer({ root: "catalogo", logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
@@ -39,9 +40,8 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(`${server.resolvedUrls.local[0]}?struttura`);
+    await open(page, "stretta", () => page.goto(`${server.resolvedUrls.local[0]}?struttura`));
     const narrow = page.getByTestId("stretta");
-    await narrow.waitFor();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/vus-${width}-${colorScheme}.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, "sideways scroll");
     for (const v of ["primary", "secondary", "outline", "ghost", "destructive"]) {

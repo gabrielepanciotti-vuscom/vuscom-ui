@@ -3,26 +3,13 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { createServer } from "vite";
+import { open } from "./open.mjs";
 
 const SHOTS = process.env.STRUCTURE_SHOTS;
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const server = await createServer({ root: "catalogo", logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
 let browser;
 const width = async (l) => (await l.boundingBox()).width;
-
-// On a box where containers come and go Chrome drops requests (ERR_NETWORK_CHANGED) and a module is missing: load again.
-const open = async (page, go) => {
-  for (let left = 4; ; left -= 1) {
-    let lost = false;
-    const seen = (r) => { lost ||= /ERR_NETWORK_CHANGED/.test(r.failure()?.errorText); };
-    page.on("requestfailed", seen);
-    await go();
-    const there = await page.getByTestId("steps").waitFor({ timeout: 15_000 }).then(() => true, () => false);
-    page.off("requestfailed", seen);
-    if (there) return;
-    assert.ok(lost && left > 0, "the page does not show");
-  }
-};
 
 try {
   await server.listen();
@@ -32,7 +19,7 @@ try {
     const page = await browser.newPage({ viewport: { width: w, height: 900 }, colorScheme, reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await open(page, () => page.goto(`${server.resolvedUrls.local[0]}?plancia`));
+    await open(page, "steps", () => page.goto(`${server.resolvedUrls.local[0]}?plancia`));
     const steps = page.getByTestId("steps");
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/vus-plancia-${w}-${colorScheme}.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, "sideways scroll");
@@ -67,7 +54,7 @@ try {
       assert.ok(menu.x >= 0 && menu.x + menu.width <= w, "menu inside the page");
       await page.getByRole("menuitemradio", { name: /Intera/ }).click();
       assert.ok(await width(day) > before * 1.3);
-      await open(page, () => page.reload());
+      await open(page, "steps", () => page.reload());
       assert.ok(await width(day) > before * 1.3, "size remembered");
       // overlapping stages of a project never cover each other
       const boxes = await page.getByTestId("projects").locator("button[data-bar^=p2]").evaluateAll((l) => l.map((e) => e.getBoundingClientRect()).map((r) => [r.top, r.bottom]));
