@@ -1,15 +1,12 @@
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
-import { createServer } from "vite";
+import { serve } from "./open.mjs";
 
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const server = await createServer({
-  root: "catalogo", logLevel: "error", server: { host: "127.0.0.1", port: 0 },
-});
+const server = await serve();
 let browser;
 try {
-  await server.listen();
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   for (const width of [1440, 390]) {
     for (const colorScheme of ["light", "dark"]) {

@@ -2,17 +2,15 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
-import { createServer } from "vite";
-import { open } from "./open.mjs";
+import { open, serve } from "./open.mjs";
 
 const SHOTS = process.env.STRUCTURE_SHOTS;
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const server = await createServer({ root: "catalogo", logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
+const server = await serve();
 let browser;
 const width = async (l) => (await l.boundingBox()).width;
 
 try {
-  await server.listen();
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   const cases = [1440, 390].flatMap((w) => ["light", "dark"].map((colorScheme) => [w, colorScheme]));
   await Promise.all(cases.map(async ([w, colorScheme]) => {

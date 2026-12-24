@@ -1,4 +1,17 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { build, preview } from "vite";
+
+/** The catalogue built once, then served: the dev server compiled every module at each page and timed out on a busy machine. */
+export const serve = async () => {
+  const outDir = await mkdtemp(join(tmpdir(), "vuscom-ui-catalogue-"));
+  const built = { root: "catalogo", logLevel: "error", mode: "development", build: { outDir, minify: false } };
+  await build(built);
+  const server = await preview({ ...built, preview: { host: "127.0.0.1", port: 0 } });
+  return { resolvedUrls: server.resolvedUrls, close: async () => { await server.close(); await rm(outDir, { recursive: true, force: true }); } };
+};
 
 // On a box where containers come and go Chrome drops requests (ERR_NETWORK_CHANGED) and a module is missing: load again.
 // A loaded server serves the catalogue slowly: the waits are long, the checks are the same.

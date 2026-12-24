@@ -1,11 +1,10 @@
 // Common pieces of a tool page in a real browser: catalogue ?struttura, 1440 and 390, light and dark.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { createServer } from "vite";
-import { open } from "./open.mjs";
+import { open, serve } from "./open.mjs";
 
 const SHOTS = process.env.STRUCTURE_SHOTS;
-const server = await createServer({ root: "catalogo", logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
+const server = await serve();
 let browser;
 
 // Contrast of an element's text on its painted background, opacity included.
@@ -34,7 +33,6 @@ const contrast = (l) => l.evaluate((e) => {
 const height = async (l) => (await l.boundingBox()).height;
 
 try {
-  await server.listen();
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   for (const width of [1440, 390]) for (const colorScheme of ["light", "dark"]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: "reduce" });
