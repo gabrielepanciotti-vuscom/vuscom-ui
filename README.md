@@ -86,6 +86,9 @@ Tutto in italiano nei testi, `dark:` su ogni componente, niente elementi nativi
 | `Card fill` | la card è alta quanto la sua riga da `lg` e scorre solo `CardContent`; la riga deve avere un'altezza |
 | `CardGrid` + `Card defaultSize` | griglia a dodici colonne da `lg`; ogni card prende `defaultSize` (`small`, `medium`, `large`, `wide`, `full`) o `size` controllata, `sizes` (quelle ammesse), `onSizeChange`. La persona la cambia dal pulsante «Dimensione» nell'intestazione; con `collapseId` la scelta è ricordata. Sotto `lg` una card per riga, senza pulsante |
 | `StepChain` | `steps` (`{id,title,state,stateLabel,executor,trailing,duration,detail}`), `label`, `openId`, `onOpenChange` — i passi di un servizio e com'è andato ognuno; con `detail` il passo si apre sul posto. Per una procedura da compilare c'è `Stepper` |
+| `Meter` | `value` (0-100), `label` (letta dagli screen reader), `state` (solo se il numero dice uno stato), `showValue` — quanto ce n'è, su una riga. Per un lavoro in corso c'è `ProgressBar` |
+| `FactList` | `items` (`{id,label,value}`) — etichetta e valore, un fatto per riga |
+| `Timeline` | `items` (`{id,when,title,note,state}`) — che cosa è successo e quando, dal più recente |
 | `DayTrack` | `rows` (`{id,title,description,trailing,marks,color,emptyText}`; mark = `{id,at,state,label}`, `at` in ore 0-24), `label`, `now`, `selected`, `onSelect(riga, segno?)` — la giornata ora per ora. Oltre 20 giri riusciti diventano una figura sola; sul telefono si sceglie la riga |
 | `Roadmap` | `from`, `weeks`, `today`, `rows` (`{id,title,description,color,bars,milestone}`; barra = `{id,title,from,to,state,progress,note}`), `label`, `selected`, `onSelect` — tappe nel tempo. Le barre che si sovrappongono vanno su righe diverse; sul telefono ogni tappa ha la sua riga |
 | `STATE_WORDS` | parola e colore di ogni stato dell'API (`STATE_WORDS.to_approve` → `{label:"Da approvare",state:"warning"}`): `<Badge tone={x.state}>{x.label}</Badge>` |

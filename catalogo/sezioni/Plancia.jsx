@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Card, CardContent, CardGrid, CardHeader, DayTrack, DenseRow, Roadmap, STATE_WORDS, Section, StepChain } from "../../src/index.js";
+import { Badge, Card, CardContent, CardGrid, CardHeader, DayTrack, DenseRow, FactList, Meter, Roadmap, STATE_WORDS, Section, StepChain, Timeline } from "../../src/index.js";
 
 // Pieces the Plancia pages share, invented data. Also its own page: ?plancia (test/browser/plancia.mjs).
 const DAY_ROWS = [
@@ -54,6 +54,18 @@ export default function Plancia() {
         <Card collapseId="all" defaultSize="full" data-testid="projects">
           <CardHeader title="Tutti i progetti" />
           <CardContent className="px-0"><Roadmap label="Progetti" from="2026-11-30" weeks={8} today="2026-12-16" rows={PROJECTS} selected={project} onSelect={setProject} /></CardContent>
+        </Card>
+        <Card collapseId="facts" defaultSize="medium" data-testid="facts">
+          <CardHeader title="Servizio" />
+          <CardContent><FactList items={[{ id: "o", label: "Orario", value: "ogni 15 minuti" }, { id: "f", label: "File", value: "importazione-fatture-fornitori-dicembre-2026-definitivo.csv" }]} /></CardContent>
+        </Card>
+        <Card collapseId="meters" defaultSize="medium">
+          <CardHeader title="Memoria libera" />
+          <CardContent className="flex flex-col gap-3"><Meter label="Memoria libera di Server A" value={64} className="w-full" /><Meter label="Memoria libera di Server B" value={9} state="danger" className="w-full" /></CardContent>
+        </Card>
+        <Card collapseId="history" defaultSize="medium">
+          <CardHeader title="Storico" />
+          <CardContent><Timeline items={[{ id: "1", when: "oggi 07:00", title: "3 di 5 in regola", note: "Automatico", state: "warning" }, { id: "2", when: "ieri 16:40", title: "Persona B: nuovo ruolo", note: "Prima: nessun ruolo", state: "info" }]} /></CardContent>
         </Card>
       </CardGrid>
     </Section>

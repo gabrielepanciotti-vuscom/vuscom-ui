@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Card, CardContent, CardGrid, CardHeader, CardTitle, DayTrack, Roadmap, StepChain } from "../../src/index.js";
+import { Card, CardContent, CardGrid, CardHeader, CardTitle, DayTrack, FactList, Meter, Roadmap, StepChain, Timeline } from "../../src/index.js";
 import { barLanes } from "../../src/organisms/Roadmap.jsx";
 
 describe("StepChain", () => {
@@ -161,5 +161,14 @@ describe("Card size", () => {
     fireEvent.keyDown(document.activeElement, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(button).toHaveFocus();
+  });
+});
+
+describe("Meter, FactList, Timeline", () => {
+  it("keeps the number inside 0-100, pairs label and value, keeps the order", () => {
+    render(<><Meter value={140} label="Memoria" /><FactList items={[{ id: "o", label: "Orario", value: "ogni ora" }]} /><Timeline items={[{ id: "1", when: "oggi", title: "Uno", note: "da te" }, { id: "2", when: "ieri", title: "Due" }]} /></>);
+    expect(screen.getByRole("meter", { name: "Memoria" })).toHaveAttribute("aria-valuenow", "100");
+    expect(screen.getByRole("definition")).toHaveTextContent("ogni ora");
+    expect(screen.getAllByRole("listitem").map((i) => i.textContent)).toEqual(["oggiUnoda te", "ieriDue"]);
   });
 });
