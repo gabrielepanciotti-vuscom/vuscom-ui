@@ -212,9 +212,9 @@ export default function Select({
                   onClick={() => scegli(o)}
                   className={cn(
                     "flex cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors",
-                    o.disabled && "cursor-not-allowed opacity-50",
                     i === active && "bg-muted",
                     sel ? "text-primary" : "text-foreground",
+                    o.disabled && "cursor-not-allowed text-muted-foreground",
                     o.clear && "italic text-muted-foreground",
                   )}
                 >

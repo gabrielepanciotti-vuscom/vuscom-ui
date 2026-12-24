@@ -4,7 +4,7 @@ import { cn } from "../lib/cn.js";
 export const CAMPO =
   "w-full rounded-lg border bg-background text-sm text-foreground placeholder:text-muted-foreground " +
   "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
+  "disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground";
 
 export const campoClasses = (invalid) =>
   cn(

@@ -33,7 +33,7 @@ export default function Checkbox({
         className={cn(
           "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors after:absolute after:-inset-3 after:content-['']",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "active:scale-90 disabled:cursor-not-allowed disabled:opacity-50",
+          "active:scale-90 disabled:cursor-not-allowed disabled:opacity-60",
           on
             ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
             : "border-input bg-background hover:border-ring/60",
@@ -52,7 +52,7 @@ export default function Checkbox({
           data-no-row-click
           className={cn(
             "select-none text-sm text-foreground",
-            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+            disabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer",
           )}
         >
           {label}
