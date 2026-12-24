@@ -6103,15 +6103,18 @@ var chief = (g) => g.filter((m) => m.state === "failed").pop() ?? g.filter((m) =
 function Track({ row, now, selected, onSelect, narrow, track }) {
   const groups = markGroups(row.marks, track);
   const edge = targets(groups, track);
+  const all = groups.flat();
+  const touching = 10 / track * 24;
+  const crowded = new Set(all.flatMap((m, i) => i && m.at - all[i - 1].at < touching ? [all[i - 1].id, m.id] : []));
   const chosen = (m) => selected?.row === row.id && selected.mark === m.id;
   return /* @__PURE__ */ jsxs37("div", { className: "relative h-7 rounded bg-muted", children: [
     HOURS.slice(1).map((h) => /* @__PURE__ */ jsx45("span", { "aria-hidden": true, className: "absolute inset-y-0 border-l border-border", style: left(h) }, h)),
     now !== void 0 && /* @__PURE__ */ jsx45("span", { "aria-hidden": true, "data-now": "", className: "pointer-events-none absolute -inset-y-0.5 border-l-2 border-foreground", style: left(now) }),
-    /* @__PURE__ */ jsx45("span", { "aria-hidden": true, className: "absolute inset-0", children: groups.flatMap((g) => [...g].sort((a, b) => Number(a.state === "failed") - Number(b.state === "failed")).map((m) => {
+    /* @__PURE__ */ jsx45("span", { "aria-hidden": true, className: "absolute inset-0", children: [...all].sort((a, b) => Number(a.state === "failed") - Number(b.state === "failed")).map((m) => {
       const l = look(m.state, row.color);
-      const thin = g.length > 1 && m.state !== "in_progress";
+      const thin = crowded.has(m.id) && m.state !== "in_progress";
       return /* @__PURE__ */ jsx45("span", { className: cn("absolute top-1 h-5 -translate-x-1/2 rounded-sm", thin ? m.state === "done" ? "w-0.5" : "w-1" : m.state === "in_progress" ? "w-3" : "w-2", l.className, chosen(m) && "outline outline-2 outline-offset-2 outline-primary"), style: { ...l.style, ...left(m.at) } }, m.id);
-    })) }),
+    }) }),
     groups.map((g, i) => {
       const first = g[0];
       const last = g[g.length - 1];

@@ -92,6 +92,13 @@ describe("DayTrack", () => {
     }
   });
 
+  it("only marks that would touch are drawn thin, and a failure is never under another", () => {
+    const { container } = render(<DayTrack label="Ore" rows={[{ id: "s", title: "Posta", marks: [mark(32), mark(35), mark(60), { ...mark(60, "failed"), id: "bad" }, { ...mark(60), id: "z", at: 15.1 }] }]} />);
+    const drawn = [...container.querySelectorAll("[aria-hidden] > .top-1")];
+    expect(drawn.map((e) => e.className.match(/w-[\d.]+/)[0])).toEqual(["w-2", "w-2", "w-0.5", "w-0.5", "w-1"]);
+    expect(drawn[4]).not.toHaveClass("bg-text-2", "bg-muted-foreground");
+  });
+
   it("an empty day says why", () => {
     render(<DayTrack label="Ore" rows={[{ id: "s", title: "Listino", marks: [], emptyText: "Parte solo a mano" }]} />);
     expect(screen.getByText("Parte solo a mano")).toBeInTheDocument();

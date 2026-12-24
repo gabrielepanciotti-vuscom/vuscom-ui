@@ -73,6 +73,9 @@ const chief = (g) =>
 function Track({ row, now, selected, onSelect, narrow, track }) {
   const groups = markGroups(row.marks, track);
   const edge = targets(groups, track);
+  const all = groups.flat();
+  const touching = (10 / track) * 24; // hours: nearer than this two full marks would melt into one
+  const crowded = new Set(all.flatMap((m, i) => (i && m.at - all[i - 1].at < touching ? [all[i - 1].id, m.id] : [])));
   const chosen = (m) => selected?.row === row.id && selected.mark === m.id;
   return (
     <div className="relative h-7 rounded bg-muted">
@@ -80,11 +83,11 @@ function Track({ row, now, selected, onSelect, narrow, track }) {
       {now !== undefined && <span aria-hidden data-now="" className="pointer-events-none absolute -inset-y-0.5 border-l-2 border-foreground" style={left(now)} />}
       {/* the marks are drawn apart from what is clicked; failures last, so nothing covers them */}
       <span aria-hidden className="absolute inset-0">
-        {groups.flatMap((g) => [...g].sort((a, b) => Number(a.state === "failed") - Number(b.state === "failed")).map((m) => {
+        {[...all].sort((a, b) => Number(a.state === "failed") - Number(b.state === "failed")).map((m) => {
           const l = look(m.state, row.color);
-          const thin = g.length > 1 && m.state !== "in_progress";
+          const thin = crowded.has(m.id) && m.state !== "in_progress";
           return <span key={m.id} className={cn("absolute top-1 h-5 -translate-x-1/2 rounded-sm", thin ? (m.state === "done" ? "w-0.5" : "w-1") : m.state === "in_progress" ? "w-3" : "w-2", l.className, chosen(m) && "outline outline-2 outline-offset-2 outline-primary")} style={{ ...l.style, ...left(m.at) }} />;
-        }))}
+        })}
       </span>
       {groups.map((g, i) => {
         const first = g[0];
