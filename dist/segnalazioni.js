@@ -3561,7 +3561,9 @@ function useFloatingList(triggerRef, open, panelRef) {
       setStyle({
         position: "fixed",
         left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
-        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN)),
+        // Its field scrolled out of the window: nothing to be anchored to.
+        visibility: r2.bottom < 0 || r2.top > vh ? "hidden" : "visible"
       });
       return;
     }

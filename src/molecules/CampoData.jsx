@@ -12,6 +12,7 @@ import useFloatingList from "./useFloatingList.js";
  * date input. `value` and `onChange` speak ISO days ("YYYY-MM-DD", null = empty).
  * Unparseable or out-of-range text stays in the field marked invalid and is not sent:
  * `onValidita(false)` tells the form, which still holds the previous day, to stop.
+ * A form reset that leaves `value` as it was does not clear a refused text: change the `key`.
  */
 const CampoData = forwardRef(function CampoData(
   {
@@ -81,6 +82,12 @@ const CampoData = forwardRef(function CampoData(
     segnaErrore(null);
     if (iso !== (value || null)) onChange?.(iso);
   };
+
+  // The limits moved: a date refused for them may be good now.
+  useEffect(() => {
+    if (errore === "limiti") conferma();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the limits change
+  }, [min, max]);
 
   const scegli = (iso) => {
     setAperto(false);

@@ -4029,7 +4029,9 @@ function useFloatingList(triggerRef, open, panelRef) {
       setStyle({
         position: "fixed",
         left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
-        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN)),
+        // Its field scrolled out of the window: nothing to be anchored to.
+        visibility: r2.bottom < 0 || r2.top > vh ? "hidden" : "visible"
       });
       return;
     }
@@ -5612,7 +5614,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "whitespace-nowrap [writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx36(CardTitle, { children: title }),
@@ -6017,15 +6019,16 @@ function Meter({ value, label, state, showValue = true, className, ...props }) {
 import { jsx as jsx43, jsxs as jsxs35 } from "react/jsx-runtime";
 var PARTI = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-7", "bg-chart-6", "bg-chart-8"];
 function SplitBar({ parts = [], label, size = "sm", format = formatNumero, className, ...props }) {
-  const rows = parts.map((p, i) => ({ ...p, n: Math.max(0, Number(p.value) || 0), color: PIENI[p.tone] ?? PARTI[i % PARTI.length] }));
+  const colors = parts.some((p) => p.tone === "warning") ? PARTI.filter((c) => c !== "bg-chart-2") : PARTI;
+  const rows = parts.map((p, i) => ({ ...p, n: Math.max(0, Number(p.value) || 0), color: PIENI[p.tone] ?? colors[i % colors.length] }));
   const total = rows.reduce((s, p) => s + p.n, 0);
   return /* @__PURE__ */ jsxs35("div", { className: cn("space-y-2", className), ...props, children: [
-    /* @__PURE__ */ jsx43("div", { "aria-hidden": "true", className: cn("flex w-full gap-0.5 overflow-hidden rounded-full bg-muted", size === "lg" ? "h-4" : "h-2"), children: rows.map((p, i) => p.n > 0 && /* @__PURE__ */ jsx43("span", { "data-part": true, className: cn("min-w-1", p.color), style: { flex: `${p.n} 1 0%` } }, p.id ?? i)) }),
+    /* @__PURE__ */ jsx43("div", { "aria-hidden": "true", className: cn("flex w-full gap-0.5 overflow-hidden rounded-full bg-muted", size === "lg" ? "h-4" : "h-2"), children: rows.map((p, i) => p.n > 0 && /* @__PURE__ */ jsx43("span", { "data-part": true, className: cn("min-w-1", p.color), style: { flex: `${p.n / total * 100} 1 0%` } }, p.id ?? i)) }),
     /* @__PURE__ */ jsx43("ul", { "aria-label": label, className: "flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground", children: rows.map((p, i) => /* @__PURE__ */ jsxs35("li", { className: "flex items-center gap-1.5", children: [
       /* @__PURE__ */ jsx43("span", { "aria-hidden": "true", className: cn("h-2 w-2 shrink-0 rounded-sm", p.color) }),
       p.label,
       " ",
-      /* @__PURE__ */ jsx43("b", { className: "tabular-nums text-foreground", children: format(p.n) }),
+      /* @__PURE__ */ jsx43("b", { className: "tabular-nums text-foreground", children: p.value == null ? "\u2014" : format(p.value) }),
       total > 0 && /* @__PURE__ */ jsxs35("span", { className: "tabular-nums", children: [
         Math.round(p.n / total * 100),
         "%"
@@ -8045,6 +8048,9 @@ var CampoData = forwardRef7(function CampoData2({
     segnaErrore(null);
     if (iso !== (value || null)) onChange?.(iso);
   };
+  useEffect19(() => {
+    if (errore === "limiti") conferma();
+  }, [min, max]);
   const scegli = (iso) => {
     setAperto(false);
     segnaErrore(null);

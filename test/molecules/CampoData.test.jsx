@@ -47,3 +47,16 @@ test("the calendar is fixed, so a scrolling container cannot cut it", async () =
   await userEvent.click(screen.getByRole("button", { name: "Apri calendario" }));
   expect(screen.getByRole("dialog", { name: "Scegli una data" })).toHaveStyle({ position: "fixed" });
 });
+
+test("a date refused for the limits is accepted when the limits move", async () => {
+  const onChange = vi.fn();
+  const onValidita = vi.fn();
+  const campo = (min) => <CampoData aria-label="Al" value={null} min={min} onChange={onChange} onValidita={onValidita} />;
+  const { rerender } = render(campo("2026-12-10"));
+  await userEvent.type(screen.getByRole("textbox", { name: "Al" }), "05/12/2026");
+  await userEvent.tab();
+  expect(onValidita).toHaveBeenLastCalledWith(false);
+  rerender(campo("2026-12-01"));
+  expect(onValidita).toHaveBeenLastCalledWith(true);
+  expect(onChange).toHaveBeenCalledWith("2026-12-05");
+});

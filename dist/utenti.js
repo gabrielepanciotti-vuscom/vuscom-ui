@@ -4200,7 +4200,9 @@ function useFloatingList(triggerRef, open, panelRef) {
       setStyle({
         position: "fixed",
         left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
-        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN)),
+        // Its field scrolled out of the window: nothing to be anchored to.
+        visibility: r2.bottom < 0 || r2.top > vh ? "hidden" : "visible"
       });
       return;
     }
@@ -4587,7 +4589,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "whitespace-nowrap [writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx22(CardTitle, { children: title }),

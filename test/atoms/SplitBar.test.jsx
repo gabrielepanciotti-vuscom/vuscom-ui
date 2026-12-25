@@ -16,3 +16,15 @@ test("SplitBar: nothing to split, no made-up share", () => {
   expect(screen.getByRole("listitem")).toHaveTextContent("In attesa 0");
   expect(screen.queryByText(/%/)).toBeNull();
 });
+
+test("SplitBar: fractions fill the bar, negative and missing values are not written as zero", () => {
+  const { container } = render(
+    <SplitBar label="Quote" parts={[{ label: "A", value: 0.2, tone: "warning" }, { label: "B", value: 0.3 }, { label: "C", value: -5 }, { label: "D", value: null }]} />,
+  );
+  const bars = [...container.querySelectorAll("[data-part]")];
+  expect(bars.map((b) => Math.round(Number(b.style.flexGrow)))).toEqual([40, 60]);
+  expect(bars[1]).not.toHaveClass("bg-chart-2");
+  const items = screen.getAllByRole("listitem");
+  expect(items[2]).toHaveTextContent("-5");
+  expect(items[3]).toHaveTextContent("—");
+});

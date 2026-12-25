@@ -28,6 +28,8 @@ export default function useFloatingList(triggerRef, open, panelRef) {
         position: "fixed",
         left: Math.max(MARGIN, Math.min(r.left, window.innerWidth - w - MARGIN)),
         top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN)),
+        // Its field scrolled out of the window: nothing to be anchored to.
+        visibility: r.bottom < 0 || r.top > vh ? "hidden" : "visible",
       });
       return;
     }

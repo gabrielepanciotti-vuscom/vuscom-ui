@@ -57,9 +57,13 @@ export default function BandeAndamento({
           return (
             <g key={da}>
               <rect x={x0} y={0} width={x1 - x0} height={H - 18} className="fill-muted" />
-              <text x={(x0 + x1) / 2} y={12} textAnchor="middle" fontSize="10" className="fill-muted-foreground">
-                {nome}
-              </text>
+              {(nome?.length ?? 0) * 6 <= x1 - x0 ? (
+                <text x={(x0 + x1) / 2} y={12} textAnchor="middle" fontSize="10" className="fill-muted-foreground">
+                  {nome}
+                </text>
+              ) : (
+                <title>{nome}</title>
+              )}
             </g>
           );
         })}
@@ -73,7 +77,7 @@ export default function BandeAndamento({
           const hi = Math.max(...noti);
           const y = (v) => basso - ((v - lo) / (hi - lo || 1)) * (basso - alto);
           const nome = prefisso ? `${prefisso} ${s.nome.toLowerCase()}` : s.nome;
-          const fine = s.valori.findLastIndex((v) => v != null);
+          const fine = s.valori.reduce((f, v, k) => (v == null ? f : k), -1);
           const tratti = s.valori.reduce((t, v, k) => {
             if (v == null) return [...t, []];
             t[t.length - 1].push(`${x(k).toFixed(1)},${y(v).toFixed(1)}`);

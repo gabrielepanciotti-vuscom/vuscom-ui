@@ -2901,7 +2901,9 @@ function useFloatingList(triggerRef, open, panelRef) {
       setStyle({
         position: "fixed",
         left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
-        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN)),
+        // Its field scrolled out of the window: nothing to be anchored to.
+        visibility: r2.bottom < 0 || r2.top > vh ? "hidden" : "visible"
       });
       return;
     }
@@ -3288,7 +3290,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "whitespace-nowrap [writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx6(CardTitle, { children: title }),
@@ -5019,7 +5021,7 @@ function BandeAndamento({
         const x1 = Math.min(W2 - DX2, x(a) + passo / 2);
         return /* @__PURE__ */ jsxs20("g", { children: [
           /* @__PURE__ */ jsx23("rect", { x: x0, y: 0, width: x1 - x0, height: H - 18, className: "fill-muted" }),
-          /* @__PURE__ */ jsx23("text", { x: (x0 + x1) / 2, y: 12, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", children: nome })
+          (nome?.length ?? 0) * 6 <= x1 - x0 ? /* @__PURE__ */ jsx23("text", { x: (x0 + x1) / 2, y: 12, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", children: nome }) : /* @__PURE__ */ jsx23("title", { children: nome })
         ] }, da);
       }),
       serie.map((s, r2) => {
@@ -5032,7 +5034,7 @@ function BandeAndamento({
         const hi = Math.max(...noti);
         const y = (v) => basso - (v - lo) / (hi - lo || 1) * (basso - alto);
         const nome = prefisso ? `${prefisso} ${s.nome.toLowerCase()}` : s.nome;
-        const fine = s.valori.findLastIndex((v) => v != null);
+        const fine = s.valori.reduce((f, v, k) => v == null ? f : k, -1);
         const tratti = s.valori.reduce((t2, v, k) => {
           if (v == null) return [...t2, []];
           t2[t2.length - 1].push(`${x(k).toFixed(1)},${y(v).toFixed(1)}`);
@@ -5473,6 +5475,9 @@ var CampoData = forwardRef5(function CampoData2({
     segnaErrore(null);
     if (iso !== (value || null)) onChange?.(iso);
   };
+  useEffect12(() => {
+    if (errore === "limiti") conferma();
+  }, [min, max]);
   const scegli = (iso) => {
     setAperto(false);
     segnaErrore(null);
