@@ -34,7 +34,7 @@ const RIGHE = [
 ];
 const SESSIONI = [
   { nome: "Madre Life", stato: "Attiva", tono: "success", quando: "2 min" },
-  { nome: "Fatture luce, controllo di dicembre", stato: "In attesa", tono: "warning", quando: "18 min" },
+  { nome: "Fatture energia elettrica, controllo di dicembre", stato: "In attesa", tono: "warning", quando: "18 min" },
   { nome: "Portale Progetti", stato: "Ferma", tono: "danger", quando: "ieri" },
 ];
 const TONO = { Attivo: "success", "In pausa": "warning", Errore: "danger" };

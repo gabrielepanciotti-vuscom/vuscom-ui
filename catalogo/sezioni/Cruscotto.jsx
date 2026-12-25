@@ -32,7 +32,7 @@ const PERIODI = MESI.map((label, i) => ({ label, valore: USCITE[i], stima: i > 1
 const OGGI = { dopo: "nov", label: "oggi" };
 const ANOMALIA = { da: "ott", testo: "da ottobre sopra la media" };
 const PAROLE = { reale: "reale", stima: "stima", valore: "Uscite", scarto: "Rispetto alla media" };
-const DI_CUI_LUCE = (p, i) => [["di cui luce", formatNumero(Math.round(p.valore * (i > 8 ? 0.686 : 0.3)))]];
+const DI_CUI_LUCE = (p, i) => [["di cui energia elettrica", formatNumero(Math.round(p.valore * (i > 8 ? 0.686 : 0.3)))]];
 const PER_TIPO = [
   { label: "Domestico", valori: [250, 240, 248, 255, 245, 240, 250, 248, 262, 270, 280, 285] },
   { label: "Business", valori: [80, 75, 80, 85, 78, 77, 80, 82, 88, 100, 128, 140], attenzione: true },
@@ -43,7 +43,7 @@ const GAS = [22700, 22760, 22810, 22870, 22930, 23000, 23060, 23140, 23220, 2330
 const BANDE = [
   { nome: "Totale", valori: TOTALE, tono: "primario" },
   { nome: "Gas", valori: GAS, tono: "gas" },
-  { nome: "Luce", valori: TOTALE.map((n, k) => n - GAS[k]), tono: "luce" },
+  { nome: "Energia elettrica", valori: TOTALE.map((n, k) => n - GAS[k]), tono: "luce" },
 ];
 const DODICI_MESI = ["dic 2025", "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov"];
 const SEI_MESI = ["giu", "lug", "ago", "set", "ott", "nov"];
@@ -58,7 +58,7 @@ function tasso(nome, totali, luce, processi) {
   const righe = (v, i) => [
     `${nome}, ${SEI_MESI[i]}: ${pct(v)}`,
     ["Totale", it(totali[i])],
-    ["Luce", it(luce[i])],
+    ["Energia elettrica", it(luce[i])],
     ["Gas", it(totali[i] - luce[i])],
     "Per processo",
     ...processi.map(([k, q]) => [k, `${it(totali[i] * q)} · ${Math.round(q * 100)}%`]),
@@ -91,10 +91,10 @@ export default function Cruscotto() {
               compatta
               parti={[
                 { label: "gas", valore: 23510, tono: "gas" },
-                { label: "luce", valore: 6630, tono: "luce" },
+                { label: "EE", valore: 6630, tono: "luce" },
               ]}
               unita="forniture"
-              titolo="Forniture: gas 23.510 (78%), luce 6.630 (22%)"
+              titolo="Forniture: gas 23.510 (78%), energia elettrica 6.630 (22%)"
             />
           }
           secondo={{
@@ -123,19 +123,19 @@ export default function Cruscotto() {
               />
             ),
           }}
-          titoloGrafico="Forniture attive, ultimi 12 mesi: totale, gas e luce"
+          titoloGrafico="Forniture attive, ultimi 12 mesi: totale, gas ed energia elettrica"
           grafico={
             <BandeAndamento
               serie={BANDE}
               etichette={DODICI_MESI}
               prefisso="Forniture"
-              titolo="Forniture attive negli ultimi 12 mesi: totale da 29.020 a 30.140, gas da 22.700 a 23.510, luce da 6.320 a 6.630"
+              titolo="Forniture attive negli ultimi 12 mesi: totale da 29.020 a 30.140, gas da 22.700 a 23.510, energia elettrica da 6.320 a 6.630"
             />
           }
           provenienza={{
             aggiornato: "oggi 08:30",
             fonte: "vista forniture attive, fine periodo",
-            inclusi: "punti di fornitura gas e luce attivi al 30/11; saldo = entrate − uscite del mese",
+            inclusi: "punti di fornitura gas ed energia elettrica attivi al 30/11; saldo = entrate − uscite del mese",
             interrogazione: "select count(*) from forniture\nwhere attiva_al('2026-11-30')",
           }}
         />
@@ -157,7 +157,7 @@ export default function Cruscotto() {
               <>
                 <Campione tono="gas" />
                 gas 21.950 · <Campione tono="luce" />
-                luce 5.870
+                energia elettrica 5.870
               </>
             }
             grafico={
@@ -177,7 +177,7 @@ export default function Cruscotto() {
             dettaglio={
               <>
                 <Campione tono="luce" />
-                luce 2,7% · <Campione tono="gas" />
+                energia elettrica 2,7% · <Campione tono="gas" />
                 gas 2,0%
               </>
             }
@@ -200,7 +200,7 @@ export default function Cruscotto() {
             dettaglio={
               <>
                 <Campione tono="luce" />
-                luce <b className="text-red-700 dark:text-red-400">4,7%</b> · <Campione tono="gas" />
+                energia elettrica <b className="text-red-700 dark:text-red-400">4,7%</b> · <Campione tono="gas" />
                 gas 0,6%
               </>
             }
@@ -267,7 +267,7 @@ export default function Cruscotto() {
           ]}
           sotto={
             <RigaProblema
-              messaggio="Le uscite luce sono sopra la media da ottobre:"
+              messaggio="Le uscite di energia elettrica sono sopra la media da ottobre:"
               dettaglio="310 a novembre, 180 da un solo canale di vendita."
               azione={{
                 label: "Apri le uscite di novembre",
@@ -282,7 +282,7 @@ export default function Cruscotto() {
         <Card defaultCollapsed>
           <CardHeader
             title="Andamento forniture"
-            riassunto={[{ label: "gas 23.510", tono: "gas" }, { label: "luce 6.630", tono: "luce" }, { label: "+0,6% nel mese" }]}
+            riassunto={[{ label: "gas 23.510", tono: "gas" }, { label: "EE 6.630", tono: "luce" }, { label: "+0,6% nel mese" }]}
           />
           <CardContent>Il grafico dell'andamento forniture.</CardContent>
         </Card>

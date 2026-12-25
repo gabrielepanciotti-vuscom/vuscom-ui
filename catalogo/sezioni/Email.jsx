@@ -43,7 +43,7 @@ const INIZIALE = {
 
 const TD = "border-bottom:1px solid #e2e8f0;padding:5px 8px;text-align:left;font-size:13px";
 const PARTS = {
-  b2: `<table style="width:100%;border-collapse:collapse"><tr><td style="${TD};font-weight:700">Operatore</td><td style="${TD}">Laura Bianchi</td></tr><tr><td style="${TD};font-weight:700">Consumo annuo</td><td style="${TD}">1.240.000 kWh luce</td></tr></table>`,
+  b2: `<table style="width:100%;border-collapse:collapse"><tr><td style="${TD};font-weight:700">Operatore</td><td style="${TD}">Laura Bianchi</td></tr><tr><td style="${TD};font-weight:700">Consumo annuo</td><td style="${TD}">1.240.000 kWh di energia elettrica</td></tr></table>`,
   b6: `<table style="width:100%;border-collapse:collapse"><tr><th style="${TD}">Offerta</th><th style="${TD}">Margine minimo</th></tr><tr><td style="${TD}">Business Fix 24</td><td style="${TD}">14.880,00 €</td></tr></table>`,
 };
 

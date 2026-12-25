@@ -70,7 +70,7 @@ export default function Plancia() {
         </Card>
         <Card collapseId="split" defaultSize="medium">
           <CardHeader title="Segnalazioni per stato" />
-          <CardContent><SplitBar label="Segnalazioni per stato" size="lg" parts={[{ label: "In attesa", value: 12, tone: "warning" }, { label: "In lavorazione", value: 7 }, { label: "Concluse", value: 41, tone: "success" }]} /></CardContent>
+          <CardContent><SplitBar label="Segnalazioni per stato" size="lg" parts={[{ label: "In attesa", value: 12, tone: "warning" }, { label: "In lavorazione", value: 7, tone: "info" }, { label: "Concluse", value: 41, tone: "success" }]} /></CardContent>
         </Card>
         <Card collapseId="history" defaultSize="medium">
           <CardHeader title="Storico" />

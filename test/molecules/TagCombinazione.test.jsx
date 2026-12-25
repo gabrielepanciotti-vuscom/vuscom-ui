@@ -12,7 +12,7 @@ describe("TagCombinazione", () => {
         placet
       />,
     );
-    for (const t of ["Luce", "Gas", "Fisso", "Domestico", "Condominio", "PLACET"])
+    for (const t of ["EE", "Gas", "Fisso", "Domestico", "Condominio", "PLACET"])
       expect(screen.getByText(t)).toBeTruthy();
   });
 

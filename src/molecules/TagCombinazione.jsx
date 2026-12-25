@@ -15,7 +15,7 @@ import Badge from "../atoms/Badge.jsx";
 const icona = "h-3 w-3";
 
 const SERVIZI = {
-  luce: { label: "Luce", Icona: Zap },
+  luce: { label: "EE", title: "Energia elettrica", Icona: Zap },
   gas: { label: "Gas", Icona: Flame },
 };
 
@@ -49,7 +49,7 @@ export default function TagCombinazione({
       {lista(servizio).map((s) => {
         const def = SERVIZI[chiave(s)] ?? { label: s, Icona: Zap };
         return (
-          <Badge key={`s-${s}`} tone="info">
+          <Badge key={`s-${s}`} tone="info" title={def.title}>
             <def.Icona className={icona} aria-hidden />
             {def.label}
           </Badge>

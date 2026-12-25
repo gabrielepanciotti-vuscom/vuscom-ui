@@ -8324,7 +8324,7 @@ import {
 import { jsx as jsx69, jsxs as jsxs61 } from "react/jsx-runtime";
 var icona = "h-3 w-3";
 var SERVIZI = {
-  luce: { label: "Luce", Icona: Zap },
+  luce: { label: "EE", title: "Energia elettrica", Icona: Zap },
   gas: { label: "Gas", Icona: Flame }
 };
 var CLIENTI = {
@@ -8346,7 +8346,7 @@ function TagCombinazione({
   return /* @__PURE__ */ jsxs61("div", { className: cn("flex flex-wrap items-center gap-1.5", className), children: [
     lista(servizio).map((s) => {
       const def = SERVIZI[chiave(s)] ?? { label: s, Icona: Zap };
-      return /* @__PURE__ */ jsxs61(Badge, { tone: "info", children: [
+      return /* @__PURE__ */ jsxs61(Badge, { tone: "info", title: def.title, children: [
         /* @__PURE__ */ jsx69(def.Icona, { className: icona, "aria-hidden": true }),
         def.label
       ] }, `s-${s}`);
