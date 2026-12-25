@@ -34,3 +34,14 @@ test("sticky: from lg under the page header, own scroll", () => {
   expect(c).toContain("lg:top-[var(--side-panel-top,0px)]");
   expect(c).toContain("lg:max-h-[calc(100dvh-var(--side-panel-top,0px))]");
 });
+
+test("the fold arrow points to the side the panel sits on", async () => {
+  const freccia = () => document.querySelector("[data-card-toggle] svg").getAttribute("class");
+  const { unmount } = render(<SidePanel id="sp-l" title="Sinistra">corpo</SidePanel>);
+  expect(freccia()).toContain("chevron-left");
+  unmount();
+  render(<SidePanel id="sp-r" title="Destra" side="right">corpo</SidePanel>);
+  expect(freccia()).toContain("chevron-right");
+  await userEvent.click(screen.getByRole("button", { name: "Comprimi Destra" }));
+  expect(freccia()).toContain("chevron-left");
+});

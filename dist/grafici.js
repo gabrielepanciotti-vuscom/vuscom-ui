@@ -11,7 +11,7 @@ import {
 } from "chart.js";
 import { BarChart3 } from "lucide-react";
 
-// node_modules/clsx/dist/clsx.mjs
+// ../vuscom-ui-1481/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -26,7 +26,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../vuscom-ui-1481/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -2885,7 +2885,7 @@ import { useCallback as useCallback2, useLayoutEffect, useState as useState2 } f
 var GAP = 4;
 var MAX_HEIGHT = 256;
 var MARGIN = 8;
-function useFloatingList(triggerRef, open) {
+function useFloatingList(triggerRef, open, panelRef) {
   const [style, setStyle] = useState2(null);
   const misura = useCallback2(() => {
     const el = triggerRef.current;
@@ -2894,6 +2894,17 @@ function useFloatingList(triggerRef, open) {
     const vh = window.innerHeight;
     const sotto = vh - r2.bottom - GAP - MARGIN;
     const sopra2 = r2.top - GAP - MARGIN;
+    const panel = panelRef?.current;
+    if (panel) {
+      const { offsetWidth: w, offsetHeight: h } = panel;
+      const top = sotto < h && sopra2 > sotto ? r2.top - GAP - h : r2.bottom + GAP;
+      setStyle({
+        position: "fixed",
+        left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+      });
+      return;
+    }
     const suSu = sotto < MAX_HEIGHT && sopra2 > sotto;
     const spazio = Math.max(suSu ? sopra2 : sotto, 0);
     setStyle({
@@ -2903,7 +2914,7 @@ function useFloatingList(triggerRef, open) {
       maxHeight: Math.min(MAX_HEIGHT, spazio) || MAX_HEIGHT,
       ...suSu ? { bottom: vh - r2.top + GAP } : { top: r2.bottom + GAP }
     });
-  }, [triggerRef]);
+  }, [triggerRef, panelRef]);
   useLayoutEffect(() => {
     if (!open) return void 0;
     misura();
@@ -3134,9 +3145,9 @@ function useCompatta({
 import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 var CompattaContext = createContext2(null);
 var FillContext = createContext2(false);
-function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
+function CollapseToggle({ compatta, toggle, orientamento = "vertical", side = "left", idTitolo }) {
   const idVerbo = useId2();
-  const Icona = orientamento === "vertical" ? ChevronDown : compatta ? ChevronRight : ChevronLeft;
+  const Icona = orientamento === "vertical" ? ChevronDown : compatta === (side === "left") ? ChevronRight : ChevronLeft;
   return /* @__PURE__ */ jsxs4(
     "button",
     {
@@ -3245,6 +3256,7 @@ function CardHeader({
   actions,
   riassunto,
   rail,
+  side,
   className,
   children
 }) {
@@ -3276,7 +3288,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "whitespace-nowrap [writing-mode:vertical-rl]")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx6(CardTitle, { children: title }),
@@ -3305,6 +3317,7 @@ function CardHeader({
               compatta: c.compatta,
               toggle: c.toggle,
               orientamento: c.orientamento,
+              side,
               idTitolo: c.idTitolo
             }
           )
@@ -4983,6 +4996,7 @@ function BandeAndamento({
   etichette = [],
   format = formatNumero,
   prefisso,
+  vuoti = [],
   altezza = 240,
   titolo: titolo2,
   className
@@ -4995,58 +5009,70 @@ function BandeAndamento({
   if (!n || !serie.length) return /* @__PURE__ */ jsx23("div", { ref: box });
   const banda = (H - 18) / serie.length;
   const x = (k) => SX2 + (n > 1 ? k * (W2 - SX2 - DX2) / (n - 1) : 0);
-  const ogni = (W2 - SX2 - DX2) / n < 24 ? 2 : 1;
+  const passo = n > 1 ? (W2 - SX2 - DX2) / (n - 1) : W2;
+  const nomi = etichette.map((m) => String(m).split(" ")[0]);
+  const ogni = Math.max(1, Math.ceil((Math.max(0, ...nomi.map((m) => m.length)) * 6 + 6) / passo));
   return /* @__PURE__ */ jsxs20("div", { ref: box, className: cn("w-full", className), children: [
     /* @__PURE__ */ jsxs20("svg", { role: "group", "aria-label": titolo2, width: W2, height: H, viewBox: `0 0 ${W2} ${H}`, className: "block max-w-full overflow-visible", children: [
+      vuoti.map(({ da, a, nome }) => {
+        const x0 = Math.max(SX2, x(da) - passo / 2);
+        const x1 = Math.min(W2 - DX2, x(a) + passo / 2);
+        return /* @__PURE__ */ jsxs20("g", { children: [
+          /* @__PURE__ */ jsx23("rect", { x: x0, y: 0, width: x1 - x0, height: H - 18, className: "fill-muted" }),
+          /* @__PURE__ */ jsx23("text", { x: (x0 + x1) / 2, y: 12, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", children: nome })
+        ] }, da);
+      }),
       serie.map((s, r2) => {
         const t = TONI[s.tono] ?? TONI.primario;
         const alto = r2 * banda + 6;
         const basso = alto + banda - 12;
-        const lo = Math.min(...s.valori);
-        const hi = Math.max(...s.valori);
+        const noti = s.valori.filter((v) => v != null);
+        if (!noti.length) noti.push(0);
+        const lo = Math.min(...noti);
+        const hi = Math.max(...noti);
         const y = (v) => basso - (v - lo) / (hi - lo || 1) * (basso - alto);
         const nome = prefisso ? `${prefisso} ${s.nome.toLowerCase()}` : s.nome;
-        const ultimo = s.valori[s.valori.length - 1];
+        const fine = s.valori.findLastIndex((v) => v != null);
+        const tratti = s.valori.reduce((t2, v, k) => {
+          if (v == null) return [...t2, []];
+          t2[t2.length - 1].push(`${x(k).toFixed(1)},${y(v).toFixed(1)}`);
+          return t2;
+        }, [[]]);
         return /* @__PURE__ */ jsxs20("g", { "data-banda": s.tono ?? "primario", children: [
           /* @__PURE__ */ jsx23("text", { x: 0, y: (alto + basso) / 2 + 4, fontSize: "11", className: "fill-muted-foreground", "aria-hidden": true, children: s.nome }),
           r2 > 0 && /* @__PURE__ */ jsx23("line", { x1: SX2, x2: W2 - 4, y1: alto - 6, y2: alto - 6, className: "stroke-border" }),
-          /* @__PURE__ */ jsx23(
-            "polyline",
-            {
-              points: s.valori.map((v, k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" "),
-              fill: "none",
-              strokeWidth: r2 ? 2 : 2.4,
-              className: t.linea
-            }
+          tratti.map(
+            (p, k) => p.length > 1 && /* @__PURE__ */ jsx23("polyline", { points: p.join(" "), fill: "none", strokeWidth: r2 ? 2 : 2.4, className: t.linea }, k)
           ),
           s.valori.map((v, k) => {
-            const fine = k === s.valori.length - 1;
+            if (v == null) return null;
+            const prima = s.valori[k - 1];
             return /* @__PURE__ */ jsx23(
               "circle",
               {
                 ...segna([
                   `${nome}, ${etichette[k] ?? ""}`,
                   ["Valore", format(v)],
-                  ...k > 0 ? [["Rispetto al periodo prima", `${v - s.valori[k - 1] > 0 ? "+" : ""}${format(v - s.valori[k - 1])}`]] : []
+                  ...prima != null ? [["Rispetto al periodo prima", `${v - prima > 0 ? "+" : ""}${format(v - prima)}`]] : []
                 ]),
                 cx: x(k),
                 cy: y(v),
-                r: fine ? 4 : 2.6,
+                r: k === fine ? 4 : 2.6,
                 strokeWidth: "1.5",
                 className: cn(
                   "cursor-pointer outline-none focus-visible:stroke-foreground focus-visible:[stroke-width:3]",
                   t.linea,
-                  fine ? t.punto : "fill-card"
+                  k === fine ? t.punto : "fill-card"
                 )
               },
               k
             );
           }),
-          /* @__PURE__ */ jsx23("text", { x: x(n - 1) + 8, y: y(ultimo) + 4, fontSize: "11", fontWeight: "600", className: "fill-foreground", "aria-hidden": true, children: format(ultimo) })
+          fine >= 0 && /* @__PURE__ */ jsx23("text", { x: x(fine) + 8, y: y(s.valori[fine]) + 4, fontSize: "11", fontWeight: "600", className: "fill-foreground", "aria-hidden": true, children: format(s.valori[fine]) })
         ] }, s.nome);
       }),
-      etichette.map(
-        (m, k) => (n - 1 - k) % ogni ? null : /* @__PURE__ */ jsx23("text", { x: x(k), y: H - 3, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", "aria-hidden": true, children: m.split(" ")[0] }, k)
+      nomi.map(
+        (_, k) => (n - 1 - k) % ogni ? null : /* @__PURE__ */ jsx23("text", { x: x(k), y: H - 3, textAnchor: "middle", fontSize: "10", className: "fill-muted-foreground", "aria-hidden": true, children: nomi[k] }, k)
       )
     ] }),
     suggerimento
@@ -5395,6 +5421,7 @@ import { jsx as jsx30, jsxs as jsxs26 } from "react/jsx-runtime";
 var CampoData = forwardRef5(function CampoData2({
   value,
   onChange,
+  onValidita,
   min,
   max,
   placeholder = "gg/mm/aaaa",
@@ -5414,13 +5441,19 @@ var CampoData = forwardRef5(function CampoData2({
   const [aperto, setAperto] = useState14(false);
   const radice = useRef11(null);
   const pannello = useId6();
+  const pannelloRef = useRef11(null);
+  const stile = useFloatingList(radice, aperto, pannelloRef);
   const erroreId = useId6();
   const errato = errore !== null;
   const nonValido = invalid || errato || ariaInvalid === true || ariaInvalid === "true";
   const descritto = [ariaDescribedBy, errore === "formato" ? erroreId : null].filter(Boolean).join(" ") || void 0;
+  const segnaErrore = (nuovo) => {
+    setErrore(nuovo);
+    if (nuovo === null !== (errore === null)) onValidita?.(nuovo === null);
+  };
   useEffect12(() => {
     setTesto(formatDataIt(value));
-    setErrore(null);
+    segnaErrore(null);
   }, [value]);
   useEffect12(() => {
     if (!aperto) return void 0;
@@ -5434,15 +5467,15 @@ var CampoData = forwardRef5(function CampoData2({
     const iso = parseDataIt(testo2);
     const fuoriLimiti = iso && (min && iso < min || max && iso > max);
     if (iso === void 0 || fuoriLimiti) {
-      setErrore(iso === void 0 ? "formato" : "limiti");
+      segnaErrore(iso === void 0 ? "formato" : "limiti");
       return;
     }
-    setErrore(null);
-    if (iso !== (value ?? null)) onChange?.(iso);
+    segnaErrore(null);
+    if (iso !== (value || null)) onChange?.(iso);
   };
   const scegli = (iso) => {
     setAperto(false);
-    setErrore(null);
+    segnaErrore(null);
     setTesto(formatDataIt(iso));
     onChange?.(iso);
     radice.current?.querySelector("input")?.focus();
@@ -5508,10 +5541,12 @@ var CampoData = forwardRef5(function CampoData2({
         aperto && /* @__PURE__ */ jsx30(
           "div",
           {
+            ref: pannelloRef,
             id: pannello,
+            style: stile ?? { position: "fixed" },
             role: "dialog",
             "aria-label": "Scegli una data",
-            className: "absolute left-0 top-full z-50 mt-1 animate-fade-in rounded-lg border bg-popover text-popover-foreground shadow-lg",
+            className: "z-[70] rounded-lg border bg-popover text-popover-foreground shadow-lg",
             children: /* @__PURE__ */ jsx30(CalendarioMese, { value, onChange: scegli, min, max, autoFocus: true })
           }
         )
@@ -5897,7 +5932,7 @@ function Toggle({
           "relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors after:absolute after:-inset-3 after:content-['']",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "active:scale-95 disabled:cursor-not-allowed disabled:opacity-60",
-          checked ? "bg-primary hover:bg-primary/90" : "bg-muted-foreground/30 hover:bg-muted-foreground/40"
+          checked ? "bg-primary hover:bg-primary/90" : "bg-input hover:bg-muted-foreground"
         ),
         children: /* @__PURE__ */ jsx37(
           "span",

@@ -6,7 +6,7 @@ import { Eye, Monitor, Pencil, Send, Smartphone } from "lucide-react";
 import { forwardRef } from "react";
 import { Check, Loader2, XCircle } from "lucide-react";
 
-// node_modules/clsx/dist/clsx.mjs
+// ../vuscom-ui-1481/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -21,7 +21,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../vuscom-ui-1481/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -3430,7 +3430,7 @@ import { useCallback as useCallback2, useLayoutEffect as useLayoutEffect2, useSt
 var GAP = 4;
 var MAX_HEIGHT = 256;
 var MARGIN = 8;
-function useFloatingList(triggerRef, open) {
+function useFloatingList(triggerRef, open, panelRef) {
   const [style, setStyle] = useState3(null);
   const misura = useCallback2(() => {
     const el = triggerRef.current;
@@ -3439,6 +3439,17 @@ function useFloatingList(triggerRef, open) {
     const vh = window.innerHeight;
     const sotto = vh - r2.bottom - GAP - MARGIN;
     const sopra = r2.top - GAP - MARGIN;
+    const panel = panelRef?.current;
+    if (panel) {
+      const { offsetWidth: w, offsetHeight: h } = panel;
+      const top = sotto < h && sopra > sotto ? r2.top - GAP - h : r2.bottom + GAP;
+      setStyle({
+        position: "fixed",
+        left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+      });
+      return;
+    }
     const suSu = sotto < MAX_HEIGHT && sopra > sotto;
     const spazio = Math.max(suSu ? sopra : sotto, 0);
     setStyle({
@@ -3448,7 +3459,7 @@ function useFloatingList(triggerRef, open) {
       maxHeight: Math.min(MAX_HEIGHT, spazio) || MAX_HEIGHT,
       ...suSu ? { bottom: vh - r2.top + GAP } : { top: r2.bottom + GAP }
     });
-  }, [triggerRef]);
+  }, [triggerRef, panelRef]);
   useLayoutEffect2(() => {
     if (!open) return void 0;
     misura();

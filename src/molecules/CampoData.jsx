@@ -5,16 +5,19 @@ import { formatDataIt, parseDataIt } from "../lib/dataIt.js";
 import { campoClasses } from "../atoms/Input.jsx";
 import IconButton from "../atoms/IconButton.jsx";
 import CalendarioMese from "./CalendarioMese.jsx";
+import useFloatingList from "./useFloatingList.js";
 
 /**
  * Date field: typed as "gg/mm/aaaa" or picked from the calendar, never a native
  * date input. `value` and `onChange` speak ISO days ("YYYY-MM-DD", null = empty).
- * Unparseable text stays in the field marked invalid and is not sent.
+ * Unparseable or out-of-range text stays in the field marked invalid and is not sent:
+ * `onValidita(false)` tells the form, which still holds the previous day, to stop.
  */
 const CampoData = forwardRef(function CampoData(
   {
     value,
     onChange,
+    onValidita,
     min,
     max,
     placeholder = "gg/mm/aaaa",
@@ -37,6 +40,9 @@ const CampoData = forwardRef(function CampoData(
   const [aperto, setAperto] = useState(false);
   const radice = useRef(null);
   const pannello = useId();
+  const pannelloRef = useRef(null);
+  // Fixed, not absolute: a table or a dialog that scrolls cannot cut it.
+  const stile = useFloatingList(radice, aperto, pannelloRef);
   const erroreId = useId();
   const errato = errore !== null;
   const nonValido = invalid || errato || ariaInvalid === true || ariaInvalid === "true";
@@ -44,10 +50,16 @@ const CampoData = forwardRef(function CampoData(
     [ariaDescribedBy, errore === "formato" ? erroreId : null].filter(Boolean).join(" ") ||
     undefined;
 
+  const segnaErrore = (nuovo) => {
+    setErrore(nuovo);
+    if ((nuovo === null) !== (errore === null)) onValidita?.(nuovo === null);
+  };
+
   // An outside change (reset, chip removed) rewrites the text.
   useEffect(() => {
     setTesto(formatDataIt(value));
-    setErrore(null);
+    segnaErrore(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only an outside change
   }, [value]);
 
   useEffect(() => {
@@ -63,16 +75,16 @@ const CampoData = forwardRef(function CampoData(
     const iso = parseDataIt(testo);
     const fuoriLimiti = iso && ((min && iso < min) || (max && iso > max));
     if (iso === undefined || fuoriLimiti) {
-      setErrore(iso === undefined ? "formato" : "limiti");
+      segnaErrore(iso === undefined ? "formato" : "limiti");
       return;
     }
-    setErrore(null);
-    if (iso !== (value ?? null)) onChange?.(iso);
+    segnaErrore(null);
+    if (iso !== (value || null)) onChange?.(iso);
   };
 
   const scegli = (iso) => {
     setAperto(false);
-    setErrore(null);
+    segnaErrore(null);
     setTesto(formatDataIt(iso));
     onChange?.(iso);
     radice.current?.querySelector("input")?.focus();
@@ -135,10 +147,12 @@ const CampoData = forwardRef(function CampoData(
       />
       {aperto && (
         <div
+          ref={pannelloRef}
           id={pannello}
+          style={stile ?? { position: "fixed" }}
           role="dialog"
           aria-label="Scegli una data"
-          className="absolute left-0 top-full z-50 mt-1 animate-fade-in rounded-lg border bg-popover text-popover-foreground shadow-lg"
+          className="z-[70] rounded-lg border bg-popover text-popover-foreground shadow-lg"
         >
           <CalendarioMese value={value} onChange={scegli} min={min} max={max} autoFocus />
         </div>

@@ -162,7 +162,7 @@ function DataOra({ value, soloData = false }) {
 // src/molecules/TopScrollX.jsx
 import { useEffect, useRef, useState as useState2 } from "react";
 
-// node_modules/clsx/dist/clsx.mjs
+// ../vuscom-ui-1481/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -177,7 +177,7 @@ function clsx() {
   return n;
 }
 
-// node_modules/tailwind-merge/dist/bundle-mjs.mjs
+// ../vuscom-ui-1481/node_modules/tailwind-merge/dist/bundle-mjs.mjs
 var CLASS_PART_SEPARATOR = "-";
 var createClassGroupUtils = (config) => {
   const classMap = createClassMap(config);
@@ -4184,7 +4184,7 @@ import { useCallback as useCallback4, useLayoutEffect, useState as useState13 } 
 var GAP = 4;
 var MAX_HEIGHT = 256;
 var MARGIN = 8;
-function useFloatingList(triggerRef, open) {
+function useFloatingList(triggerRef, open, panelRef) {
   const [style, setStyle] = useState13(null);
   const misura = useCallback4(() => {
     const el = triggerRef.current;
@@ -4193,6 +4193,17 @@ function useFloatingList(triggerRef, open) {
     const vh = window.innerHeight;
     const sotto = vh - r2.bottom - GAP - MARGIN;
     const sopra = r2.top - GAP - MARGIN;
+    const panel = panelRef?.current;
+    if (panel) {
+      const { offsetWidth: w, offsetHeight: h } = panel;
+      const top = sotto < h && sopra > sotto ? r2.top - GAP - h : r2.bottom + GAP;
+      setStyle({
+        position: "fixed",
+        left: Math.max(MARGIN, Math.min(r2.left, window.innerWidth - w - MARGIN)),
+        top: Math.max(MARGIN, Math.min(top, vh - h - MARGIN))
+      });
+      return;
+    }
     const suSu = sotto < MAX_HEIGHT && sopra > sotto;
     const spazio = Math.max(suSu ? sopra : sotto, 0);
     setStyle({
@@ -4202,7 +4213,7 @@ function useFloatingList(triggerRef, open) {
       maxHeight: Math.min(MAX_HEIGHT, spazio) || MAX_HEIGHT,
       ...suSu ? { bottom: vh - r2.top + GAP } : { top: r2.bottom + GAP }
     });
-  }, [triggerRef]);
+  }, [triggerRef, panelRef]);
   useLayoutEffect(() => {
     if (!open) return void 0;
     misura();
@@ -4433,9 +4444,9 @@ function useCompatta({
 import { jsx as jsx22, jsxs as jsxs20 } from "react/jsx-runtime";
 var CompattaContext = createContext2(null);
 var FillContext = createContext2(false);
-function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
+function CollapseToggle({ compatta, toggle, orientamento = "vertical", side = "left", idTitolo }) {
   const idVerbo = useId4();
-  const Icona = orientamento === "vertical" ? ChevronDown2 : compatta ? ChevronRight2 : ChevronLeft;
+  const Icona = orientamento === "vertical" ? ChevronDown2 : compatta === (side === "left") ? ChevronRight2 : ChevronLeft;
   return /* @__PURE__ */ jsxs20(
     "button",
     {
@@ -4544,6 +4555,7 @@ function CardHeader({
   actions,
   riassunto,
   rail,
+  side,
   className,
   children
 }) {
@@ -4575,7 +4587,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "whitespace-nowrap [writing-mode:vertical-rl]")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx22(CardTitle, { children: title }),
@@ -4604,6 +4616,7 @@ function CardHeader({
               compatta: c.compatta,
               toggle: c.toggle,
               orientamento: c.orientamento,
+              side,
               idTitolo: c.idTitolo
             }
           )
@@ -4643,7 +4656,7 @@ function CardContent({ className, children, ...props }) {
 
 // src/organisms/SidePanel.jsx
 import { jsx as jsx23, jsxs as jsxs21 } from "react/jsx-runtime";
-var SidePanel = forwardRef4(function SidePanel2({ title, actions, rail, sticky = false, className, children, collapse: _ignorato, ...props }, ref) {
+var SidePanel = forwardRef4(function SidePanel2({ title, actions, rail, sticky = false, side = "left", className, children, collapse: _ignorato, ...props }, ref) {
   return /* @__PURE__ */ jsx23(
     "aside",
     {
@@ -4660,7 +4673,7 @@ var SidePanel = forwardRef4(function SidePanel2({ title, actions, rail, sticky =
           className: cn("flex min-w-0 flex-col", className),
           ...props,
           children: [
-            /* @__PURE__ */ jsx23(CardHeader, { title, actions, rail }),
+            /* @__PURE__ */ jsx23(CardHeader, { title, actions, rail, side }),
             /* @__PURE__ */ jsx23(CardContent, { className: "min-h-0 flex-1 overflow-y-auto", children })
           ]
         }

@@ -10,9 +10,10 @@ import { Card, CardContent, CardHeader } from "./Card.jsx";
  * Opt-in: `rail` = icon buttons shown in the folded strip instead of the
  * sideways title; `sticky` = from lg it stays under the page header (height in
  * `--side-panel-top`, default 0) and scrolls on its own.
+ * `side="right"`: the panel is right of the content, so the fold arrow points right.
  */
 const SidePanel = forwardRef(function SidePanel(
-  { title, actions, rail, sticky = false, className, children, collapse: _ignorato, ...props },
+  { title, actions, rail, sticky = false, side = "left", className, children, collapse: _ignorato, ...props },
   ref,
 ) {
   return (
@@ -30,7 +31,7 @@ const SidePanel = forwardRef(function SidePanel(
         className={cn("flex min-w-0 flex-col", className)}
         {...props}
       >
-        <CardHeader title={title} actions={actions} rail={rail} />
+        <CardHeader title={title} actions={actions} rail={rail} side={side} />
         <CardContent className="min-h-0 flex-1 overflow-y-auto">
           {children}
         </CardContent>

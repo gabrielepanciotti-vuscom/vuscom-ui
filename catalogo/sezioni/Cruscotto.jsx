@@ -140,6 +140,14 @@ export default function Cruscotto() {
           }}
         />
 
+        <BandeAndamento
+          serie={[{ nome: "Scaduto", valori: Array.from({ length: 30 }, (_, k) => (k > 11 && k < 15 ? null : 4200 + k * 35 - (k % 7) * 60)) }]}
+          etichette={Array.from({ length: 30 }, (_, k) => `${String(k + 1).padStart(2, "0")}/11`)}
+          vuoti={[{ da: 12, a: 14, nome: "nessun export" }]}
+          altezza={120}
+          titolo="Scaduto giorno per giorno a novembre; dal 13 al 15 manca l’export"
+        />
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <KpiCard
             label="Clienti attivi"

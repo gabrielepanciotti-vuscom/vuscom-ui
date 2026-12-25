@@ -28,12 +28,12 @@ const FillContext = createContext(false);
  * The fold button of a Card or Section: «Comprimi <titolo>» / «Espandi <titolo>»
  * (a sr-only verb + the title id), aria-expanded.
  */
-export function CollapseToggle({ compatta, toggle, orientamento = "vertical", idTitolo }) {
+export function CollapseToggle({ compatta, toggle, orientamento = "vertical", side = "left", idTitolo }) {
   const idVerbo = useId();
   const Icona =
     orientamento === "vertical"
       ? ChevronDown
-      : compatta
+      : compatta === (side === "left")
         ? ChevronRight
         : ChevronLeft;
   return (
@@ -168,6 +168,7 @@ export const Card = forwardRef(function Card(
 /**
  * `riassunto` = [{ label, attenzione? }]: chips shown only while folded, in place of `actions`.
  * `rail`: shown under the toggle of a horizontal strip, in place of the sideways title.
+ * `side`: where a horizontal card sits, it turns the fold arrow.
  */
 export function CardHeader({
   title,
@@ -175,6 +176,7 @@ export function CardHeader({
   actions,
   riassunto,
   rail,
+  side,
   className,
   children,
 }) {
@@ -203,7 +205,7 @@ export function CardHeader({
           className={cn(
             // basis = its longest word: when that does not fit beside them, the actions wrap
             "min-w-0 flex-[1_1_min-content] space-y-1",
-            striscia && (rail ? "sr-only" : "[writing-mode:vertical-rl]"),
+            striscia && (rail ? "sr-only" : "whitespace-nowrap [writing-mode:vertical-rl]"),
           )}
         >
           {title && <CardTitle>{title}</CardTitle>}
@@ -233,6 +235,7 @@ export function CardHeader({
               compatta={c.compatta}
               toggle={c.toggle}
               orientamento={c.orientamento}
+              side={side}
               idTitolo={c.idTitolo}
             />
           )}

@@ -47,6 +47,7 @@ export { default as KpiCard } from "./organisms/KpiCard.jsx";
 export { default as KpiStrip } from "./organisms/KpiStrip.jsx";
 export { default as StepChain } from "./molecules/StepChain.jsx";
 export { default as Meter } from "./atoms/Meter.jsx";
+export { default as SplitBar } from "./atoms/SplitBar.jsx";
 export { default as FactList } from "./molecules/FactList.jsx";
 export { default as Timeline } from "./molecules/Timeline.jsx";
 export { default as DayTrack, DayMarkSign, DAY_TRACK_LABELS } from "./organisms/DayTrack.jsx";

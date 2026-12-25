@@ -238,6 +238,9 @@ export default function Dati() {
             <CardHeader title="Risultati" />
             <CardContent>Contenuto accanto al pannello.</CardContent>
           </Card>
+          <SidePanel id="dettaglio-demo" title="Dettaglio della pratica" side="right" className="lg:w-64">
+            <SkeletonText lines={4} />
+          </SidePanel>
         </div>
       </Section>
       <Section id="denso" title="Pannello fisso, striscia a icone, righe dense">

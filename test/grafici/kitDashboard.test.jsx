@@ -127,6 +127,26 @@ test("BandeAndamento: one band per series in its colour, current values at the e
   expect(screen.getByRole("tooltip")).toHaveTextContent("Rispetto al periodo prima+310");
 });
 
+test("BandeAndamento: a period without data breaks the line and is named; many labels are thinned", () => {
+  const { container } = render(
+    <BandeAndamento
+      serie={[{ nome: "Totale", valori: Array.from({ length: 30 }, (_, k) => (k === 10 ? null : k + 1)) }]}
+      etichette={Array.from({ length: 30 }, (_, k) => `${String(k + 1).padStart(2, "0")}/11`)}
+      vuoti={[{ da: 10, a: 10, nome: "nessun export" }]}
+      titolo="Credito"
+    />,
+  );
+  const lines = [...container.querySelectorAll("polyline")].map((l) => l.getAttribute("points"));
+  expect(lines).toHaveLength(2);
+  expect(lines.join()).not.toMatch(/NaN|null/);
+  expect(container.querySelectorAll("circle")).toHaveLength(29);
+  expect(screen.getByText("nessun export")).toBeInTheDocument();
+  // The point after the gap has nothing to be compared with.
+  fireEvent.focus(screen.getByRole("img", { name: /12\/11/ }));
+  expect(screen.getByRole("tooltip")).not.toHaveTextContent("Rispetto");
+  expect(screen.getAllByText(/^\d\d\/11$/).length).toBeLessThan(12);
+});
+
 test("only one tooltip on the page: opening one closes the other chart's", () => {
   render(
     <>

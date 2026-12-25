@@ -39,7 +39,7 @@ export default function Toggle({
           "active:scale-95 disabled:cursor-not-allowed disabled:opacity-60",
           checked
             ? "bg-primary hover:bg-primary/90"
-            : "bg-muted-foreground/30 hover:bg-muted-foreground/40",
+            : "bg-input hover:bg-muted-foreground",
         )}
       >
         <span

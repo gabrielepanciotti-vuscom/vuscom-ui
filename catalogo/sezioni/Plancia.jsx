@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Card, CardContent, CardGrid, CardHeader, DayMarkSign, DayTrack, DenseRow, FactList, Meter, Roadmap, STATE_WORDS, Section, StepChain, Timeline } from "../../src/index.js";
+import { Badge, Card, CardContent, CardGrid, CardHeader, DayMarkSign, DayTrack, DenseRow, FactList, Meter, Roadmap, STATE_WORDS, Section, SplitBar, StepChain, Timeline } from "../../src/index.js";
 
 // Pieces the Plancia pages share, invented data. Also its own page: ?plancia (test/browser/plancia.mjs).
 const DAY_ROWS = [
@@ -67,6 +67,10 @@ export default function Plancia() {
         <Card collapseId="meters" defaultSize="medium">
           <CardHeader title="Memoria libera" />
           <CardContent className="flex flex-col gap-3"><Meter label="Memoria libera di Server A" value={64} className="w-full" /><Meter label="Memoria libera di Server B" value={9} state="danger" className="w-full" /></CardContent>
+        </Card>
+        <Card collapseId="split" defaultSize="medium">
+          <CardHeader title="Segnalazioni per stato" />
+          <CardContent><SplitBar label="Segnalazioni per stato" size="lg" parts={[{ label: "In attesa", value: 12, tone: "warning" }, { label: "In lavorazione", value: 7 }, { label: "Concluse", value: 41, tone: "success" }]} /></CardContent>
         </Card>
         <Card collapseId="history" defaultSize="medium">
           <CardHeader title="Storico" />
