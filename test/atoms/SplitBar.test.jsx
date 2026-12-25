@@ -26,5 +26,5 @@ test("SplitBar: fractions fill the bar, negative and missing values are not writ
   expect(bars[1]).not.toHaveClass("bg-chart-2");
   const items = screen.getAllByRole("listitem");
   expect(items[2]).toHaveTextContent("-5");
-  expect(items[3]).toHaveTextContent("—");
+  expect(items[3].textContent).toBe("D —");
 });

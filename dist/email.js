@@ -3473,6 +3473,7 @@ function useFloatingList(triggerRef, open, panelRef) {
     window.addEventListener("scroll", suScroll, true);
     window.addEventListener("resize", misura);
     return () => {
+      setStyle(null);
       window.removeEventListener("scroll", suScroll, true);
       window.removeEventListener("resize", misura);
     };

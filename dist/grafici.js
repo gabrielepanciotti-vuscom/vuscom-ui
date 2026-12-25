@@ -2928,6 +2928,7 @@ function useFloatingList(triggerRef, open, panelRef) {
     window.addEventListener("scroll", suScroll, true);
     window.addEventListener("resize", misura);
     return () => {
+      setStyle(null);
       window.removeEventListener("scroll", suScroll, true);
       window.removeEventListener("resize", misura);
     };
@@ -3290,7 +3291,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "max-h-80 whitespace-nowrap [writing-mode:vertical-rl] [&>*]:max-h-full [&>*]:truncate")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx6(CardTitle, { children: title }),
@@ -5454,10 +5455,6 @@ var CampoData = forwardRef5(function CampoData2({
     if (nuovo === null !== (errore === null)) onValidita?.(nuovo === null);
   };
   useEffect12(() => {
-    setTesto(formatDataIt(value));
-    segnaErrore(null);
-  }, [value]);
-  useEffect12(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!radice.current?.contains(e.target)) setAperto(false);
@@ -5475,9 +5472,14 @@ var CampoData = forwardRef5(function CampoData2({
     segnaErrore(null);
     if (iso !== (value || null)) onChange?.(iso);
   };
+  const valorePrima = useRef11(value);
   useEffect12(() => {
-    if (errore === "limiti") conferma();
-  }, [min, max]);
+    if (valorePrima.current !== value) {
+      valorePrima.current = value;
+      setTesto(formatDataIt(value));
+      segnaErrore(null);
+    } else if (errore === "limiti") conferma();
+  }, [value, min, max]);
   const scegli = (iso) => {
     setAperto(false);
     segnaErrore(null);

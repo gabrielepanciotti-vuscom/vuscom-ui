@@ -56,12 +56,6 @@ const CampoData = forwardRef(function CampoData(
     if ((nuovo === null) !== (errore === null)) onValidita?.(nuovo === null);
   };
 
-  // An outside change (reset, chip removed) rewrites the text.
-  useEffect(() => {
-    setTesto(formatDataIt(value));
-    segnaErrore(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only an outside change
-  }, [value]);
 
   useEffect(() => {
     if (!aperto) return undefined;
@@ -83,11 +77,17 @@ const CampoData = forwardRef(function CampoData(
     if (iso !== (value || null)) onChange?.(iso);
   };
 
-  // The limits moved: a date refused for them may be good now.
+  // An outside change (reset, chip removed) rewrites the text; when only the limits
+  // moved, a date refused for them may be good now. One effect: a reset can do both.
+  const valorePrima = useRef(value);
   useEffect(() => {
-    if (errore === "limiti") conferma();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the limits change
-  }, [min, max]);
+    if (valorePrima.current !== value) {
+      valorePrima.current = value;
+      setTesto(formatDataIt(value));
+      segnaErrore(null);
+    } else if (errore === "limiti") conferma();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only an outside change
+  }, [value, min, max]);
 
   const scegli = (iso) => {
     setAperto(false);

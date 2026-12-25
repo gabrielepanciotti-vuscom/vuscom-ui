@@ -4056,6 +4056,7 @@ function useFloatingList(triggerRef, open, panelRef) {
     window.addEventListener("scroll", suScroll, true);
     window.addEventListener("resize", misura);
     return () => {
+      setStyle(null);
       window.removeEventListener("scroll", suScroll, true);
       window.removeEventListener("resize", misura);
     };
@@ -5614,7 +5615,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "max-h-80 whitespace-nowrap [writing-mode:vertical-rl] [&>*]:max-h-full [&>*]:truncate")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx36(CardTitle, { children: title }),
@@ -6029,7 +6030,7 @@ function SplitBar({ parts = [], label, size = "sm", format = formatNumero, class
       p.label,
       " ",
       /* @__PURE__ */ jsx43("b", { className: "tabular-nums text-foreground", children: p.value == null ? "\u2014" : format(p.value) }),
-      total > 0 && /* @__PURE__ */ jsxs35("span", { className: "tabular-nums", children: [
+      total > 0 && p.value != null && /* @__PURE__ */ jsxs35("span", { className: "tabular-nums", children: [
         Math.round(p.n / total * 100),
         "%"
       ] })
@@ -8027,10 +8028,6 @@ var CampoData = forwardRef7(function CampoData2({
     if (nuovo === null !== (errore === null)) onValidita?.(nuovo === null);
   };
   useEffect19(() => {
-    setTesto(formatDataIt(value));
-    segnaErrore(null);
-  }, [value]);
-  useEffect19(() => {
     if (!aperto) return void 0;
     const fuori = (e) => {
       if (!radice.current?.contains(e.target)) setAperto(false);
@@ -8048,9 +8045,14 @@ var CampoData = forwardRef7(function CampoData2({
     segnaErrore(null);
     if (iso !== (value || null)) onChange?.(iso);
   };
+  const valorePrima = useRef19(value);
   useEffect19(() => {
-    if (errore === "limiti") conferma();
-  }, [min, max]);
+    if (valorePrima.current !== value) {
+      valorePrima.current = value;
+      setTesto(formatDataIt(value));
+      segnaErrore(null);
+    } else if (errore === "limiti") conferma();
+  }, [value, min, max]);
   const scegli = (iso) => {
     setAperto(false);
     segnaErrore(null);

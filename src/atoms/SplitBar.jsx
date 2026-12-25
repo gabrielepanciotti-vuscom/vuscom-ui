@@ -3,7 +3,7 @@ import { formatNumero } from "../lib/format.js";
 import { PIENI } from "./tones.js";
 
 // Chart tokens without the violet (5) and the red (4): red only says something is wrong.
-// shortcut: six colours, then they repeat; past that group the small ones into «Altro».
+// shortcut: six colours (five beside a warning part), then they repeat; past that group the small ones into «Altro».
 const PARTI = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-7", "bg-chart-6", "bg-chart-8"];
 
 /**
@@ -27,7 +27,7 @@ export default function SplitBar({ parts = [], label, size = "sm", format = form
           <li key={p.id ?? i} className="flex items-center gap-1.5">
             <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-sm", p.color)} />
             {p.label} <b className="tabular-nums text-foreground">{p.value == null ? "—" : format(p.value)}</b>
-            {total > 0 && <span className="tabular-nums">{Math.round((p.n / total) * 100)}%</span>}
+            {total > 0 && p.value != null && <span className="tabular-nums">{Math.round((p.n / total) * 100)}%</span>}
           </li>
         ))}
       </ul>

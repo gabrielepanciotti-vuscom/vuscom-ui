@@ -60,3 +60,17 @@ test("a date refused for the limits is accepted when the limits move", async () 
   expect(onValidita).toHaveBeenLastCalledWith(true);
   expect(onChange).toHaveBeenCalledWith("2026-12-05");
 });
+
+test("a reset that clears the value and the limits together keeps the field empty", async () => {
+  const onChange = vi.fn();
+  const campo = (value, min) => <CampoData aria-label="Al" value={value} min={min} onChange={onChange} />;
+  const { rerender } = render(campo("2026-12-20", "2026-12-10"));
+  const input = screen.getByRole("textbox", { name: "Al" });
+  await userEvent.clear(input);
+  await userEvent.type(input, "05/12/2026");
+  await userEvent.tab();
+  rerender(campo(null, undefined));
+  expect(input).toHaveValue("");
+  expect(input).not.toBeInvalid();
+  expect(onChange).not.toHaveBeenCalled();
+});

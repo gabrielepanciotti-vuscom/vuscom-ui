@@ -4227,6 +4227,7 @@ function useFloatingList(triggerRef, open, panelRef) {
     window.addEventListener("scroll", suScroll, true);
     window.addEventListener("resize", misura);
     return () => {
+      setStyle(null);
       window.removeEventListener("scroll", suScroll, true);
       window.removeEventListener("resize", misura);
     };
@@ -4589,7 +4590,7 @@ function CardHeader({
                   className: cn(
                     // basis = its longest word: when that does not fit beside them, the actions wrap
                     "min-w-0 flex-[1_1_min-content] space-y-1",
-                    striscia && (rail ? "sr-only" : "max-h-full overflow-hidden text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]")
+                    striscia && (rail ? "sr-only" : "max-h-80 whitespace-nowrap [writing-mode:vertical-rl] [&>*]:max-h-full [&>*]:truncate")
                   ),
                   children: [
                     title && /* @__PURE__ */ jsx22(CardTitle, { children: title }),
